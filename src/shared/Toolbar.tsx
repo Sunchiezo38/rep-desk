@@ -60,7 +60,7 @@ export function Toolbar({
   const showFontSize = activeTool === 'text'
 
   return (
-    <div className="flex w-14 flex-col items-center gap-1.5 overflow-y-auto border-r border-gray-300 bg-white py-3">
+    <div className="flex h-full w-14 flex-col items-center gap-1.5 overflow-y-auto border-r border-gray-300 bg-white py-3">
       {TOOLS.map(t => (
         <ToolBtn
           key={t.id}

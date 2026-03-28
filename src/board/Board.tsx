@@ -139,7 +139,7 @@ function ShapeNode({
   }
 }
 
-// ── Shape preview with shift-constrain ──
+// ── Shape preview ──
 
 function ShapePreview({
   tool,
@@ -201,7 +201,7 @@ interface BoardProps {
   activeFontSize: number
   boardState: BoardState
   currentPageId: string
-  scrollContainerRef: React.RefObject<HTMLDivElement | null>
+  isSpaceHeld: boolean
 }
 
 export function Board({
@@ -213,7 +213,7 @@ export function Board({
   activeFontSize,
   boardState,
   currentPageId,
-  scrollContainerRef,
+  isSpaceHeld,
 }: BoardProps) {
   const [, forceRender] = useState(0)
   const bump = useCallback(() => forceRender(n => n + 1), [])
@@ -232,11 +232,6 @@ export function Board({
   const shapeColor = useRef(activeColor)
   const shapeWidthRef = useRef(activeWidth)
 
-  // ── Pan refs ──
-  const isPanning = useRef(false)
-  const panStart = useRef({ x: 0, y: 0, scrollTop: 0 })
-  const isSpaceDown = useRef(false)
-
   // ── UI state ──
   const [textInput, setTextInput] = useState<{ x: number; y: number } | null>(
     null,
@@ -253,61 +248,39 @@ export function Board({
     isDrawing.current = false
     penPoints.current = []
     isDrawingShape.current = false
-    isPanning.current = false
     setTextInput(null)
     setLatexInsertPos(null)
   }, [currentPageId])
 
-  // ── Space key for pan ──
-  useEffect(() => {
-    const down = (e: KeyboardEvent) => {
-      if (
-        e.code === 'Space' &&
-        !(
-          e.target instanceof HTMLInputElement ||
-          e.target instanceof HTMLTextAreaElement
-        )
-      ) {
-        e.preventDefault()
-        if (!isSpaceDown.current) {
-          isSpaceDown.current = true
-          bump()
-        }
-      }
-    }
-    const up = (e: KeyboardEvent) => {
-      if (e.code === 'Space' && isSpaceDown.current) {
-        isSpaceDown.current = false
-        isPanning.current = false
-        bump()
-      }
-    }
-    window.addEventListener('keydown', down)
-    window.addEventListener('keyup', up)
-    return () => {
-      window.removeEventListener('keydown', down)
-      window.removeEventListener('keyup', up)
-    }
-  }, [bump])
-
-  // ── Grid ──
-  const gridTile = useMemo(() => {
+  // ── Grid lines (direct Konva.Line elements) ──
+  const gridLines = useMemo(() => {
     if (!currentPage || currentPage.gridType === 'blank') return null
-    const size = 20
-    const canvas = document.createElement('canvas')
-    canvas.width = size
-    canvas.height = size
-    const ctx = canvas.getContext('2d')!
-    ctx.strokeStyle = '#d6d6d6'
-    ctx.lineWidth = 0.5
-    ctx.beginPath()
-    ctx.moveTo(size, 0)
-    ctx.lineTo(size, size)
-    ctx.moveTo(0, size)
-    ctx.lineTo(size, size)
-    ctx.stroke()
-    return canvas
-  }, [currentPage?.gridType])
+    if (width === 0 || height === 0) return null
+    const lines: React.JSX.Element[] = []
+    for (let x = 20; x < width; x += 20) {
+      lines.push(
+        <Line
+          key={`gv${x}`}
+          points={[x, 0, x, height]}
+          stroke="#dbeafe"
+          strokeWidth={0.5}
+          listening={false}
+        />,
+      )
+    }
+    for (let y = 20; y < height; y += 20) {
+      lines.push(
+        <Line
+          key={`gh${y}`}
+          points={[0, y, width, y]}
+          stroke="#dbeafe"
+          strokeWidth={0.5}
+          listening={false}
+        />,
+      )
+    }
+    return lines
+  }, [width, height, currentPage?.gridType])
 
   // ── Finish pen stroke ──
   const finishPenStroke = useCallback(() => {
@@ -378,7 +351,6 @@ export function Board({
   // ── Global pointer up ──
   useEffect(() => {
     const handleUp = () => {
-      if (isPanning.current && !isSpaceDown.current) isPanning.current = false
       if (isDrawing.current) finishPenStroke()
       else if (isDrawingShape.current) finishShape()
     }
@@ -389,20 +361,8 @@ export function Board({
   // ── Pointer handlers ──
   const handlePointerDown = useCallback(
     (e: Konva.KonvaEventObject<PointerEvent>) => {
-      // Middle mouse or Space → pan
-      if (e.evt.button === 1 || isSpaceDown.current) {
-        isPanning.current = true
-        panStart.current = {
-          x: e.evt.clientX,
-          y: e.evt.clientY,
-          scrollTop: scrollContainerRef.current?.scrollTop ?? 0,
-        }
-        e.evt.preventDefault()
-        return
-      }
-
-      // Only left click for tools
-      if (e.evt.button !== 0) return
+      // Skip non-left-click or when panning (space held)
+      if (e.evt.button !== 0 || isSpaceHeld) return
 
       const pos = e.target.getStage()?.getPointerPosition()
       if (!pos) return
@@ -439,21 +399,11 @@ export function Board({
           break
       }
     },
-    [activeTool, activeColor, activeWidth, bump, scrollContainerRef],
+    [activeTool, activeColor, activeWidth, bump, isSpaceHeld],
   )
 
   const handlePointerMove = useCallback(
     (e: Konva.KonvaEventObject<PointerEvent>) => {
-      // Pan
-      if (isPanning.current) {
-        const container = scrollContainerRef.current
-        if (container) {
-          const dy = e.evt.clientY - panStart.current.y
-          container.scrollTop = panStart.current.scrollTop - dy
-        }
-        return
-      }
-
       const pos = e.target.getStage()?.getPointerPosition()
       if (!pos) return
 
@@ -470,7 +420,6 @@ export function Board({
           const dy = pos.y - s.y
 
           if (shapeTool.current === 'line') {
-            // Snap to nearest 45°
             const angle = Math.atan2(dy, dx)
             const snap = Math.round(angle / (Math.PI / 4)) * (Math.PI / 4)
             const dist = Math.hypot(dx, dy)
@@ -479,7 +428,6 @@ export function Board({
               y: s.y + dist * Math.sin(snap),
             }
           } else if (shapeTool.current === 'rect') {
-            // Square
             const side = Math.max(Math.abs(dx), Math.abs(dy))
             endPos = {
               x: s.x + side * Math.sign(dx || 1),
@@ -492,14 +440,10 @@ export function Board({
         bump()
       }
     },
-    [bump, scrollContainerRef],
+    [bump],
   )
 
   const handlePointerUp = useCallback(() => {
-    if (isPanning.current && !isSpaceDown.current) {
-      isPanning.current = false
-      return
-    }
     if (isDrawing.current) finishPenStroke()
     else if (isDrawingShape.current) finishShape()
   }, [finishPenStroke, finishShape])
@@ -579,7 +523,7 @@ export function Board({
 
   const { strokes, texts, latexObjects, shapes } = currentPage
   const canDrag = activeTool === 'select'
-  const cursor = isSpaceDown.current
+  const cursor = isSpaceHeld
     ? 'grab'
     : activeTool === 'select'
       ? 'default'
@@ -590,12 +534,7 @@ export function Board({
           : 'crosshair'
 
   return (
-    <div
-      style={{ position: 'relative', width, height }}
-      onMouseDown={e => {
-        if (e.button === 1) e.preventDefault()
-      }}
-    >
+    <div style={{ position: 'relative', width, height }}>
       <Stage
         width={width}
         height={height}
@@ -614,17 +553,7 @@ export function Board({
             height={height}
             fill="#ffffff"
           />
-          {gridTile && (
-            <Rect
-              x={0}
-              y={0}
-              width={width}
-              height={height}
-              fillPatternImage={gridTile as unknown as HTMLImageElement}
-              fillPatternRepeat="repeat"
-              listening={false}
-            />
-          )}
+          {gridLines}
         </Layer>
 
         {/* Objects */}

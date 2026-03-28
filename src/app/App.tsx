@@ -5,6 +5,7 @@ import { Toolbar } from '../shared/Toolbar'
 import { PagePanel } from '../shared/PagePanel'
 import type { Tool } from '../board/types'
 
+const BOARD_WIDTH = 800
 const PAGE_HEIGHT = 3000
 
 export function App() {
@@ -16,26 +17,15 @@ export function App() {
   const [activeColor, setActiveColor] = useState('#000000')
   const [activeWidth, setActiveWidth] = useState(2)
   const [activeFontSize, setActiveFontSize] = useState(20)
-  const [canvasWidth, setCanvasWidth] = useState(0)
+  const [isSpaceHeld, setIsSpaceHeld] = useState(false)
   const [, setPageVersion] = useState(0)
 
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const scrollPositions = useRef(new Map<string, number>())
+  const isPanning = useRef(false)
+  const panStart = useRef({ y: 0, scrollTop: 0 })
 
-  // Measure container width (accounts for scrollbar)
-  useEffect(() => {
-    const container = scrollContainerRef.current
-    if (!container) return
-    const ro = new ResizeObserver(entries => {
-      for (const entry of entries) {
-        setCanvasWidth(Math.floor(entry.contentRect.width))
-      }
-    })
-    ro.observe(container)
-    return () => ro.disconnect()
-  }, [])
-
-  // Prevent Ctrl+scroll (browser zoom) on the canvas area
+  // ── Ctrl+scroll prevention ──
   useEffect(() => {
     const container = scrollContainerRef.current
     if (!container) return
@@ -46,7 +36,69 @@ export function App() {
     return () => container.removeEventListener('wheel', handleWheel)
   }, [])
 
-  // Save current scroll, then switch page
+  // ── Space key for pan mode ──
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => {
+      if (
+        e.code === 'Space' &&
+        !(
+          e.target instanceof HTMLInputElement ||
+          e.target instanceof HTMLTextAreaElement
+        )
+      ) {
+        e.preventDefault()
+        setIsSpaceHeld(true)
+      }
+    }
+    const up = (e: KeyboardEvent) => {
+      if (e.code === 'Space') {
+        setIsSpaceHeld(false)
+        isPanning.current = false
+        document.body.style.cursor = ''
+      }
+    }
+    window.addEventListener('keydown', down)
+    window.addEventListener('keyup', up)
+    return () => {
+      window.removeEventListener('keydown', down)
+      window.removeEventListener('keyup', up)
+    }
+  }, [])
+
+  // ── Middle-mouse / Space pan on scroll container ──
+  const handleContainerPointerDown = useCallback(
+    (e: React.PointerEvent) => {
+      if (e.button === 1 || (e.button === 0 && isSpaceHeld)) {
+        isPanning.current = true
+        panStart.current = {
+          y: e.clientY,
+          scrollTop: scrollContainerRef.current?.scrollTop ?? 0,
+        }
+        e.preventDefault()
+        scrollContainerRef.current?.setPointerCapture(e.pointerId)
+        document.body.style.cursor = 'grabbing'
+      }
+    },
+    [isSpaceHeld],
+  )
+
+  const handleContainerPointerMove = useCallback((e: React.PointerEvent) => {
+    if (!isPanning.current) return
+    const container = scrollContainerRef.current
+    if (container) {
+      container.scrollTop =
+        panStart.current.scrollTop - (e.clientY - panStart.current.y)
+    }
+  }, [])
+
+  const handleContainerPointerUp = useCallback(() => {
+    if (isPanning.current) {
+      isPanning.current = false
+      document.body.style.cursor = ''
+    }
+  }, [])
+
+  // ── Page switching with scroll save/restore ──
   const switchPage = useCallback(
     (newPageId: string) => {
       if (scrollContainerRef.current) {
@@ -60,7 +112,6 @@ export function App() {
     [currentPageId],
   )
 
-  // Restore scroll position before paint (avoids flash)
   useLayoutEffect(() => {
     if (scrollContainerRef.current) {
       scrollContainerRef.current.scrollTop =
@@ -76,7 +127,7 @@ export function App() {
     }
   }, [boardState, switchPage])
 
-  // Hotkeys + arrow key page navigation
+  // ── Hotkeys + arrow key page navigation ──
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (
@@ -85,7 +136,6 @@ export function App() {
       )
         return
 
-      // Page navigation
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         e.preventDefault()
         const pages = boardState.getPages()
@@ -96,7 +146,6 @@ export function App() {
         return
       }
 
-      // Tool hotkeys
       const toolMap: Record<string, Tool> = {
         v: 'select',
         b: 'pen',
@@ -112,11 +161,7 @@ export function App() {
         setActiveTool(toolMap[key])
         return
       }
-
-      // New page
-      if (key === 'n') {
-        handleAddPage()
-      }
+      if (key === 'n') handleAddPage()
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
@@ -125,24 +170,43 @@ export function App() {
   const pages = boardState.getPages()
 
   return (
-    <div className="flex h-screen w-screen bg-gray-100">
-      <Toolbar
-        activeTool={activeTool}
-        activeColor={activeColor}
-        activeWidth={activeWidth}
-        activeFontSize={activeFontSize}
-        onToolChange={setActiveTool}
-        onColorChange={setActiveColor}
-        onWidthChange={setActiveWidth}
-        onFontSizeChange={setActiveFontSize}
-      />
-      <div className="flex flex-1 flex-col">
-        <div
-          ref={scrollContainerRef}
-          className="flex-1 overflow-y-auto overflow-x-hidden"
-        >
+    <div className="h-screen w-screen">
+      {/* Fixed toolbar */}
+      <div className="fixed bottom-0 left-0 top-0 z-50">
+        <Toolbar
+          activeTool={activeTool}
+          activeColor={activeColor}
+          activeWidth={activeWidth}
+          activeFontSize={activeFontSize}
+          onToolChange={setActiveTool}
+          onColorChange={setActiveColor}
+          onWidthChange={setActiveWidth}
+          onFontSizeChange={setActiveFontSize}
+        />
+      </div>
+
+      {/* Fixed page panel */}
+      <div className="fixed bottom-0 left-14 right-0 z-50">
+        <PagePanel
+          pages={pages}
+          currentPageId={currentPageId}
+          onPageSelect={switchPage}
+          onAddPage={handleAddPage}
+        />
+      </div>
+
+      {/* Scroll container */}
+      <div
+        ref={scrollContainerRef}
+        className="absolute bottom-[72px] left-14 right-0 top-0 overflow-x-hidden overflow-y-auto bg-gray-200"
+        style={{ cursor: isSpaceHeld ? 'grab' : undefined }}
+        onPointerDown={handleContainerPointerDown}
+        onPointerMove={handleContainerPointerMove}
+        onPointerUp={handleContainerPointerUp}
+      >
+        <div className="flex justify-center py-4">
           <Board
-            width={canvasWidth}
+            width={BOARD_WIDTH}
             height={PAGE_HEIGHT}
             activeTool={activeTool}
             activeColor={activeColor}
@@ -150,15 +214,9 @@ export function App() {
             activeFontSize={activeFontSize}
             boardState={boardState}
             currentPageId={currentPageId}
-            scrollContainerRef={scrollContainerRef}
+            isSpaceHeld={isSpaceHeld}
           />
         </div>
-        <PagePanel
-          pages={pages}
-          currentPageId={currentPageId}
-          onPageSelect={switchPage}
-          onAddPage={handleAddPage}
-        />
       </div>
     </div>
   )
