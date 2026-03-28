@@ -627,7 +627,7 @@ export function Board({
               position: 'absolute',
               inset: 0,
               zIndex: 5,
-              cursor: 'text',
+              cursor: 'default',
             }}
             onClick={e => {
               const rect = e.currentTarget.getBoundingClientRect()
