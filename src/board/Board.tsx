@@ -267,6 +267,7 @@ export function Board({
   )
 
   // ── Pen refs ──
+  const textareaOpen = useRef(false)
   const isDrawing = useRef(false)
   const penPoints = useRef<number[]>([])
   const penColor = useRef(activeColor)
@@ -367,12 +368,15 @@ export function Board({
         box-shadow:0 2px 8px rgba(0,0,0,0.15);
       `
       container.appendChild(ta)
+      textareaOpen.current = true
+      bump()
       requestAnimationFrame(() => ta.focus())
 
       let done = false
       const submit = () => {
         if (done) return
         done = true
+        textareaOpen.current = false
         const value = ta.value.trim()
         if (value) {
           boardState.addText(currentPageId, {
@@ -618,18 +622,15 @@ export function Board({
         }}
       >
         {/* TEXT TOOL OVERLAY — captures clicks ABOVE Stage */}
-        {activeTool === 'text' && (
+        {activeTool === 'text' && !textareaOpen.current && (
           <div
             style={{
               position: 'absolute',
               inset: 0,
               zIndex: 5,
-              cursor: document.querySelector('.board-text-input')
-                ? 'default'
-                : 'text',
+              cursor: 'text',
             }}
             onClick={e => {
-              if (document.querySelector('.board-text-input')) return
               const rect = e.currentTarget.getBoundingClientRect()
               const x = (e.clientX - rect.left) / scale
               const y = (e.clientY - rect.top) / scale
