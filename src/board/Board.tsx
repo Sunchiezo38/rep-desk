@@ -385,8 +385,8 @@ export function Board({
           })
           bump()
         }
-        onToolChange('select')
         if (ta.parentNode) ta.remove()
+        onToolChange('select')
       }
 
       ta.addEventListener('keydown', e => {
@@ -493,7 +493,8 @@ export function Board({
       width: shapeWidthRef.current,
     })
     bump()
-  }, [boardState, currentPageId, bump])
+    onToolChange('select')
+  }, [boardState, currentPageId, bump, onToolChange])
 
   // ── Global pointer up ──
   useEffect(() => {
