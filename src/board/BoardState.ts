@@ -1,4 +1,4 @@
-import type { Stroke, Page } from './types'
+import type { Stroke, TextObject, LatexObject, ShapeObject, Page } from './types'
 
 export class BoardState {
   private pages: Page[] = []
@@ -9,6 +9,9 @@ export class BoardState {
       pageNumber: 1,
       gridType: 'grid',
       strokes: [],
+      texts: [],
+      latexObjects: [],
+      shapes: [],
     })
   }
 
@@ -27,18 +30,61 @@ export class BoardState {
       pageNumber: this.pages.length + 1,
       gridType: 'grid',
       strokes: [],
+      texts: [],
+      latexObjects: [],
+      shapes: [],
     }
     this.pages.push(page)
     return page
   }
 
+  // ── Strokes ──
   addStroke(pageId: string, stroke: Stroke): void {
-    const page = this.getPage(pageId)
-    if (page) page.strokes.push(stroke)
+    this.getPage(pageId)?.strokes.push(stroke)
   }
 
-  removeStroke(pageId: string, strokeId: string): void {
+  removeStroke(pageId: string, id: string): void {
     const page = this.getPage(pageId)
-    if (page) page.strokes = page.strokes.filter(s => s.id !== strokeId)
+    if (page) page.strokes = page.strokes.filter(s => s.id !== id)
+  }
+
+  // ── Text ──
+  addText(pageId: string, obj: TextObject): void {
+    this.getPage(pageId)?.texts.push(obj)
+  }
+
+  removeText(pageId: string, id: string): void {
+    const page = this.getPage(pageId)
+    if (page) page.texts = page.texts.filter(t => t.id !== id)
+  }
+
+  updateTextPosition(pageId: string, id: string, x: number, y: number): void {
+    const t = this.getPage(pageId)?.texts.find(t => t.id === id)
+    if (t) { t.x = x; t.y = y }
+  }
+
+  // ── LaTeX ──
+  addLatex(pageId: string, obj: LatexObject): void {
+    this.getPage(pageId)?.latexObjects.push(obj)
+  }
+
+  removeLatex(pageId: string, id: string): void {
+    const page = this.getPage(pageId)
+    if (page) page.latexObjects = page.latexObjects.filter(o => o.id !== id)
+  }
+
+  updateLatexPosition(pageId: string, id: string, x: number, y: number): void {
+    const o = this.getPage(pageId)?.latexObjects.find(o => o.id === id)
+    if (o) { o.x = x; o.y = y }
+  }
+
+  // ── Shapes ──
+  addShape(pageId: string, shape: ShapeObject): void {
+    this.getPage(pageId)?.shapes.push(shape)
+  }
+
+  removeShape(pageId: string, id: string): void {
+    const page = this.getPage(pageId)
+    if (page) page.shapes = page.shapes.filter(s => s.id !== id)
   }
 }

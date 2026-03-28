@@ -16,6 +16,7 @@ export function App() {
   const [activeTool, setActiveTool] = useState<Tool>('pen')
   const [activeColor, setActiveColor] = useState('#000000')
   const [activeWidth, setActiveWidth] = useState(2)
+  const [activeFontSize, setActiveFontSize] = useState(20)
   const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 })
   const [, setPageVersion] = useState(0)
 
@@ -24,10 +25,8 @@ export function App() {
     const availableHeight = window.innerHeight - PAGE_PANEL_HEIGHT
     const targetRatio = 16 / 9
     const availableRatio = availableWidth / availableHeight
-
     let width: number
     let height: number
-
     if (availableRatio > targetRatio) {
       height = availableHeight
       width = height * targetRatio
@@ -35,7 +34,6 @@ export function App() {
       width = availableWidth
       height = width / targetRatio
     }
-
     setCanvasSize({ width: Math.floor(width), height: Math.floor(height) })
   }, [])
 
@@ -53,16 +51,14 @@ export function App() {
         e.target instanceof HTMLTextAreaElement
       )
         return
-
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         e.preventDefault()
         const pages = boardState.getPages()
         const idx = pages.findIndex(p => p.id === currentPageId)
-        if (e.key === 'ArrowLeft' && idx > 0) {
+        if (e.key === 'ArrowLeft' && idx > 0)
           setCurrentPageId(pages[idx - 1].id)
-        } else if (e.key === 'ArrowRight' && idx < pages.length - 1) {
+        else if (e.key === 'ArrowRight' && idx < pages.length - 1)
           setCurrentPageId(pages[idx + 1].id)
-        }
       }
     }
     window.addEventListener('keydown', handleKeyDown)
@@ -85,9 +81,11 @@ export function App() {
         activeTool={activeTool}
         activeColor={activeColor}
         activeWidth={activeWidth}
+        activeFontSize={activeFontSize}
         onToolChange={setActiveTool}
         onColorChange={setActiveColor}
         onWidthChange={setActiveWidth}
+        onFontSizeChange={setActiveFontSize}
       />
       <div className="flex flex-1 flex-col">
         <div className="flex flex-1 items-center justify-center">
@@ -97,6 +95,7 @@ export function App() {
             activeTool={activeTool}
             activeColor={activeColor}
             activeWidth={activeWidth}
+            activeFontSize={activeFontSize}
             boardState={boardState}
             currentPageId={currentPageId}
           />

@@ -1,5 +1,18 @@
 import type { Tool } from '../board/types'
 
+const TOOLS: { id: Tool; label: string }[] = [
+  { id: 'pen', label: 'P' },
+  { id: 'eraser', label: 'E' },
+  { id: 'text', label: 'T' },
+  { id: 'latex', label: 'f' },
+]
+
+const SHAPE_TOOLS: { id: Tool; label: string }[] = [
+  { id: 'line', label: '/' },
+  { id: 'circle', label: '○' },
+  { id: 'rect', label: '□' },
+]
+
 const COLORS = [
   '#000000',
   '#E53935',
@@ -10,43 +23,64 @@ const COLORS = [
 ]
 
 const WIDTHS = [
-  { value: 1, label: 'Thin' },
-  { value: 2, label: 'Normal' },
-  { value: 4, label: 'Thick' },
+  { value: 1, height: 1 },
+  { value: 2, height: 2 },
+  { value: 4, height: 4 },
+]
+
+const FONT_SIZES = [
+  { value: 14, label: 'S' },
+  { value: 20, label: 'M' },
+  { value: 28, label: 'L' },
 ]
 
 interface ToolbarProps {
   activeTool: Tool
   activeColor: string
   activeWidth: number
+  activeFontSize: number
   onToolChange: (tool: Tool) => void
   onColorChange: (color: string) => void
   onWidthChange: (width: number) => void
+  onFontSizeChange: (size: number) => void
 }
 
 export function Toolbar({
   activeTool,
   activeColor,
   activeWidth,
+  activeFontSize,
   onToolChange,
   onColorChange,
   onWidthChange,
+  onFontSizeChange,
 }: ToolbarProps) {
-  return (
-    <div className="flex w-14 flex-col items-center gap-2 border-r border-gray-300 bg-white py-3">
-      {/* Tools */}
-      <ToolButton
-        label="P"
-        active={activeTool === 'pen'}
-        onClick={() => onToolChange('pen')}
-      />
-      <ToolButton
-        label="E"
-        active={activeTool === 'eraser'}
-        onClick={() => onToolChange('eraser')}
-      />
+  const showThickness = ['pen', 'line', 'circle', 'rect'].includes(activeTool)
+  const showFontSize = activeTool === 'text'
 
-      <div className="my-1 w-8 border-t border-gray-200" />
+  return (
+    <div className="flex w-14 flex-col items-center gap-1.5 overflow-y-auto border-r border-gray-300 bg-white py-3">
+      {TOOLS.map(t => (
+        <ToolBtn
+          key={t.id}
+          label={t.label}
+          active={activeTool === t.id}
+          onClick={() => onToolChange(t.id)}
+        />
+      ))}
+
+      <Divider />
+
+      {SHAPE_TOOLS.map(t => (
+        <ToolBtn
+          key={t.id}
+          label={t.label}
+          active={activeTool === t.id}
+          onClick={() => onToolChange(t.id)}
+        />
+      ))}
+
+      <Divider />
 
       {/* Colors */}
       <div className="grid grid-cols-2 gap-1.5">
@@ -64,35 +98,62 @@ export function Toolbar({
         ))}
       </div>
 
-      <div className="my-1 w-8 border-t border-gray-200" />
+      <Divider />
 
-      {/* Thickness */}
-      <div className="flex flex-col gap-1.5">
-        {WIDTHS.map(w => (
-          <button
-            key={w.value}
-            className={`flex h-6 w-10 items-center justify-center rounded transition-colors ${
-              activeWidth === w.value
-                ? 'bg-blue-100'
-                : 'hover:bg-gray-100'
-            }`}
-            onClick={() => onWidthChange(w.value)}
-          >
-            <div
-              className="rounded-full bg-gray-700"
-              style={{ width: 24, height: w.value }}
-            />
-          </button>
-        ))}
-      </div>
+      {/* Thickness — pen + shapes */}
+      {showThickness && (
+        <div className="flex flex-col gap-1.5">
+          {WIDTHS.map(w => (
+            <button
+              key={w.value}
+              className={`flex h-6 w-10 items-center justify-center rounded transition-colors ${
+                activeWidth === w.value ? 'bg-blue-100' : 'hover:bg-gray-100'
+              }`}
+              onClick={() => onWidthChange(w.value)}
+            >
+              <div
+                className="rounded-full bg-gray-700"
+                style={{ width: 24, height: w.height }}
+              />
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Font size — text only */}
+      {showFontSize && (
+        <div className="flex flex-col gap-1.5">
+          {FONT_SIZES.map(fs => (
+            <button
+              key={fs.value}
+              className={`flex h-6 w-10 items-center justify-center rounded text-xs transition-colors ${
+                activeFontSize === fs.value
+                  ? 'bg-blue-100 font-medium text-blue-700'
+                  : 'text-gray-500 hover:bg-gray-100'
+              }`}
+              onClick={() => onFontSizeChange(fs.value)}
+            >
+              {fs.label}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   )
 }
 
-function ToolButton({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
+function ToolBtn({
+  label,
+  active,
+  onClick,
+}: {
+  label: string
+  active: boolean
+  onClick: () => void
+}) {
   return (
     <button
-      className={`flex h-10 w-10 items-center justify-center rounded-lg text-sm font-medium transition-colors ${
+      className={`flex h-9 w-9 items-center justify-center rounded-lg text-sm font-medium transition-colors ${
         active
           ? 'bg-blue-100 text-blue-700'
           : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
@@ -102,4 +163,8 @@ function ToolButton({ label, active, onClick }: { label: string; active: boolean
       {label}
     </button>
   )
+}
+
+function Divider() {
+  return <div className="my-1 w-8 border-t border-gray-200" />
 }
