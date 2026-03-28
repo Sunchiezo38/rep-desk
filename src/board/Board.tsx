@@ -30,7 +30,6 @@ function LatexImageNode({
   imageHeight,
   draggable,
   onDragEnd,
-  onClick,
 }: {
   imageDataUrl: string
   x: number
@@ -39,7 +38,6 @@ function LatexImageNode({
   imageHeight: number
   draggable: boolean
   onDragEnd: (x: number, y: number) => void
-  onClick?: () => void
 }) {
   const [image, setImage] = useState<HTMLImageElement | null>(null)
 
@@ -61,8 +59,6 @@ function LatexImageNode({
       height={imageHeight}
       draggable={draggable}
       onDragEnd={e => onDragEnd(e.target.x(), e.target.y())}
-      onClick={onClick ?? undefined}
-      onTap={onClick ?? undefined}
     />
   )
 }
@@ -73,12 +69,10 @@ function ShapeNode({
   shape,
   draggable,
   onDragEnd,
-  onErase,
 }: {
   shape: ShapeObject
   draggable: boolean
   onDragEnd: (dx: number, dy: number) => void
-  onErase?: () => void
 }) {
   const handleDragEnd = (e: Konva.KonvaEventObject<MouseEvent>) => {
     let dx: number
@@ -113,8 +107,6 @@ function ShapeNode({
     hitStrokeWidth: 20,
     draggable,
     onDragEnd: handleDragEnd,
-    onClick: onErase ?? undefined,
-    onTap: onErase ?? undefined,
   }
 
   switch (shape.shapeType) {
@@ -202,6 +194,7 @@ interface BoardProps {
   boardState: BoardState
   currentPageId: string
   isSpaceHeld: boolean
+  zoomLevel: number
 }
 
 export function Board({
@@ -214,9 +207,21 @@ export function Board({
   boardState,
   currentPageId,
   isSpaceHeld,
+  zoomLevel,
 }: BoardProps) {
   const [, forceRender] = useState(0)
   const bump = useCallback(() => forceRender(n => n + 1), [])
+  const scale = zoomLevel / 100
+
+  // ── Zoom-adjusted pointer position ──
+  const getPos = useCallback(
+    (e: Konva.KonvaEventObject<PointerEvent>) => {
+      const raw = e.target.getStage()?.getPointerPosition()
+      if (!raw) return null
+      return { x: raw.x / scale, y: raw.y / scale }
+    },
+    [scale],
+  )
 
   // ── Pen refs ──
   const isDrawing = useRef(false)
@@ -231,6 +236,9 @@ export function Board({
   const shapeTool = useRef<Tool>('line')
   const shapeColor = useRef(activeColor)
   const shapeWidthRef = useRef(activeWidth)
+
+  // ── Eraser drag ref ──
+  const isErasing = useRef(false)
 
   // ── UI state ──
   const [textInput, setTextInput] = useState<{ x: number; y: number } | null>(
@@ -248,11 +256,12 @@ export function Board({
     isDrawing.current = false
     penPoints.current = []
     isDrawingShape.current = false
+    isErasing.current = false
     setTextInput(null)
     setLatexInsertPos(null)
   }, [currentPageId])
 
-  // ── Grid lines (direct Konva.Line elements) ──
+  // ── Grid lines ──
   const gridLines = useMemo(() => {
     if (!currentPage || currentPage.gridType === 'blank') return null
     if (width === 0 || height === 0) return null
@@ -281,6 +290,25 @@ export function Board({
     }
     return lines
   }, [width, height, currentPage?.gridType])
+
+  // ── Erase stroke at position ──
+  const eraseAtPos = useCallback(
+    (e: Konva.KonvaEventObject<PointerEvent>) => {
+      const pos = getPos(e)
+      if (!pos) return
+      const stage = e.target.getStage()
+      if (!stage) return
+      const hit = stage.getIntersection(pos)
+      if (hit) {
+        const name = hit.name()
+        if (name?.startsWith('stroke-')) {
+          boardState.removeStroke(currentPageId, name.slice(7))
+          bump()
+        }
+      }
+    },
+    [getPos, boardState, currentPageId, bump],
+  )
 
   // ── Finish pen stroke ──
   const finishPenStroke = useCallback(() => {
@@ -351,6 +379,7 @@ export function Board({
   // ── Global pointer up ──
   useEffect(() => {
     const handleUp = () => {
+      isErasing.current = false
       if (isDrawing.current) finishPenStroke()
       else if (isDrawingShape.current) finishShape()
     }
@@ -361,10 +390,9 @@ export function Board({
   // ── Pointer handlers ──
   const handlePointerDown = useCallback(
     (e: Konva.KonvaEventObject<PointerEvent>) => {
-      // Skip non-left-click or when panning (space held)
       if (e.evt.button !== 0 || isSpaceHeld) return
 
-      const pos = e.target.getStage()?.getPointerPosition()
+      const pos = getPos(e)
       if (!pos) return
 
       const onBg =
@@ -379,6 +407,10 @@ export function Board({
           penWidth.current = activeWidth
           penPoints.current = [pos.x, pos.y]
           bump()
+          break
+        case 'eraser':
+          isErasing.current = true
+          eraseAtPos(e)
           break
         case 'text':
           if (onBg) setTextInput({ x: pos.x, y: pos.y })
@@ -399,12 +431,18 @@ export function Board({
           break
       }
     },
-    [activeTool, activeColor, activeWidth, bump, isSpaceHeld],
+    [activeTool, activeColor, activeWidth, bump, isSpaceHeld, getPos, eraseAtPos],
   )
 
   const handlePointerMove = useCallback(
     (e: Konva.KonvaEventObject<PointerEvent>) => {
-      const pos = e.target.getStage()?.getPointerPosition()
+      // Eraser drag: erase strokes under cursor
+      if (isErasing.current) {
+        eraseAtPos(e)
+        return
+      }
+
+      const pos = getPos(e)
       if (!pos) return
 
       if (isDrawing.current) {
@@ -440,37 +478,14 @@ export function Board({
         bump()
       }
     },
-    [bump],
+    [bump, getPos, eraseAtPos],
   )
 
   const handlePointerUp = useCallback(() => {
+    isErasing.current = false
     if (isDrawing.current) finishPenStroke()
     else if (isDrawingShape.current) finishShape()
   }, [finishPenStroke, finishShape])
-
-  // ── Erase any object ──
-  const handleErase = useCallback(
-    (type: 'stroke' | 'text' | 'latex' | 'shape', id: string) => {
-      if (activeTool !== 'eraser') return
-      const pid = currentPageId
-      switch (type) {
-        case 'stroke':
-          boardState.removeStroke(pid, id)
-          break
-        case 'text':
-          boardState.removeText(pid, id)
-          break
-        case 'latex':
-          boardState.removeLatex(pid, id)
-          break
-        case 'shape':
-          boardState.removeShape(pid, id)
-          break
-      }
-      bump()
-    },
-    [activeTool, boardState, currentPageId, bump],
-  )
 
   // ── Text submit ──
   const handleTextSubmit = useCallback(
@@ -497,6 +512,7 @@ export function Board({
   const handleLatexInsert = useCallback(
     async (latex: string) => {
       if (!latexInsertPos) return
+      console.log('LaTeX insert:', latex, latexInsertPos)
       try {
         const { dataUrl, width: w, height: h } =
           await renderLatexToImage(latex)
@@ -523,177 +539,183 @@ export function Board({
 
   const { strokes, texts, latexObjects, shapes } = currentPage
   const canDrag = activeTool === 'select'
-  const isEraser = activeTool === 'eraser'
   const cursor = isSpaceHeld
     ? 'grab'
     : activeTool === 'select'
       ? 'default'
       : activeTool === 'text'
         ? 'text'
-        : activeTool === 'eraser'
-          ? 'pointer'
-          : 'crosshair'
+        : 'crosshair'
 
   return (
-    <div style={{ position: 'relative', width, height }}>
-      <Stage
-        width={width}
-        height={height}
-        style={{ cursor }}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-      >
-        {/* Background */}
-        <Layer>
-          <Rect
-            name="background"
-            x={0}
-            y={0}
+    <>
+      {/* Outer div sets visual size for scroll container */}
+      <div style={{ width: width * scale, height: height * scale }}>
+        {/* Inner div applies CSS zoom, coordinates match Stage */}
+        <div
+          style={{
+            position: 'relative',
+            width,
+            height,
+            transform: `scale(${scale})`,
+            transformOrigin: 'top left',
+          }}
+        >
+          <Stage
             width={width}
             height={height}
-            fill="#ffffff"
-          />
-          {gridLines}
-        </Layer>
+            style={{ cursor }}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+          >
+            {/* Background */}
+            <Layer>
+              <Rect
+                name="background"
+                x={0}
+                y={0}
+                width={width}
+                height={height}
+                fill="#ffffff"
+              />
+              {gridLines}
+            </Layer>
 
-        {/* Objects */}
-        <Layer>
-          {strokes.map(s => (
-            <Line
-              key={s.id}
-              points={s.points}
-              stroke={s.color}
-              strokeWidth={s.width}
-              lineCap="round"
-              lineJoin="round"
-              tension={0.5}
-              hitStrokeWidth={20}
-              onClick={isEraser ? () => handleErase('stroke', s.id) : undefined}
-              onTap={isEraser ? () => handleErase('stroke', s.id) : undefined}
-            />
-          ))}
+            {/* Objects */}
+            <Layer>
+              {strokes.map(s => (
+                <Line
+                  key={s.id}
+                  name={`stroke-${s.id}`}
+                  points={s.points}
+                  stroke={s.color}
+                  strokeWidth={s.width}
+                  lineCap="round"
+                  lineJoin="round"
+                  tension={0.5}
+                  hitStrokeWidth={20}
+                />
+              ))}
 
-          {texts.map(t => (
-            <KonvaText
-              key={t.id}
-              x={t.x}
-              y={t.y}
-              text={t.text}
-              fontSize={t.fontSize}
-              fill={t.color}
-              fontFamily="sans-serif"
-              draggable={canDrag}
-              onDragEnd={e =>
-                boardState.updateTextPosition(
-                  currentPageId,
-                  t.id,
-                  e.target.x(),
-                  e.target.y(),
-                )
-              }
-              onClick={isEraser ? () => handleErase('text', t.id) : undefined}
-              onTap={isEraser ? () => handleErase('text', t.id) : undefined}
-            />
-          ))}
+              {texts.map(t => (
+                <KonvaText
+                  key={t.id}
+                  x={t.x}
+                  y={t.y}
+                  text={t.text}
+                  fontSize={t.fontSize}
+                  fill={t.color}
+                  fontFamily="sans-serif"
+                  draggable={canDrag}
+                  onDragEnd={e =>
+                    boardState.updateTextPosition(
+                      currentPageId,
+                      t.id,
+                      e.target.x(),
+                      e.target.y(),
+                    )
+                  }
+                />
+              ))}
 
-          {latexObjects.map(obj => (
-            <LatexImageNode
-              key={obj.id}
-              imageDataUrl={obj.imageDataUrl}
-              x={obj.x}
-              y={obj.y}
-              imageWidth={obj.imageWidth}
-              imageHeight={obj.imageHeight}
-              draggable={canDrag}
-              onDragEnd={(x, y) =>
-                boardState.updateLatexPosition(currentPageId, obj.id, x, y)
-              }
-              onClick={isEraser ? () => handleErase('latex', obj.id) : undefined}
-            />
-          ))}
+              {latexObjects.map(obj => (
+                <LatexImageNode
+                  key={obj.id}
+                  imageDataUrl={obj.imageDataUrl}
+                  x={obj.x}
+                  y={obj.y}
+                  imageWidth={obj.imageWidth}
+                  imageHeight={obj.imageHeight}
+                  draggable={canDrag}
+                  onDragEnd={(x, y) =>
+                    boardState.updateLatexPosition(currentPageId, obj.id, x, y)
+                  }
+                />
+              ))}
 
-          {shapes.map(s => (
-            <ShapeNode
-              key={s.id}
-              shape={s}
-              draggable={canDrag}
-              onDragEnd={(dx, dy) => {
-                boardState.updateShapePosition(currentPageId, s.id, dx, dy)
-                bump()
+              {shapes.map(s => (
+                <ShapeNode
+                  key={s.id}
+                  shape={s}
+                  draggable={canDrag}
+                  onDragEnd={(dx, dy) => {
+                    boardState.updateShapePosition(currentPageId, s.id, dx, dy)
+                    bump()
+                  }}
+                />
+              ))}
+
+              {/* Pen stroke preview */}
+              {isDrawing.current && penPoints.current.length >= 2 && (
+                <Line
+                  points={penPoints.current.slice()}
+                  stroke={penColor.current}
+                  strokeWidth={penWidth.current}
+                  lineCap="round"
+                  lineJoin="round"
+                  tension={0.5}
+                  listening={false}
+                />
+              )}
+
+              {/* Shape preview */}
+              {isDrawingShape.current && (
+                <ShapePreview
+                  tool={shapeTool.current}
+                  start={shapeStart.current}
+                  end={shapeEnd.current}
+                  color={shapeColor.current}
+                  strokeWidth={shapeWidthRef.current}
+                />
+              )}
+            </Layer>
+          </Stage>
+
+          {/* Text input overlay (inside scaled div — coords match Stage) */}
+          {textInput && (
+            <textarea
+              style={{
+                position: 'absolute',
+                left: textInput.x,
+                top: textInput.y,
+                fontSize: activeFontSize,
+                color: activeColor,
+                background: 'rgba(255,255,255,0.85)',
+                border: '1px dashed #aaa',
+                outline: 'none',
+                resize: 'none',
+                fontFamily: 'sans-serif',
+                lineHeight: 1.3,
+                minWidth: 100,
+                minHeight: activeFontSize * 1.5,
+                padding: '2px 4px',
+                zIndex: 10,
               }}
-              onErase={isEraser ? () => handleErase('shape', s.id) : undefined}
-            />
-          ))}
-
-          {/* Pen stroke preview */}
-          {isDrawing.current && penPoints.current.length >= 2 && (
-            <Line
-              points={penPoints.current.slice()}
-              stroke={penColor.current}
-              strokeWidth={penWidth.current}
-              lineCap="round"
-              lineJoin="round"
-              tension={0.5}
-              listening={false}
+              autoFocus
+              onPointerDown={e => e.stopPropagation()}
+              onKeyDown={e => {
+                e.stopPropagation()
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault()
+                  handleTextSubmit(e.currentTarget.value)
+                } else if (e.key === 'Escape') {
+                  setTextInput(null)
+                }
+              }}
+              onBlur={e => handleTextSubmit(e.currentTarget.value)}
             />
           )}
+        </div>
+      </div>
 
-          {/* Shape preview */}
-          {isDrawingShape.current && (
-            <ShapePreview
-              tool={shapeTool.current}
-              start={shapeStart.current}
-              end={shapeEnd.current}
-              color={shapeColor.current}
-              strokeWidth={shapeWidthRef.current}
-            />
-          )}
-        </Layer>
-      </Stage>
-
-      {/* Text input overlay */}
-      {textInput && (
-        <textarea
-          style={{
-            position: 'absolute',
-            left: textInput.x,
-            top: textInput.y,
-            fontSize: activeFontSize,
-            color: activeColor,
-            background: 'rgba(255,255,255,0.85)',
-            border: '1px dashed #aaa',
-            outline: 'none',
-            resize: 'none',
-            fontFamily: 'sans-serif',
-            lineHeight: 1.3,
-            minWidth: 100,
-            minHeight: activeFontSize * 1.5,
-            padding: '2px 4px',
-            zIndex: 10,
-          }}
-          autoFocus
-          onPointerDown={e => e.stopPropagation()}
-          onKeyDown={e => {
-            e.stopPropagation()
-            if (e.key === 'Enter' && !e.shiftKey) {
-              e.preventDefault()
-              handleTextSubmit(e.currentTarget.value)
-            } else if (e.key === 'Escape') {
-              setTextInput(null)
-            }
-          }}
-          onBlur={e => handleTextSubmit(e.currentTarget.value)}
-        />
-      )}
-
-      {/* LaTeX modal */}
+      {/* LaTeX modal — OUTSIDE scaled div so position:fixed works */}
       {latexInsertPos && (
         <LatexModal
           onInsert={handleLatexInsert}
           onCancel={() => setLatexInsertPos(null)}
         />
       )}
-    </div>
+    </>
   )
 }

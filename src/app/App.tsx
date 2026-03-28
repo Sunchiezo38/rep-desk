@@ -18,6 +18,7 @@ export function App() {
   const [activeWidth, setActiveWidth] = useState(2)
   const [activeFontSize, setActiveFontSize] = useState(20)
   const [isSpaceHeld, setIsSpaceHeld] = useState(false)
+  const [zoomLevel, setZoomLevel] = useState(100)
   const [, setPageVersion] = useState(0)
 
   const scrollContainerRef = useRef<HTMLDivElement>(null)
@@ -25,10 +26,14 @@ export function App() {
   const isPanning = useRef(false)
   const panStart = useRef({ y: 0, scrollTop: 0 })
 
-  // ── Ctrl+scroll prevention (document-wide to block browser zoom) ──
+  // ── Ctrl+scroll zoom ──
   useEffect(() => {
     const handleWheel = (e: WheelEvent) => {
-      if (e.ctrlKey) e.preventDefault()
+      if (e.ctrlKey) {
+        e.preventDefault()
+        const delta = e.deltaY > 0 ? -10 : 10
+        setZoomLevel(prev => Math.min(200, Math.max(25, prev + delta)))
+      }
     }
     document.addEventListener('wheel', handleWheel, { passive: false })
     return () => document.removeEventListener('wheel', handleWheel)
@@ -213,9 +218,17 @@ export function App() {
             boardState={boardState}
             currentPageId={currentPageId}
             isSpaceHeld={isSpaceHeld}
+            zoomLevel={zoomLevel}
           />
         </div>
       </div>
+
+      {/* Zoom badge */}
+      {zoomLevel !== 100 && (
+        <div className="pointer-events-none absolute bottom-[80px] right-3 z-40 rounded bg-white/80 px-2 py-0.5 text-xs text-gray-500 shadow-sm">
+          {zoomLevel}%
+        </div>
+      )}
     </div>
   )
 }
