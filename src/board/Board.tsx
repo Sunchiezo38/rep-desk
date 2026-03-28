@@ -236,6 +236,7 @@ interface BoardProps {
   currentPageId: string
   isSpaceHeld: boolean
   zoomLevel: number
+  onToolChange: (tool: Tool) => void
 }
 
 export function Board({
@@ -249,6 +250,7 @@ export function Board({
   currentPageId,
   isSpaceHeld,
   zoomLevel,
+  onToolChange,
 }: BoardProps) {
   const [, forceRender] = useState(0)
   const bump = useCallback(() => forceRender(n => n + 1), [])
@@ -382,6 +384,7 @@ export function Board({
             color: activeColor,
           })
           bump()
+          onToolChange('select')
         }
         if (ta.parentNode) ta.remove()
       }
@@ -404,7 +407,7 @@ export function Board({
         }, 150)
       })
     },
-    [activeFontSize, activeColor, boardState, currentPageId, bump, scale],
+    [activeFontSize, activeColor, boardState, currentPageId, bump, scale, onToolChange],
   )
 
   // ── Erase stroke at position ──
@@ -769,6 +772,7 @@ export function Board({
             })
             bump()
             setLatexPos(null)
+            onToolChange('select')
           }}
           onCancel={() => setLatexPos(null)}
         />

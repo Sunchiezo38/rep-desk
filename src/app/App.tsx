@@ -219,6 +219,7 @@ export function App() {
             currentPageId={currentPageId}
             isSpaceHeld={isSpaceHeld}
             zoomLevel={zoomLevel}
+            onToolChange={setActiveTool}
           />
         </div>
       </div>
