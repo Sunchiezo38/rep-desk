@@ -421,6 +421,9 @@ export function Board({
         if (name?.startsWith('stroke-')) {
           boardState.removeStroke(currentPageId, name.slice(7))
           bump()
+        } else if (name?.startsWith('text-')) {
+          boardState.removeText(currentPageId, name.slice(5))
+          bump()
         }
       }
     },
@@ -693,6 +696,7 @@ export function Board({
             {texts.map(t => (
               <KonvaText
                 key={t.id}
+                name={`text-${t.id}`}
                 x={t.x}
                 y={t.y}
                 text={t.text}
