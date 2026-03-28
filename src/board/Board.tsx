@@ -384,8 +384,8 @@ export function Board({
             color: activeColor,
           })
           bump()
-          onToolChange('select')
         }
+        onToolChange('select')
         if (ta.parentNode) ta.remove()
       }
 
