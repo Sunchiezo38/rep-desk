@@ -216,28 +216,24 @@ export function Board({
     setLatexInsertPos(null)
   }, [currentPageId])
 
-  // ── Grid ──
-  const gridImage = useMemo(() => {
+  // ── Grid (tiled 20×20 pattern — works efficiently at any page height) ──
+  const gridTile = useMemo(() => {
     if (!currentPage || currentPage.gridType === 'blank') return null
-    if (width === 0 || height === 0) return null
+    const size = 20
     const canvas = document.createElement('canvas')
-    canvas.width = width
-    canvas.height = height
+    canvas.width = size
+    canvas.height = size
     const ctx = canvas.getContext('2d')!
     ctx.strokeStyle = '#d6d6d6'
     ctx.lineWidth = 0.5
     ctx.beginPath()
-    for (let x = 20; x < width; x += 20) {
-      ctx.moveTo(x, 0)
-      ctx.lineTo(x, height)
-    }
-    for (let y = 20; y < height; y += 20) {
-      ctx.moveTo(0, y)
-      ctx.lineTo(width, y)
-    }
+    ctx.moveTo(size, 0)
+    ctx.lineTo(size, size)
+    ctx.moveTo(0, size)
+    ctx.lineTo(size, size)
     ctx.stroke()
     return canvas
-  }, [width, height, currentPage?.gridType])
+  }, [currentPage?.gridType])
 
   // ── Finish pen stroke ──
   const finishPenStroke = useCallback(() => {
@@ -476,8 +472,16 @@ export function Board({
             height={height}
             fill="#ffffff"
           />
-          {gridImage && (
-            <KonvaImage image={gridImage} x={0} y={0} listening={false} />
+          {gridTile && (
+            <Rect
+              x={0}
+              y={0}
+              width={width}
+              height={height}
+              fillPatternImage={gridTile as unknown as HTMLImageElement}
+              fillPatternRepeat="repeat"
+              listening={false}
+            />
           )}
         </Layer>
 
