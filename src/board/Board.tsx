@@ -39,7 +39,7 @@ function LatexImageNode({
   imageHeight: number
   draggable: boolean
   onDragEnd: (x: number, y: number) => void
-  onClick: () => void
+  onClick?: () => void
 }) {
   const [image, setImage] = useState<HTMLImageElement | null>(null)
 
@@ -61,8 +61,8 @@ function LatexImageNode({
       height={imageHeight}
       draggable={draggable}
       onDragEnd={e => onDragEnd(e.target.x(), e.target.y())}
-      onClick={onClick}
-      onTap={onClick}
+      onClick={onClick ?? undefined}
+      onTap={onClick ?? undefined}
     />
   )
 }
@@ -78,7 +78,7 @@ function ShapeNode({
   shape: ShapeObject
   draggable: boolean
   onDragEnd: (dx: number, dy: number) => void
-  onErase: () => void
+  onErase?: () => void
 }) {
   const handleDragEnd = (e: Konva.KonvaEventObject<MouseEvent>) => {
     let dx: number
@@ -113,8 +113,8 @@ function ShapeNode({
     hitStrokeWidth: 20,
     draggable,
     onDragEnd: handleDragEnd,
-    onClick: onErase,
-    onTap: onErase,
+    onClick: onErase ?? undefined,
+    onTap: onErase ?? undefined,
   }
 
   switch (shape.shapeType) {
@@ -523,6 +523,7 @@ export function Board({
 
   const { strokes, texts, latexObjects, shapes } = currentPage
   const canDrag = activeTool === 'select'
+  const isEraser = activeTool === 'eraser'
   const cursor = isSpaceHeld
     ? 'grab'
     : activeTool === 'select'
@@ -568,8 +569,8 @@ export function Board({
               lineJoin="round"
               tension={0.5}
               hitStrokeWidth={20}
-              onClick={() => handleErase('stroke', s.id)}
-              onTap={() => handleErase('stroke', s.id)}
+              onClick={isEraser ? () => handleErase('stroke', s.id) : undefined}
+              onTap={isEraser ? () => handleErase('stroke', s.id) : undefined}
             />
           ))}
 
@@ -591,8 +592,8 @@ export function Board({
                   e.target.y(),
                 )
               }
-              onClick={() => handleErase('text', t.id)}
-              onTap={() => handleErase('text', t.id)}
+              onClick={isEraser ? () => handleErase('text', t.id) : undefined}
+              onTap={isEraser ? () => handleErase('text', t.id) : undefined}
             />
           ))}
 
@@ -608,7 +609,7 @@ export function Board({
               onDragEnd={(x, y) =>
                 boardState.updateLatexPosition(currentPageId, obj.id, x, y)
               }
-              onClick={() => handleErase('latex', obj.id)}
+              onClick={isEraser ? () => handleErase('latex', obj.id) : undefined}
             />
           ))}
 
@@ -621,7 +622,7 @@ export function Board({
                 boardState.updateShapePosition(currentPageId, s.id, dx, dy)
                 bump()
               }}
-              onErase={() => handleErase('shape', s.id)}
+              onErase={isEraser ? () => handleErase('shape', s.id) : undefined}
             />
           ))}
 
@@ -660,7 +661,7 @@ export function Board({
             top: textInput.y,
             fontSize: activeFontSize,
             color: activeColor,
-            background: 'transparent',
+            background: 'rgba(255,255,255,0.85)',
             border: '1px dashed #aaa',
             outline: 'none',
             resize: 'none',
@@ -672,7 +673,9 @@ export function Board({
             zIndex: 10,
           }}
           autoFocus
+          onPointerDown={e => e.stopPropagation()}
           onKeyDown={e => {
+            e.stopPropagation()
             if (e.key === 'Enter' && !e.shiftKey) {
               e.preventDefault()
               handleTextSubmit(e.currentTarget.value)

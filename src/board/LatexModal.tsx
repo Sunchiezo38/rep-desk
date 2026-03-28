@@ -24,9 +24,17 @@ export function LatexModal({ onInsert, onCancel }: LatexModalProps) {
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/30"
-      onPointerDown={e => e.stopPropagation()}
+      onPointerDown={e => {
+        e.stopPropagation()
+        // Backdrop click closes modal
+        if (e.target === e.currentTarget) onCancel()
+      }}
+      onKeyDown={e => e.stopPropagation()}
     >
-      <div className="w-96 rounded-lg bg-white p-4 shadow-xl">
+      <div
+        className="w-96 rounded-lg bg-white p-4 shadow-xl"
+        onPointerDown={e => e.stopPropagation()}
+      >
         <h3 className="mb-2 text-sm font-medium text-gray-700">
           Insert Formula
         </h3>
@@ -38,6 +46,7 @@ export function LatexModal({ onInsert, onCancel }: LatexModalProps) {
           placeholder={'e.g. \\frac{-b \\pm \\sqrt{D}}{2a}'}
           autoFocus
           onKeyDown={e => {
+            e.stopPropagation()
             if (e.key === 'Enter' && !e.shiftKey) {
               e.preventDefault()
               if (latex.trim()) onInsert(latex.trim())
@@ -48,7 +57,11 @@ export function LatexModal({ onInsert, onCancel }: LatexModalProps) {
         />
         <div
           className="mb-3 flex min-h-12 items-center justify-center overflow-auto rounded border border-gray-200 p-3"
-          dangerouslySetInnerHTML={{ __html: previewHtml || '<span class="text-gray-400 text-sm">Preview</span>' }}
+          dangerouslySetInnerHTML={{
+            __html:
+              previewHtml ||
+              '<span class="text-gray-400 text-sm">Preview</span>',
+          }}
         />
         <div className="flex justify-end gap-2">
           <button

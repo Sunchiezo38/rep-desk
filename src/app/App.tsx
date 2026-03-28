@@ -25,15 +25,13 @@ export function App() {
   const isPanning = useRef(false)
   const panStart = useRef({ y: 0, scrollTop: 0 })
 
-  // ── Ctrl+scroll prevention ──
+  // ── Ctrl+scroll prevention (document-wide to block browser zoom) ──
   useEffect(() => {
-    const container = scrollContainerRef.current
-    if (!container) return
     const handleWheel = (e: WheelEvent) => {
       if (e.ctrlKey) e.preventDefault()
     }
-    container.addEventListener('wheel', handleWheel, { passive: false })
-    return () => container.removeEventListener('wheel', handleWheel)
+    document.addEventListener('wheel', handleWheel, { passive: false })
+    return () => document.removeEventListener('wheel', handleWheel)
   }, [])
 
   // ── Space key for pan mode ──
