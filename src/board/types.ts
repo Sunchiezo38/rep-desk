@@ -23,9 +23,6 @@ export interface LatexObject {
   latex: string
   x: number
   y: number
-  imageDataUrl: string
-  imageWidth: number
-  imageHeight: number
 }
 
 export interface LineParams { x1: number; y1: number; x2: number; y2: number }
