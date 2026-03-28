@@ -1,17 +1,44 @@
-import type { Stroke } from './types'
+import type { Stroke, Page } from './types'
 
 export class BoardState {
-  private strokes: Stroke[] = []
+  private pages: Page[] = []
 
-  addStroke(stroke: Stroke): void {
-    this.strokes.push(stroke)
+  constructor() {
+    this.pages.push({
+      id: crypto.randomUUID(),
+      pageNumber: 1,
+      gridType: 'grid',
+      strokes: [],
+    })
   }
 
-  removeStroke(id: string): void {
-    this.strokes = this.strokes.filter(s => s.id !== id)
+  getPages(): Page[] {
+    return this.pages
   }
 
-  getStrokes(): Stroke[] {
-    return this.strokes
+  getPage(id: string): Page | undefined {
+    return this.pages.find(p => p.id === id)
+  }
+
+  addPage(): Page | null {
+    if (this.pages.length >= 50) return null
+    const page: Page = {
+      id: crypto.randomUUID(),
+      pageNumber: this.pages.length + 1,
+      gridType: 'grid',
+      strokes: [],
+    }
+    this.pages.push(page)
+    return page
+  }
+
+  addStroke(pageId: string, stroke: Stroke): void {
+    const page = this.getPage(pageId)
+    if (page) page.strokes.push(stroke)
+  }
+
+  removeStroke(pageId: string, strokeId: string): void {
+    const page = this.getPage(pageId)
+    if (page) page.strokes = page.strokes.filter(s => s.id !== strokeId)
   }
 }
