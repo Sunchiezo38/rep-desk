@@ -1,6 +1,7 @@
 import type { Tool } from '../board/types'
 
 const TOOLS: { id: Tool; label: string }[] = [
+  { id: 'select', label: '↖' },
   { id: 'pen', label: 'P' },
   { id: 'eraser', label: 'E' },
   { id: 'text', label: 'T' },
@@ -82,7 +83,6 @@ export function Toolbar({
 
       <Divider />
 
-      {/* Colors */}
       <div className="grid grid-cols-2 gap-1.5">
         {COLORS.map(color => (
           <button
@@ -100,7 +100,6 @@ export function Toolbar({
 
       <Divider />
 
-      {/* Thickness — pen + shapes */}
       {showThickness && (
         <div className="flex flex-col gap-1.5">
           {WIDTHS.map(w => (
@@ -120,7 +119,6 @@ export function Toolbar({
         </div>
       )}
 
-      {/* Font size — text only */}
       {showFontSize && (
         <div className="flex flex-col gap-1.5">
           {FONT_SIZES.map(fs => (

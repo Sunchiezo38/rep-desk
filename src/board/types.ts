@@ -1,4 +1,4 @@
-export type Tool = 'pen' | 'eraser' | 'text' | 'latex' | 'line' | 'circle' | 'rect'
+export type Tool = 'select' | 'pen' | 'eraser' | 'text' | 'latex' | 'line' | 'circle' | 'rect'
 export type GridType = 'grid' | 'blank'
 export type ShapeType = 'line' | 'circle' | 'rect'
 

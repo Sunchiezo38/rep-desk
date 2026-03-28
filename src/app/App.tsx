@@ -35,6 +35,17 @@ export function App() {
     return () => ro.disconnect()
   }, [])
 
+  // Prevent Ctrl+scroll (browser zoom) on the canvas area
+  useEffect(() => {
+    const container = scrollContainerRef.current
+    if (!container) return
+    const handleWheel = (e: WheelEvent) => {
+      if (e.ctrlKey) e.preventDefault()
+    }
+    container.addEventListener('wheel', handleWheel, { passive: false })
+    return () => container.removeEventListener('wheel', handleWheel)
+  }, [])
+
   // Save current scroll, then switch page
   const switchPage = useCallback(
     (newPageId: string) => {
@@ -57,27 +68,6 @@ export function App() {
     }
   }, [currentPageId])
 
-  // Arrow key page navigation
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (
-        e.target instanceof HTMLInputElement ||
-        e.target instanceof HTMLTextAreaElement
-      )
-        return
-      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-        e.preventDefault()
-        const pages = boardState.getPages()
-        const idx = pages.findIndex(p => p.id === currentPageId)
-        if (e.key === 'ArrowLeft' && idx > 0) switchPage(pages[idx - 1].id)
-        else if (e.key === 'ArrowRight' && idx < pages.length - 1)
-          switchPage(pages[idx + 1].id)
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [boardState, currentPageId, switchPage])
-
   const handleAddPage = useCallback(() => {
     const page = boardState.addPage()
     if (page) {
@@ -85,6 +75,52 @@ export function App() {
       setPageVersion(v => v + 1)
     }
   }, [boardState, switchPage])
+
+  // Hotkeys + arrow key page navigation
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement
+      )
+        return
+
+      // Page navigation
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault()
+        const pages = boardState.getPages()
+        const idx = pages.findIndex(p => p.id === currentPageId)
+        if (e.key === 'ArrowLeft' && idx > 0) switchPage(pages[idx - 1].id)
+        else if (e.key === 'ArrowRight' && idx < pages.length - 1)
+          switchPage(pages[idx + 1].id)
+        return
+      }
+
+      // Tool hotkeys
+      const toolMap: Record<string, Tool> = {
+        v: 'select',
+        b: 'pen',
+        e: 'eraser',
+        t: 'text',
+        f: 'latex',
+        l: 'line',
+        c: 'circle',
+        r: 'rect',
+      }
+      const key = e.key.toLowerCase()
+      if (toolMap[key]) {
+        setActiveTool(toolMap[key])
+        return
+      }
+
+      // New page
+      if (key === 'n') {
+        handleAddPage()
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [boardState, currentPageId, switchPage, handleAddPage])
 
   const pages = boardState.getPages()
 
@@ -114,6 +150,7 @@ export function App() {
             activeFontSize={activeFontSize}
             boardState={boardState}
             currentPageId={currentPageId}
+            scrollContainerRef={scrollContainerRef}
           />
         </div>
         <PagePanel

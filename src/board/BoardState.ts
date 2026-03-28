@@ -87,4 +87,26 @@ export class BoardState {
     const page = this.getPage(pageId)
     if (page) page.shapes = page.shapes.filter(s => s.id !== id)
   }
+
+  updateShapePosition(pageId: string, id: string, dx: number, dy: number): void {
+    const shape = this.getPage(pageId)?.shapes.find(s => s.id === id)
+    if (!shape) return
+    switch (shape.shapeType) {
+      case 'line': {
+        const p = shape.params as import('./types').LineParams
+        p.x1 += dx; p.y1 += dy; p.x2 += dx; p.y2 += dy
+        break
+      }
+      case 'circle': {
+        const p = shape.params as import('./types').CircleParams
+        p.cx += dx; p.cy += dy
+        break
+      }
+      case 'rect': {
+        const p = shape.params as import('./types').RectParams
+        p.x += dx; p.y += dy
+        break
+      }
+    }
+  }
 }

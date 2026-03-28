@@ -67,19 +67,52 @@ function LatexImageNode({
   )
 }
 
-// ── Shape rendering helpers ──
+// ── Shape rendering ──
 
 function ShapeNode({
   shape,
+  draggable,
+  onDragEnd,
   onErase,
 }: {
   shape: ShapeObject
+  draggable: boolean
+  onDragEnd: (dx: number, dy: number) => void
   onErase: () => void
 }) {
+  const handleDragEnd = (e: Konva.KonvaEventObject<MouseEvent>) => {
+    let dx: number
+    let dy: number
+    switch (shape.shapeType) {
+      case 'line':
+        dx = e.target.x()
+        dy = e.target.y()
+        e.target.position({ x: 0, y: 0 })
+        break
+      case 'circle': {
+        const p = shape.params as CircleParams
+        dx = e.target.x() - p.cx
+        dy = e.target.y() - p.cy
+        break
+      }
+      case 'rect': {
+        const p = shape.params as RectParams
+        dx = e.target.x() - p.x
+        dy = e.target.y() - p.y
+        break
+      }
+      default:
+        return
+    }
+    onDragEnd(dx, dy)
+  }
+
   const common = {
     stroke: shape.color,
     strokeWidth: shape.width,
     hitStrokeWidth: 20,
+    draggable,
+    onDragEnd: handleDragEnd,
     onClick: onErase,
     onTap: onErase,
   }
@@ -105,6 +138,8 @@ function ShapeNode({
     }
   }
 }
+
+// ── Shape preview with shift-constrain ──
 
 function ShapePreview({
   tool,
@@ -140,7 +175,7 @@ function ShapePreview({
       const radius = Math.hypot(end.x - start.x, end.y - start.y)
       return <Circle x={start.x} y={start.y} radius={radius} {...common} />
     }
-    case 'rect': {
+    case 'rect':
       return (
         <Rect
           x={Math.min(start.x, end.x)}
@@ -150,7 +185,6 @@ function ShapePreview({
           {...common}
         />
       )
-    }
     default:
       return null
   }
@@ -167,6 +201,7 @@ interface BoardProps {
   activeFontSize: number
   boardState: BoardState
   currentPageId: string
+  scrollContainerRef: React.RefObject<HTMLDivElement | null>
 }
 
 export function Board({
@@ -178,6 +213,7 @@ export function Board({
   activeFontSize,
   boardState,
   currentPageId,
+  scrollContainerRef,
 }: BoardProps) {
   const [, forceRender] = useState(0)
   const bump = useCallback(() => forceRender(n => n + 1), [])
@@ -196,6 +232,11 @@ export function Board({
   const shapeColor = useRef(activeColor)
   const shapeWidthRef = useRef(activeWidth)
 
+  // ── Pan refs ──
+  const isPanning = useRef(false)
+  const panStart = useRef({ x: 0, y: 0, scrollTop: 0 })
+  const isSpaceDown = useRef(false)
+
   // ── UI state ──
   const [textInput, setTextInput] = useState<{ x: number; y: number } | null>(
     null,
@@ -212,11 +253,44 @@ export function Board({
     isDrawing.current = false
     penPoints.current = []
     isDrawingShape.current = false
+    isPanning.current = false
     setTextInput(null)
     setLatexInsertPos(null)
   }, [currentPageId])
 
-  // ── Grid (tiled 20×20 pattern — works efficiently at any page height) ──
+  // ── Space key for pan ──
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => {
+      if (
+        e.code === 'Space' &&
+        !(
+          e.target instanceof HTMLInputElement ||
+          e.target instanceof HTMLTextAreaElement
+        )
+      ) {
+        e.preventDefault()
+        if (!isSpaceDown.current) {
+          isSpaceDown.current = true
+          bump()
+        }
+      }
+    }
+    const up = (e: KeyboardEvent) => {
+      if (e.code === 'Space' && isSpaceDown.current) {
+        isSpaceDown.current = false
+        isPanning.current = false
+        bump()
+      }
+    }
+    window.addEventListener('keydown', down)
+    window.addEventListener('keyup', up)
+    return () => {
+      window.removeEventListener('keydown', down)
+      window.removeEventListener('keyup', up)
+    }
+  }, [bump])
+
+  // ── Grid ──
   const gridTile = useMemo(() => {
     if (!currentPage || currentPage.gridType === 'blank') return null
     const size = 20
@@ -304,6 +378,7 @@ export function Board({
   // ── Global pointer up ──
   useEffect(() => {
     const handleUp = () => {
+      if (isPanning.current && !isSpaceDown.current) isPanning.current = false
       if (isDrawing.current) finishPenStroke()
       else if (isDrawingShape.current) finishShape()
     }
@@ -314,6 +389,21 @@ export function Board({
   // ── Pointer handlers ──
   const handlePointerDown = useCallback(
     (e: Konva.KonvaEventObject<PointerEvent>) => {
+      // Middle mouse or Space → pan
+      if (e.evt.button === 1 || isSpaceDown.current) {
+        isPanning.current = true
+        panStart.current = {
+          x: e.evt.clientX,
+          y: e.evt.clientY,
+          scrollTop: scrollContainerRef.current?.scrollTop ?? 0,
+        }
+        e.evt.preventDefault()
+        return
+      }
+
+      // Only left click for tools
+      if (e.evt.button !== 0) return
+
       const pos = e.target.getStage()?.getPointerPosition()
       if (!pos) return
 
@@ -321,6 +411,8 @@ export function Board({
         e.target.name() === 'background' || e.target === e.target.getStage()
 
       switch (activeTool) {
+        case 'select':
+          break
         case 'pen':
           isDrawing.current = true
           penColor.current = activeColor
@@ -347,25 +439,67 @@ export function Board({
           break
       }
     },
-    [activeTool, activeColor, activeWidth, bump],
+    [activeTool, activeColor, activeWidth, bump, scrollContainerRef],
   )
 
   const handlePointerMove = useCallback(
     (e: Konva.KonvaEventObject<PointerEvent>) => {
+      // Pan
+      if (isPanning.current) {
+        const container = scrollContainerRef.current
+        if (container) {
+          const dy = e.evt.clientY - panStart.current.y
+          container.scrollTop = panStart.current.scrollTop - dy
+        }
+        return
+      }
+
       const pos = e.target.getStage()?.getPointerPosition()
       if (!pos) return
+
       if (isDrawing.current) {
         penPoints.current.push(pos.x, pos.y)
         bump()
       } else if (isDrawingShape.current) {
-        shapeEnd.current = { x: pos.x, y: pos.y }
+        let endPos = { x: pos.x, y: pos.y }
+
+        // Shift constrain
+        if (e.evt.shiftKey) {
+          const s = shapeStart.current
+          const dx = pos.x - s.x
+          const dy = pos.y - s.y
+
+          if (shapeTool.current === 'line') {
+            // Snap to nearest 45°
+            const angle = Math.atan2(dy, dx)
+            const snap = Math.round(angle / (Math.PI / 4)) * (Math.PI / 4)
+            const dist = Math.hypot(dx, dy)
+            endPos = {
+              x: s.x + dist * Math.cos(snap),
+              y: s.y + dist * Math.sin(snap),
+            }
+          } else if (shapeTool.current === 'rect') {
+            // Square
+            const side = Math.max(Math.abs(dx), Math.abs(dy))
+            endPos = {
+              x: s.x + side * Math.sign(dx || 1),
+              y: s.y + side * Math.sign(dy || 1),
+            }
+          }
+        }
+
+        shapeEnd.current = endPos
         bump()
       }
     },
-    [bump],
+    [bump, scrollContainerRef],
   )
 
   const handlePointerUp = useCallback(() => {
+    if (isPanning.current && !isSpaceDown.current) {
+      isPanning.current = false
+      return
+    }
     if (isDrawing.current) finishPenStroke()
     else if (isDrawingShape.current) finishShape()
   }, [finishPenStroke, finishShape])
@@ -444,16 +578,24 @@ export function Board({
   if (width === 0 || height === 0 || !currentPage) return null
 
   const { strokes, texts, latexObjects, shapes } = currentPage
-  const canDrag = activeTool === 'text' || activeTool === 'latex'
-  const cursor =
-    activeTool === 'text'
-      ? 'text'
-      : activeTool === 'eraser'
-        ? 'pointer'
-        : 'crosshair'
+  const canDrag = activeTool === 'select'
+  const cursor = isSpaceDown.current
+    ? 'grab'
+    : activeTool === 'select'
+      ? 'default'
+      : activeTool === 'text'
+        ? 'text'
+        : activeTool === 'eraser'
+          ? 'pointer'
+          : 'crosshair'
 
   return (
-    <div style={{ position: 'relative', width, height }}>
+    <div
+      style={{ position: 'relative', width, height }}
+      onMouseDown={e => {
+        if (e.button === 1) e.preventDefault()
+      }}
+    >
       <Stage
         width={width}
         height={height}
@@ -545,6 +687,11 @@ export function Board({
             <ShapeNode
               key={s.id}
               shape={s}
+              draggable={canDrag}
+              onDragEnd={(dx, dy) => {
+                boardState.updateShapePosition(currentPageId, s.id, dx, dy)
+                bump()
+              }}
               onErase={() => handleErase('shape', s.id)}
             />
           ))}
