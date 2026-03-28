@@ -605,7 +605,7 @@ export function Board({
     : activeTool === 'select'
       ? 'default'
       : activeTool === 'text'
-        ? 'text'
+        ? 'default'
         : activeTool === 'eraser'
           ? ERASER_CURSOR
           : 'crosshair'
