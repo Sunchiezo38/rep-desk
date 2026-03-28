@@ -20,10 +20,16 @@ import type {
 import { LatexModal } from './LatexModal'
 import { renderLatexToImage } from './latexUtils'
 
-// ── LaTeX image sub-component ──
+// ── Eraser cursor (SVG circle) ──
+
+const ERASER_SIZE = 20
+const ERASER_CURSOR = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='${ERASER_SIZE}' height='${ERASER_SIZE}'%3E%3Ccircle cx='${ERASER_SIZE / 2}' cy='${ERASER_SIZE / 2}' r='${ERASER_SIZE / 2 - 1}' fill='none' stroke='%23666' stroke-width='1.5'/%3E%3C/svg%3E") ${ERASER_SIZE / 2} ${ERASER_SIZE / 2}, crosshair`
+
+// ── LaTeX image sub-component with fallback ──
 
 function LatexImageNode({
   imageDataUrl,
+  latex,
   x,
   y,
   imageWidth,
@@ -32,6 +38,7 @@ function LatexImageNode({
   onDragEnd,
 }: {
   imageDataUrl: string
+  latex: string
   x: number
   y: number
   imageWidth: number
@@ -40,13 +47,41 @@ function LatexImageNode({
   onDragEnd: (x: number, y: number) => void
 }) {
   const [image, setImage] = useState<HTMLImageElement | null>(null)
+  const [failed, setFailed] = useState(false)
 
   useEffect(() => {
-    if (!imageDataUrl) return
+    if (!imageDataUrl) {
+      setFailed(true)
+      return
+    }
+    console.log('LatexImageNode loading:', imageDataUrl.substring(0, 80))
     const img = new window.Image()
-    img.onload = () => setImage(img)
+    img.onload = () => {
+      console.log('LatexImageNode loaded OK, size:', img.width, img.height)
+      setImage(img)
+    }
+    img.onerror = err => {
+      console.error('LatexImageNode load error:', err)
+      setFailed(true)
+    }
     img.src = imageDataUrl
   }, [imageDataUrl])
+
+  // Fallback: show raw LaTeX as text
+  if (failed || (!image && !imageDataUrl)) {
+    return (
+      <KonvaText
+        x={x}
+        y={y}
+        text={latex}
+        fontSize={18}
+        fontFamily="serif"
+        fill="#333"
+        draggable={draggable}
+        onDragEnd={e => onDragEnd(e.target.x(), e.target.y())}
+      />
+    )
+  }
 
   if (!image) return null
 
@@ -213,7 +248,7 @@ export function Board({
   const bump = useCallback(() => forceRender(n => n + 1), [])
   const scale = zoomLevel / 100
 
-  // ── Zoom-adjusted pointer position ──
+  // ── Pointer position: logical coords (divide by Konva scale) ──
   const getPos = useCallback(
     (e: Konva.KonvaEventObject<PointerEvent>) => {
       const raw = e.target.getStage()?.getPointerPosition()
@@ -240,10 +275,7 @@ export function Board({
   // ── Eraser drag ref ──
   const isErasing = useRef(false)
 
-  // ── UI state ──
-  const [textInput, setTextInput] = useState<{ x: number; y: number } | null>(
-    null,
-  )
+  // ── LaTeX modal state ──
   const [latexInsertPos, setLatexInsertPos] = useState<{
     x: number
     y: number
@@ -257,8 +289,12 @@ export function Board({
     penPoints.current = []
     isDrawingShape.current = false
     isErasing.current = false
-    setTextInput(null)
     setLatexInsertPos(null)
+    // Remove any DOM textareas left over
+    document
+      .querySelector('[data-board-container]')
+      ?.querySelectorAll('textarea')
+      .forEach(ta => ta.remove())
   }, [currentPageId])
 
   // ── Grid lines ──
@@ -291,14 +327,78 @@ export function Board({
     return lines
   }, [width, height, currentPage?.gridType])
 
-  // ── Erase stroke at position ──
+  // ── Text tool: DOM textarea approach ──
+  const handleTextClick = useCallback(
+    (x: number, y: number) => {
+      const container = document.querySelector('[data-board-container]')
+      if (!container) return
+
+      const ta = document.createElement('textarea')
+      ta.style.cssText = `
+        position:absolute;
+        left:${x * scale}px;
+        top:${y * scale}px;
+        font-size:${activeFontSize * scale}px;
+        color:${activeColor};
+        background:rgba(255,255,255,0.9);
+        border:2px dashed #3b82f6;
+        outline:none;
+        resize:none;
+        font-family:sans-serif;
+        line-height:1.3;
+        min-width:${120 * scale}px;
+        min-height:${activeFontSize * 2 * scale}px;
+        padding:${4 * scale}px ${6 * scale}px;
+        z-index:100;
+        border-radius:4px;
+      `
+      container.appendChild(ta)
+      ta.focus()
+
+      let submitted = false
+      const submit = () => {
+        if (submitted) return
+        submitted = true
+        const value = ta.value.trim()
+        if (value) {
+          boardState.addText(currentPageId, {
+            id: crypto.randomUUID(),
+            text: value,
+            x,
+            y,
+            fontSize: activeFontSize,
+            color: activeColor,
+          })
+          bump()
+        }
+        if (ta.parentNode) ta.remove()
+      }
+
+      ta.addEventListener('keydown', e => {
+        e.stopPropagation()
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault()
+          submit()
+        }
+        if (e.key === 'Escape') {
+          submitted = true
+          ta.remove()
+        }
+      })
+
+      ta.addEventListener('blur', submit)
+    },
+    [activeFontSize, activeColor, boardState, currentPageId, bump, scale],
+  )
+
+  // ── Erase stroke at position (pixel coords for getIntersection) ──
   const eraseAtPos = useCallback(
     (e: Konva.KonvaEventObject<PointerEvent>) => {
-      const pos = getPos(e)
-      if (!pos) return
+      const raw = e.target.getStage()?.getPointerPosition()
+      if (!raw) return
       const stage = e.target.getStage()
       if (!stage) return
-      const hit = stage.getIntersection(pos)
+      const hit = stage.getIntersection(raw)
       if (hit) {
         const name = hit.name()
         if (name?.startsWith('stroke-')) {
@@ -307,7 +407,7 @@ export function Board({
         }
       }
     },
-    [getPos, boardState, currentPageId, bump],
+    [boardState, currentPageId, bump],
   )
 
   // ── Finish pen stroke ──
@@ -413,7 +513,7 @@ export function Board({
           eraseAtPos(e)
           break
         case 'text':
-          if (onBg) setTextInput({ x: pos.x, y: pos.y })
+          if (onBg) handleTextClick(pos.x, pos.y)
           break
         case 'latex':
           if (onBg) setLatexInsertPos({ x: pos.x, y: pos.y })
@@ -431,12 +531,20 @@ export function Board({
           break
       }
     },
-    [activeTool, activeColor, activeWidth, bump, isSpaceHeld, getPos, eraseAtPos],
+    [
+      activeTool,
+      activeColor,
+      activeWidth,
+      bump,
+      isSpaceHeld,
+      getPos,
+      eraseAtPos,
+      handleTextClick,
+    ],
   )
 
   const handlePointerMove = useCallback(
     (e: Konva.KonvaEventObject<PointerEvent>) => {
-      // Eraser drag: erase strokes under cursor
       if (isErasing.current) {
         eraseAtPos(e)
         return
@@ -451,7 +559,6 @@ export function Board({
       } else if (isDrawingShape.current) {
         let endPos = { x: pos.x, y: pos.y }
 
-        // Shift constrain
         if (e.evt.shiftKey) {
           const s = shapeStart.current
           const dx = pos.x - s.x
@@ -487,47 +594,46 @@ export function Board({
     else if (isDrawingShape.current) finishShape()
   }, [finishPenStroke, finishShape])
 
-  // ── Text submit ──
-  const handleTextSubmit = useCallback(
-    (value: string) => {
-      if (!textInput || !value.trim()) {
-        setTextInput(null)
-        return
-      }
-      boardState.addText(currentPageId, {
-        id: crypto.randomUUID(),
-        text: value.trim(),
-        x: textInput.x,
-        y: textInput.y,
-        fontSize: activeFontSize,
-        color: activeColor,
-      })
-      setTextInput(null)
-      bump()
-    },
-    [textInput, boardState, currentPageId, activeFontSize, activeColor, bump],
-  )
-
   // ── LaTeX insert ──
   const handleLatexInsert = useCallback(
     async (latex: string) => {
       if (!latexInsertPos) return
-      console.log('LaTeX insert:', latex, latexInsertPos)
+      console.log('1. handleLatexInsert called, latex:', latex)
+      console.log('2. latexInsertPos:', latexInsertPos)
       try {
-        const { dataUrl, width: w, height: h } =
-          await renderLatexToImage(latex)
+        const result = await renderLatexToImage(latex)
+        console.log('3. render result:', {
+          dataUrl: result.dataUrl?.substring(0, 60),
+          width: result.width,
+          height: result.height,
+        })
         boardState.addLatex(currentPageId, {
           id: crypto.randomUUID(),
           latex,
           x: latexInsertPos.x,
           y: latexInsertPos.y,
-          imageDataUrl: dataUrl,
-          imageWidth: w,
-          imageHeight: h,
+          imageDataUrl: result.dataUrl,
+          imageWidth: result.width,
+          imageHeight: result.height,
         })
+        console.log(
+          '4. addLatex done, objects:',
+          boardState.getPage(currentPageId)?.latexObjects.length,
+        )
         bump()
       } catch (err) {
         console.error('LaTeX render failed:', err)
+        // Fallback: store with empty dataUrl, LatexImageNode shows raw text
+        boardState.addLatex(currentPageId, {
+          id: crypto.randomUUID(),
+          latex,
+          x: latexInsertPos.x,
+          y: latexInsertPos.y,
+          imageDataUrl: '',
+          imageWidth: 150,
+          imageHeight: 40,
+        })
+        bump()
       }
       setLatexInsertPos(null)
     },
@@ -545,171 +651,133 @@ export function Board({
       ? 'default'
       : activeTool === 'text'
         ? 'text'
-        : 'crosshair'
+        : activeTool === 'eraser'
+          ? ERASER_CURSOR
+          : 'crosshair'
 
   return (
     <>
-      {/* Outer div sets visual size for scroll container */}
-      <div style={{ width: width * scale, height: height * scale }}>
-        {/* Inner div applies CSS zoom, coordinates match Stage */}
-        <div
-          style={{
-            position: 'relative',
-            width,
-            height,
-            transform: `scale(${scale})`,
-            transformOrigin: 'top left',
-          }}
+      <div
+        data-board-container
+        style={{
+          position: 'relative',
+          width: width * scale,
+          height: height * scale,
+        }}
+      >
+        <Stage
+          width={width * scale}
+          height={height * scale}
+          scaleX={scale}
+          scaleY={scale}
+          style={{ cursor }}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
         >
-          <Stage
-            width={width}
-            height={height}
-            style={{ cursor }}
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={handlePointerUp}
-          >
-            {/* Background */}
-            <Layer>
-              <Rect
-                name="background"
-                x={0}
-                y={0}
-                width={width}
-                height={height}
-                fill="#ffffff"
-              />
-              {gridLines}
-            </Layer>
-
-            {/* Objects */}
-            <Layer>
-              {strokes.map(s => (
-                <Line
-                  key={s.id}
-                  name={`stroke-${s.id}`}
-                  points={s.points}
-                  stroke={s.color}
-                  strokeWidth={s.width}
-                  lineCap="round"
-                  lineJoin="round"
-                  tension={0.5}
-                  hitStrokeWidth={20}
-                />
-              ))}
-
-              {texts.map(t => (
-                <KonvaText
-                  key={t.id}
-                  x={t.x}
-                  y={t.y}
-                  text={t.text}
-                  fontSize={t.fontSize}
-                  fill={t.color}
-                  fontFamily="sans-serif"
-                  draggable={canDrag}
-                  onDragEnd={e =>
-                    boardState.updateTextPosition(
-                      currentPageId,
-                      t.id,
-                      e.target.x(),
-                      e.target.y(),
-                    )
-                  }
-                />
-              ))}
-
-              {latexObjects.map(obj => (
-                <LatexImageNode
-                  key={obj.id}
-                  imageDataUrl={obj.imageDataUrl}
-                  x={obj.x}
-                  y={obj.y}
-                  imageWidth={obj.imageWidth}
-                  imageHeight={obj.imageHeight}
-                  draggable={canDrag}
-                  onDragEnd={(x, y) =>
-                    boardState.updateLatexPosition(currentPageId, obj.id, x, y)
-                  }
-                />
-              ))}
-
-              {shapes.map(s => (
-                <ShapeNode
-                  key={s.id}
-                  shape={s}
-                  draggable={canDrag}
-                  onDragEnd={(dx, dy) => {
-                    boardState.updateShapePosition(currentPageId, s.id, dx, dy)
-                    bump()
-                  }}
-                />
-              ))}
-
-              {/* Pen stroke preview */}
-              {isDrawing.current && penPoints.current.length >= 2 && (
-                <Line
-                  points={penPoints.current.slice()}
-                  stroke={penColor.current}
-                  strokeWidth={penWidth.current}
-                  lineCap="round"
-                  lineJoin="round"
-                  tension={0.5}
-                  listening={false}
-                />
-              )}
-
-              {/* Shape preview */}
-              {isDrawingShape.current && (
-                <ShapePreview
-                  tool={shapeTool.current}
-                  start={shapeStart.current}
-                  end={shapeEnd.current}
-                  color={shapeColor.current}
-                  strokeWidth={shapeWidthRef.current}
-                />
-              )}
-            </Layer>
-          </Stage>
-
-          {/* Text input overlay (inside scaled div — coords match Stage) */}
-          {textInput && (
-            <textarea
-              style={{
-                position: 'absolute',
-                left: textInput.x,
-                top: textInput.y,
-                fontSize: activeFontSize,
-                color: activeColor,
-                background: 'rgba(255,255,255,0.85)',
-                border: '1px dashed #aaa',
-                outline: 'none',
-                resize: 'none',
-                fontFamily: 'sans-serif',
-                lineHeight: 1.3,
-                minWidth: 100,
-                minHeight: activeFontSize * 1.5,
-                padding: '2px 4px',
-                zIndex: 10,
-              }}
-              autoFocus
-              onPointerDown={e => e.stopPropagation()}
-              onKeyDown={e => {
-                e.stopPropagation()
-                if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault()
-                  handleTextSubmit(e.currentTarget.value)
-                } else if (e.key === 'Escape') {
-                  setTextInput(null)
-                }
-              }}
-              onBlur={e => handleTextSubmit(e.currentTarget.value)}
+          {/* Background */}
+          <Layer>
+            <Rect
+              name="background"
+              x={0}
+              y={0}
+              width={width}
+              height={height}
+              fill="#ffffff"
             />
-          )}
-        </div>
+            {gridLines}
+          </Layer>
+
+          {/* Objects */}
+          <Layer>
+            {strokes.map(s => (
+              <Line
+                key={s.id}
+                name={`stroke-${s.id}`}
+                points={s.points}
+                stroke={s.color}
+                strokeWidth={s.width}
+                lineCap="round"
+                lineJoin="round"
+                tension={0.5}
+                hitStrokeWidth={20}
+              />
+            ))}
+
+            {texts.map(t => (
+              <KonvaText
+                key={t.id}
+                x={t.x}
+                y={t.y}
+                text={t.text}
+                fontSize={t.fontSize}
+                fill={t.color}
+                fontFamily="sans-serif"
+                draggable={canDrag}
+                onDragEnd={e =>
+                  boardState.updateTextPosition(
+                    currentPageId,
+                    t.id,
+                    e.target.x(),
+                    e.target.y(),
+                  )
+                }
+              />
+            ))}
+
+            {latexObjects.map(obj => (
+              <LatexImageNode
+                key={obj.id}
+                imageDataUrl={obj.imageDataUrl}
+                latex={obj.latex}
+                x={obj.x}
+                y={obj.y}
+                imageWidth={obj.imageWidth}
+                imageHeight={obj.imageHeight}
+                draggable={canDrag}
+                onDragEnd={(x, y) =>
+                  boardState.updateLatexPosition(currentPageId, obj.id, x, y)
+                }
+              />
+            ))}
+
+            {shapes.map(s => (
+              <ShapeNode
+                key={s.id}
+                shape={s}
+                draggable={canDrag}
+                onDragEnd={(dx, dy) => {
+                  boardState.updateShapePosition(currentPageId, s.id, dx, dy)
+                  bump()
+                }}
+              />
+            ))}
+
+            {isDrawing.current && penPoints.current.length >= 2 && (
+              <Line
+                points={penPoints.current.slice()}
+                stroke={penColor.current}
+                strokeWidth={penWidth.current}
+                lineCap="round"
+                lineJoin="round"
+                tension={0.5}
+                listening={false}
+              />
+            )}
+
+            {isDrawingShape.current && (
+              <ShapePreview
+                tool={shapeTool.current}
+                start={shapeStart.current}
+                end={shapeEnd.current}
+                color={shapeColor.current}
+                strokeWidth={shapeWidthRef.current}
+              />
+            )}
+          </Layer>
+        </Stage>
       </div>
 
-      {/* LaTeX modal — OUTSIDE scaled div so position:fixed works */}
       {latexInsertPos && (
         <LatexModal
           onInsert={handleLatexInsert}
