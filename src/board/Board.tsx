@@ -621,7 +621,9 @@ export function Board({
               position: 'absolute',
               inset: 0,
               zIndex: 5,
-              cursor: 'text',
+              cursor: document.querySelector('.board-text-input')
+                ? 'default'
+                : 'text',
             }}
             onClick={e => {
               if (document.querySelector('.board-text-input')) return
