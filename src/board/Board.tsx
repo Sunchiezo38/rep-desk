@@ -402,9 +402,7 @@ export function Board({
       })
 
       ta.addEventListener('blur', () => {
-        setTimeout(() => {
-          if (!done) submit()
-        }, 150)
+        if (!done) submit()
       })
     },
     [activeFontSize, activeColor, boardState, currentPageId, bump, scale, onToolChange],
@@ -626,6 +624,7 @@ export function Board({
               cursor: 'text',
             }}
             onClick={e => {
+              if (document.querySelector('.board-text-input')) return
               const rect = e.currentTarget.getBoundingClientRect()
               const x = (e.clientX - rect.left) / scale
               const y = (e.clientY - rect.top) / scale
