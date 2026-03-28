@@ -12,11 +12,6 @@ import type {
 } from './types'
 import { LatexModal } from './LatexModal'
 
-// ── Eraser cursor (SVG circle) ──
-
-const ERASER_SIZE = 20
-const ERASER_CURSOR = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='${ERASER_SIZE}' height='${ERASER_SIZE}'%3E%3Ccircle cx='${ERASER_SIZE / 2}' cy='${ERASER_SIZE / 2}' r='${ERASER_SIZE / 2 - 1}' fill='white' fill-opacity='0.5' stroke='%23666' stroke-width='1.5'/%3E%3C/svg%3E") ${ERASER_SIZE / 2} ${ERASER_SIZE / 2}, crosshair`
-
 // ── Draggable LaTeX HTML overlay ──
 
 function DraggableLatex({
@@ -605,7 +600,7 @@ export function Board({
     switch (activeTool) {
       case 'select': return 'default'
       case 'pen': return 'crosshair'
-      case 'eraser': return ERASER_CURSOR
+      case 'eraser': return 'crosshair'
       case 'text': return 'default'
       case 'latex': return 'crosshair'
       case 'line': return 'crosshair'
