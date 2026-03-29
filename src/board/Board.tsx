@@ -482,6 +482,9 @@ export function Board({
         } else if (name?.startsWith('text-')) {
           boardState.removeText(currentPageId, name.slice(5))
           bump()
+        } else if (name?.startsWith('ann-')) {
+          boardState.removeAnnotation(currentPageId, name.slice(4))
+          bump()
         }
       }
     },
@@ -596,6 +599,10 @@ export function Board({
           boardState.removeShape(currentPageId, selectedId)
         } else if (page.latexObjects.some(o => o.id === selectedId)) {
           boardState.removeLatex(currentPageId, selectedId)
+        } else if (page.annotations.some(a => a.id === selectedId)) {
+          boardState.removeAnnotation(currentPageId, selectedId)
+        } else if (page.images.some(i => i.id === selectedId)) {
+          boardState.removeImage(currentPageId, selectedId)
         }
         setSelectedId(null)
         bump()
@@ -697,7 +704,7 @@ export function Board({
   // ── Render ──
   if (width === 0 || height === 0 || !currentPage) return null
 
-  const { strokes, texts, latexObjects, shapes } = currentPage
+  const { strokes, texts, latexObjects, shapes, annotations } = currentPage
   const canDrag = activeTool === 'select'
   const cursor = getCursorForTool(activeTool, isSpaceHeld)
 
@@ -744,6 +751,25 @@ export function Board({
               const x = (e.clientX - rect.left) / scale
               const y = (e.clientY - rect.top) / scale
               setLatexPos({ x, y })
+            }}
+          />
+        )}
+
+        {/* ANNOTATE TOOL OVERLAY */}
+        {activeTool === 'annotate' && (
+          <div
+            style={{ position: 'absolute', inset: 0, zIndex: 5, cursor: 'pointer' }}
+            onClick={e => {
+              const rect = e.currentTarget.getBoundingClientRect()
+              const x = (e.clientX - rect.left) / scale
+              const y = (e.clientY - rect.top) / scale
+              boardState.addAnnotation(currentPageId, {
+                id: crypto.randomUUID(),
+                type: 'check',
+                x, y, size: 30,
+              })
+              onBoardEvent?.('add_annotation', { x, y, type: 'check' })
+              bump()
             }}
           />
         )}
@@ -866,6 +892,29 @@ export function Board({
                 strokeWidth={shapeWidthRef.current}
               />
             )}
+            {/* Annotations */}
+            {annotations.map(a => {
+              const emoji = { check: '✓', cross: '✗', question: '?', star: '★', warning: '⚠' }[a.type]
+              const fill = { check: '#22c55e', cross: '#ef4444', question: '#eab308', star: '#f59e0b', warning: '#f97316' }[a.type]
+              return (
+                <KonvaText
+                  key={a.id}
+                  name={`ann-${a.id}`}
+                  x={a.x}
+                  y={a.y}
+                  text={emoji}
+                  fontSize={a.size}
+                  fill={fill}
+                  draggable={canDrag}
+                  onClick={() => { if (activeTool === 'select') setSelectedId(a.id) }}
+                  onDragEnd={e => {
+                    const ann = boardState.getPage(currentPageId)?.annotations.find(x => x.id === a.id)
+                    if (ann) { ann.x = e.target.x(); ann.y = e.target.y() }
+                  }}
+                />
+              )
+            })}
+
             {/* Teacher cursor indicator */}
             {teacherCursor && (
               <Circle
