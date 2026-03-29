@@ -48,6 +48,8 @@ export function ConspectusPage({
 }) {
   const [copied, setCopied] = useState(false)
 
+  const renderedHtml = renderMarkdownSimple(conspectus.markdown)
+
   const handlePrint = () => {
     const w = window.open('', '_blank')
     if (!w) return
@@ -59,7 +61,8 @@ export function ConspectusPage({
       img{max-width:100%;border:1px solid #eee;border-radius:4px;margin:8px 0}
       h1{font-size:24px}h2{font-size:20px;border-bottom:1px solid #eee;padding-bottom:8px}
       blockquote{border-left:3px solid #ddd;padding-left:12px;color:#666;margin:4px 0}
-      hr{border:none;border-top:1px solid #eee;margin:24px 0}</style>
+      hr{border:none;border-top:1px solid #eee;margin:24px 0}
+      @media print{body{margin:20px}}</style>
       </head><body>${content}</body></html>`)
     w.document.close()
     setTimeout(() => w.print(), 500)
@@ -69,6 +72,36 @@ export function ConspectusPage({
     await navigator.clipboard.writeText(conspectus.markdown)
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
+  }
+
+  const handleDownloadMd = () => {
+    const blob = new Blob([conspectus.markdown], { type: 'text/markdown' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `conspectus_${conspectus.topic || 'lesson'}.md`
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
+  const handleDownloadHtml = () => {
+    const fullHtml = `<!DOCTYPE html><html><head>
+<meta charset="utf-8">
+<title>${conspectus.topic || 'Конспект'}</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>body{font-family:sans-serif;max-width:700px;margin:40px auto;padding:0 20px;line-height:1.6}
+img{max-width:100%;border:1px solid #eee;border-radius:4px;margin:8px 0}
+h1{font-size:24px}h2{font-size:20px;border-bottom:1px solid #eee;padding-bottom:8px}
+blockquote{border-left:3px solid #ddd;padding-left:12px;color:#666}
+hr{border:none;border-top:1px solid #eee;margin:24px 0}</style>
+</head><body>${renderedHtml}</body></html>`
+    const blob = new Blob([fullHtml], { type: 'text/html' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `conspectus_${conspectus.topic || 'lesson'}.html`
+    a.click()
+    URL.revokeObjectURL(url)
   }
 
   return (
@@ -83,16 +116,30 @@ export function ConspectusPage({
           </button>
           <div className="flex gap-2">
             <button
-              className="rounded border px-4 py-2 text-sm text-gray-600 hover:bg-gray-50"
+              className="rounded border px-3 py-2 text-xs text-gray-600 hover:bg-gray-50"
               onClick={handleCopy}
             >
               {copied ? 'Скопировано!' : 'Копировать'}
             </button>
             <button
+              className="rounded border px-3 py-2 text-xs text-gray-600 hover:bg-gray-50"
+              onClick={handleDownloadMd}
+              title="Скачать .md"
+            >
+              .md
+            </button>
+            <button
+              className="rounded border px-3 py-2 text-xs text-gray-600 hover:bg-gray-50"
+              onClick={handleDownloadHtml}
+              title="Скачать .html"
+            >
+              .html
+            </button>
+            <button
               className="rounded bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600"
               onClick={handlePrint}
             >
-              Скачать PDF
+              Печать
             </button>
           </div>
         </div>
@@ -101,11 +148,25 @@ export function ConspectusPage({
           id="conspectus-content"
           className="rounded-lg bg-white p-8 shadow-sm"
         >
+          {/* Title */}
+          <h1 className="mb-2 text-2xl font-bold text-gray-800">
+            Конспект урока{conspectus.topic ? `: ${conspectus.topic}` : ''}
+          </h1>
+
+          {/* Metadata */}
+          <div className="mb-6 flex flex-wrap gap-3 text-xs text-gray-400">
+            <span>{conspectus.createdAt.toLocaleDateString('ru-RU')}</span>
+            {conspectus.keyPoints.length > 0 && (
+              <span>{conspectus.keyPoints.length} тезисов</span>
+            )}
+            {pageSnapshots.length > 0 && (
+              <span>{pageSnapshots.length} стр. доски</span>
+            )}
+          </div>
+
           <div
             className="prose prose-gray max-w-none"
-            dangerouslySetInnerHTML={{
-              __html: renderMarkdownSimple(conspectus.markdown),
-            }}
+            dangerouslySetInnerHTML={{ __html: renderedHtml }}
           />
 
           {pageSnapshots.length > 0 && (
