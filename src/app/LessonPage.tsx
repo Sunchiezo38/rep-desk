@@ -116,10 +116,8 @@ export function LessonPage({
         } else if (type === 'page_add') {
           bs.addPage()
           bump()
-        } else if (type === 'participant_joined') {
-          console.log('Participant joined:', (data.payload as Record<string, string>).role)
-        } else if (type === 'participant_left') {
-          console.log('Participant left:', (data.payload as Record<string, string>).role)
+        } else if (type === 'participant_joined' || type === 'participant_left') {
+          // no-op: handled silently
         }
       },
       setWsStatus,
