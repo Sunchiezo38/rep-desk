@@ -10,6 +10,7 @@ import { ReplayRecorder } from '../board/replay/ReplayRecorder'
 import { InviteLinkModal } from '../shared/InviteLinkModal'
 import { showToast } from '../shared/Toast'
 import { NotesPanel } from '../shared/NotesPanel'
+import { TouchHandler } from '../board/input/TouchHandler'
 import type { Tool } from '../board/types'
 
 const TOOLBAR_WIDTH = 56
@@ -272,6 +273,17 @@ export function LessonPage({
     }
     document.addEventListener('wheel', handleWheel, { passive: false })
     return () => document.removeEventListener('wheel', handleWheel)
+  }, [])
+
+  // ── Pinch-to-zoom (touch) ──
+  useEffect(() => {
+    const el = scrollContainerRef.current
+    if (!el) return
+    const handler = new TouchHandler(el, {
+      onZoom: delta => setZoomLevel(z => Math.min(200, Math.max(25, z + delta))),
+      onPan: () => {},
+    })
+    return () => handler.destroy()
   }, [])
 
   // ── Space key ──
