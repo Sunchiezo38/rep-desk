@@ -1,0 +1,139 @@
+import { useState, useEffect } from 'react'
+import { manimService, type ManimScene } from '../../services/ManimService'
+import { showToast } from '../../shared/Toast'
+
+export function ManimLibraryModal({
+  onInsertGif,
+  onClose,
+}: {
+  onInsertGif: (url: string, width: number, height: number) => void
+  onClose: () => void
+}) {
+  const [tab, setTab] = useState<'library' | 'custom'>('library')
+  const [scenes, setScenes] = useState<ManimScene[]>([])
+  const [rendering, setRendering] = useState<string | null>(null)
+  const [results, setResults] = useState<Record<string, string>>({})
+
+  // Custom tab
+  const [customLatex, setCustomLatex] = useState('')
+  const [animType, setAnimType] = useState('write')
+  const [customRendering, setCustomRendering] = useState(false)
+  const [customResult, setCustomResult] = useState<string | null>(null)
+
+  useEffect(() => {
+    manimService.listScenes().then(setScenes)
+  }, [])
+
+  const handleRender = async (sceneId: string) => {
+    setRendering(sceneId)
+    const result = await manimService.renderScene(sceneId, 'gif', 'low')
+    setRendering(null)
+    if (result.error) {
+      showToast(result.error, 'error')
+    } else if (result.url) {
+      setResults(prev => ({ ...prev, [sceneId]: manimService.getFullUrl(result.url!) }))
+      showToast(`Готово! ${result.file_size_kb} KB`, 'success')
+    }
+  }
+
+  const handleCustomRender = async () => {
+    const expressions = customLatex.split('\n').map(l => l.trim()).filter(Boolean)
+    if (expressions.length === 0) return
+    setCustomRendering(true)
+    const result = await manimService.renderCustom(expressions, animType)
+    setCustomRendering(false)
+    if (result.error) {
+      showToast(result.error, 'error')
+    } else if (result.url) {
+      setCustomResult(manimService.getFullUrl(result.url!))
+      showToast('Готово!', 'success')
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50" onClick={onClose}>
+      <div className="max-h-[85vh] w-[680px] overflow-y-auto rounded-xl bg-white p-6 shadow-2xl" onClick={e => e.stopPropagation()}>
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-lg font-bold text-gray-800">Manim Анимации</h2>
+          <button className="text-gray-400 hover:text-gray-600" onClick={onClose}>&times;</button>
+        </div>
+
+        {/* Tabs */}
+        <div className="mb-4 flex gap-2">
+          <button className={`rounded px-4 py-1.5 text-sm ${tab === 'library' ? 'bg-blue-500 text-white' : 'bg-gray-100 text-gray-600'}`}
+            onClick={() => setTab('library')}>Готовые анимации</button>
+          <button className={`rounded px-4 py-1.5 text-sm ${tab === 'custom' ? 'bg-blue-500 text-white' : 'bg-gray-100 text-gray-600'}`}
+            onClick={() => setTab('custom')}>Своя формула</button>
+        </div>
+
+        {tab === 'library' && (
+          <div className="grid grid-cols-2 gap-3">
+            {scenes.map(scene => (
+              <div key={scene.id} className="rounded-lg border p-3 transition hover:border-blue-400 hover:shadow-md">
+                <div className="mb-1 text-2xl">{scene.icon}</div>
+                <div className="text-sm font-medium text-gray-800">{scene.title}</div>
+                <div className="mb-2 text-xs text-gray-500">{scene.description}</div>
+
+                {results[scene.id] ? (
+                  <div>
+                    <img src={results[scene.id]} alt={scene.title} className="mb-2 w-full rounded border" />
+                    <button className="w-full rounded bg-green-500 py-1.5 text-xs text-white hover:bg-green-600"
+                      onClick={() => { onInsertGif(results[scene.id], 320, 240); onClose() }}>
+                      Вставить на доску
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    className="rounded bg-blue-500 px-3 py-1.5 text-xs text-white hover:bg-blue-600 disabled:opacity-50"
+                    disabled={rendering === scene.id}
+                    onClick={() => handleRender(scene.id)}
+                  >
+                    {rendering === scene.id ? 'Рендер...' : 'Создать GIF'}
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {tab === 'custom' && (
+          <div className="space-y-3">
+            <p className="text-sm text-gray-600">LaTeX формулы (каждая на новой строке):</p>
+            <textarea
+              className="h-32 w-full rounded-lg border-0 bg-gray-900 p-3 font-mono text-sm text-green-400 focus:ring-2 focus:ring-blue-400"
+              placeholder={"x^2 + 5x + 6 = 0\nD = 25 - 24 = 1\nx_1 = -2, x_2 = -3"}
+              value={customLatex}
+              onChange={e => setCustomLatex(e.target.value)}
+              onKeyDown={e => e.stopPropagation()}
+            />
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-gray-500">Анимация:</span>
+              <select value={animType} onChange={e => setAnimType(e.target.value)}
+                className="rounded border px-2 py-1 text-sm">
+                <option value="write">Написание</option>
+                <option value="fadein">Появление</option>
+                <option value="grow">Из центра</option>
+              </select>
+              <button
+                className="ml-auto rounded bg-blue-500 px-4 py-1.5 text-sm text-white hover:bg-blue-600 disabled:opacity-50"
+                disabled={customRendering || !customLatex.trim()}
+                onClick={handleCustomRender}
+              >
+                {customRendering ? 'Рендер...' : 'Создать GIF'}
+              </button>
+            </div>
+            {customResult && (
+              <div>
+                <img src={customResult} alt="Custom animation" className="w-full rounded border" />
+                <button className="mt-2 w-full rounded bg-green-500 py-2 text-sm text-white hover:bg-green-600"
+                  onClick={() => { onInsertGif(customResult!, 320, 240); onClose() }}>
+                  Вставить на доску
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

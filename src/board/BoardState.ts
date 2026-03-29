@@ -32,6 +32,7 @@ export class BoardState {
       voiceNotes: [],
       stickers: [],
       frames: [],
+      gifs: [],
     }
     this.pages.push(page)
     this.history.set(page.id, { undoStack: [], redoStack: [] })
@@ -108,6 +109,7 @@ export class BoardState {
       voiceNotes: [],
       stickers: [],
       frames: [],
+      gifs: [],
     }
     this.pages.push(page)
     this.history.set(page.id, { undoStack: [], redoStack: [] })
@@ -246,6 +248,7 @@ export class BoardState {
       voiceNotes: src.voiceNotes.map(v => ({ ...v, id: crypto.randomUUID() })),
       stickers: src.stickers.map(s => ({ ...s, id: crypto.randomUUID() })),
       frames: src.frames.map(f => ({ ...f, id: crypto.randomUUID() })),
+      gifs: src.gifs.map(g => ({ ...g, id: crypto.randomUUID() })),
     }
     this.pages.push(page)
     this.history.set(page.id, { undoStack: [], redoStack: [] })
@@ -265,6 +268,7 @@ export class BoardState {
     page.voiceNotes = []
     page.stickers = []
     page.frames = []
+    page.gifs = []
     this.history.set(pageId, { undoStack: [], redoStack: [] })
   }
 
@@ -292,6 +296,7 @@ export class BoardState {
         voiceNotes: p.voiceNotes,
         stickers: p.stickers,
         frames: p.frames,
+        gifs: p.gifs,
       })),
     }
   }
@@ -311,6 +316,7 @@ export class BoardState {
       voiceNotes: p.voiceNotes ?? [],
       stickers: p.stickers ?? [],
       frames: p.frames ?? [],
+      gifs: p.gifs ?? [],
     }))
     this.history.clear()
     for (const p of this.pages) {
@@ -418,5 +424,35 @@ export class BoardState {
   updateImagePosition(pageId: string, id: string, x: number, y: number): void {
     const i = this.getPage(pageId)?.images.find(i => i.id === id)
     if (i) { i.x = x; i.y = y }
+  }
+
+  // ── GIFs (Manim) ──
+  addGif(pageId: string, gif: import('./types').GifObject, skipUndo = false): void {
+    const page = this.getPage(pageId)
+    if (!page) return
+    page.gifs.push(gif)
+    if (!skipUndo) {
+      this.pushAction(pageId, {
+        doIt: () => { page.gifs.push(gif) },
+        undoIt: () => { page.gifs = page.gifs.filter(g => g.id !== gif.id) },
+      })
+    }
+  }
+
+  removeGif(pageId: string, id: string): void {
+    const page = this.getPage(pageId)
+    if (!page) return
+    const gif = page.gifs.find(g => g.id === id)
+    if (!gif) return
+    page.gifs = page.gifs.filter(g => g.id !== id)
+    this.pushAction(pageId, {
+      doIt: () => { page.gifs = page.gifs.filter(g => g.id !== id) },
+      undoIt: () => { page.gifs.push(gif) },
+    })
+  }
+
+  updateGifPosition(pageId: string, id: string, x: number, y: number): void {
+    const g = this.getPage(pageId)?.gifs.find(g => g.id === id)
+    if (g) { g.x = x; g.y = y }
   }
 }

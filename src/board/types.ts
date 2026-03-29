@@ -93,6 +93,15 @@ export interface FrameObject {
   text: string
 }
 
+export interface GifObject {
+  id: string
+  gifUrl: string
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
 export interface VoiceNote {
   id: string
   x: number
@@ -116,4 +125,5 @@ export interface Page {
   voiceNotes: VoiceNote[]
   stickers: StickerObject[]
   frames: FrameObject[]
+  gifs: GifObject[]
 }
