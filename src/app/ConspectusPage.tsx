@@ -1,31 +1,31 @@
+import { useState } from 'react'
 import type { Conspectus } from '../services/ConspectusService'
 import katex from 'katex'
 
 function renderMarkdownSimple(md: string): string {
-  // Minimal markdown → HTML (no heavy deps)
   let html = md
-    // Headers
     .replace(/^### (.+)$/gm, '<h3 class="text-lg font-semibold mt-6 mb-2">$1</h3>')
     .replace(/^## (.+)$/gm, '<h2 class="text-xl font-bold mt-8 mb-3 border-b pb-2">$1</h2>')
     .replace(/^# (.+)$/gm, '<h1 class="text-2xl font-bold mb-4">$1</h1>')
-    // Bold
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    // Italic
     .replace(/\*(.+?)\*/g, '<em>$1</em>')
-    // Blockquotes
     .replace(/^> (.+)$/gm, '<blockquote class="border-l-4 border-gray-300 pl-4 text-gray-600 my-1">$1</blockquote>')
-    // Unordered list
     .replace(/^- (.+)$/gm, '<li class="ml-4">$1</li>')
-    // Ordered list
     .replace(/^(\d+)\. (.+)$/gm, '<li class="ml-4">$2</li>')
-    // Horizontal rule
     .replace(/^---$/gm, '<hr class="my-6 border-gray-200">')
-    // Paragraphs (double newline)
     .replace(/\n\n/g, '</p><p class="my-2">')
-    // Single newline in blockquotes
     .replace(/\n/g, '<br>')
 
-  // Inline KaTeX: $...$
+  // Display math: $$...$$
+  html = html.replace(/\$\$([^$]+)\$\$/g, (_, tex) => {
+    try {
+      return katex.renderToString(tex.trim(), { throwOnError: false, displayMode: true })
+    } catch {
+      return `<code>${tex}</code>`
+    }
+  })
+
+  // Inline math: $...$
   html = html.replace(/\$([^$]+)\$/g, (_, tex) => {
     try {
       return katex.renderToString(tex, { throwOnError: false })
@@ -46,6 +46,8 @@ export function ConspectusPage({
   pageSnapshots: string[]
   onBack: () => void
 }) {
+  const [copied, setCopied] = useState(false)
+
   const handlePrint = () => {
     const w = window.open('', '_blank')
     if (!w) return
@@ -53,7 +55,7 @@ export function ConspectusPage({
     w.document.write(`<!DOCTYPE html><html><head>
       <meta charset="utf-8">
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-      <style>body{font-family:sans-serif;max-width:800px;margin:40px auto;padding:0 20px;line-height:1.6}
+      <style>body{font-family:sans-serif;max-width:700px;margin:40px auto;padding:0 20px;line-height:1.6}
       img{max-width:100%;border:1px solid #eee;border-radius:4px;margin:8px 0}
       h1{font-size:24px}h2{font-size:20px;border-bottom:1px solid #eee;padding-bottom:8px}
       blockquote{border-left:3px solid #ddd;padding-left:12px;color:#666;margin:4px 0}
@@ -63,25 +65,34 @@ export function ConspectusPage({
     setTimeout(() => w.print(), 500)
   }
 
+  const handleCopy = async () => {
+    await navigator.clipboard.writeText(conspectus.markdown)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
+  }
+
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="mx-auto max-w-3xl px-6 py-8">
+      <div className="mx-auto max-w-[700px] px-6 py-8">
         <div className="mb-6 flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-gray-800">
-            Конспект урока
-          </h1>
+          <button
+            className="rounded border px-4 py-2 text-sm text-gray-600 hover:bg-gray-50"
+            onClick={onBack}
+          >
+            &larr; Назад
+          </button>
           <div className="flex gap-2">
+            <button
+              className="rounded border px-4 py-2 text-sm text-gray-600 hover:bg-gray-50"
+              onClick={handleCopy}
+            >
+              {copied ? 'Скопировано!' : 'Копировать'}
+            </button>
             <button
               className="rounded bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600"
               onClick={handlePrint}
             >
               Скачать PDF
-            </button>
-            <button
-              className="rounded border px-4 py-2 text-sm text-gray-600 hover:bg-gray-50"
-              onClick={onBack}
-            >
-              На главную
             </button>
           </div>
         </div>
