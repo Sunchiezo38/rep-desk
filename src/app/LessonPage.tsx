@@ -138,12 +138,18 @@ export function LessonPage({
           // no-op: handled silently
         }
       },
-      setWsStatus,
+      (status) => {
+        const prev = wsRef.current ? wsStatus : 'disconnected'
+        setWsStatus(status)
+        if (status === 'connected' && prev !== 'connected') {
+          showToast('Подключено', 'success')
+        }
+      },
     )
     ws.connect()
     wsRef.current = ws
     return () => ws.disconnect()
-  }, [lessonId, bump])
+  }, [lessonId, bump]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Board event handler (send to WS) ──
   const currentPageIdRef = useRef(currentPageId)
@@ -524,6 +530,18 @@ export function LessonPage({
           />
         </div>
       </div>
+
+      {/* WS reconnect banner */}
+      {!readOnly && wsStatus === 'connecting' && (
+        <div className="fixed top-10 left-14 right-0 z-40 flex items-center justify-center bg-amber-100 py-1 text-xs font-medium text-amber-800">
+          Подключение потеряно. Переподключение...
+        </div>
+      )}
+      {!readOnly && wsStatus === 'disconnected' && (
+        <div className="fixed top-10 left-14 right-0 z-40 flex items-center justify-center bg-gray-200 py-1 text-xs text-gray-500">
+          Работа в оффлайн-режиме
+        </div>
+      )}
 
       {/* Zoom controls */}
       <div className="fixed bottom-[80px] right-3 z-50 flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-1 py-0.5 shadow-sm">
