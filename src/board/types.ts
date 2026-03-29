@@ -1,4 +1,4 @@
-export type Tool = 'select' | 'pen' | 'eraser' | 'text' | 'latex' | 'line' | 'circle' | 'rect' | 'graph' | 'image' | 'annotate'
+export type Tool = 'select' | 'pen' | 'highlighter' | 'eraser' | 'text' | 'latex' | 'line' | 'circle' | 'rect' | 'graph' | 'image' | 'annotate'
 export type GridType = 'grid' | 'blank'
 export type ShapeType = 'line' | 'circle' | 'rect'
 
@@ -7,6 +7,7 @@ export interface Stroke {
   points: number[]
   color: string
   width: number
+  isHighlighter?: boolean
 }
 
 export interface TextObject {

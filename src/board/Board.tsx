@@ -20,6 +20,7 @@ function getCursorForTool(tool: string, spaceHeld: boolean): string {
   switch (tool) {
     case 'select': return 'default'
     case 'pen': return 'crosshair'
+    case 'highlighter': return 'crosshair'
     case 'eraser': return 'crosshair'
     case 'text': return 'default'
     case 'latex': return 'crosshair'
@@ -509,6 +510,7 @@ export function Board({
         points: pts.slice(),
         color: penColor.current,
         width: penWidth.current,
+        isHighlighter: activeTool === 'highlighter' || undefined,
       }
       boardState.addStroke(currentPageId, stroke)
       onBoardEvent?.('add_stroke', stroke)
@@ -634,9 +636,10 @@ export function Board({
           break
         }
         case 'pen':
+        case 'highlighter':
           isDrawing.current = true
           penColor.current = activeColor
-          penWidth.current = activeWidth
+          penWidth.current = activeTool === 'highlighter' ? activeWidth * 4 : activeWidth
           penPoints.current = [pos.x, pos.y]
           bump()
           break
@@ -823,9 +826,10 @@ export function Board({
                 points={s.points}
                 stroke={s.color}
                 strokeWidth={s.width}
-                lineCap="round"
+                lineCap={s.isHighlighter ? 'butt' : 'round'}
                 lineJoin="round"
                 tension={0.5}
+                opacity={s.isHighlighter ? 0.35 : 1}
                 hitStrokeWidth={20}
               />
             ))}

@@ -2,6 +2,7 @@ import React from 'react'
 import {
   MousePointer2,
   Pencil,
+  Highlighter,
   Eraser,
   Type,
   FunctionSquare,
@@ -20,6 +21,7 @@ import type { Tool } from '../board/types'
 const TOOLS: { id: Tool; icon: React.ReactNode; title: string }[] = [
   { id: 'select', icon: <MousePointer2 size={16} />, title: 'Указатель (V)' },
   { id: 'pen', icon: <Pencil size={16} />, title: 'Карандаш (B)' },
+  { id: 'highlighter', icon: <Highlighter size={16} />, title: 'Маркер (H)' },
   { id: 'eraser', icon: <Eraser size={16} />, title: 'Ластик (E)' },
   { id: 'text', icon: <Type size={16} />, title: 'Текст (T)' },
   { id: 'latex', icon: <FunctionSquare size={16} />, title: 'LaTeX (F)' },
@@ -96,7 +98,7 @@ export const Toolbar = React.memo(function Toolbar({
   onRedo,
   onExport,
 }: ToolbarProps) {
-  const showThickness = ['pen', 'line', 'circle', 'rect'].includes(activeTool)
+  const showThickness = ['pen', 'highlighter', 'line', 'circle', 'rect'].includes(activeTool)
   const showFontSize = activeTool === 'text'
 
   return (

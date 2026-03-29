@@ -455,7 +455,7 @@ export function LessonPage({
       if (e.key === '?') { setShowShortcuts(prev => !prev); return }
 
       const toolMap: Record<string, Tool> = {
-        v: 'select', b: 'pen', e: 'eraser', t: 'text',
+        v: 'select', b: 'pen', h: 'highlighter', e: 'eraser', t: 'text',
         f: 'latex', l: 'line', c: 'circle', r: 'rect',
         g: 'graph', i: 'image', a: 'annotate',
       }
