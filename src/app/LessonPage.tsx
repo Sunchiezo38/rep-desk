@@ -9,6 +9,7 @@ import { WebSocketClient, type WSStatus } from '../board/sync/WebSocketClient'
 import { ReplayRecorder } from '../board/replay/ReplayRecorder'
 import { InviteLinkModal } from '../shared/InviteLinkModal'
 import { showToast } from '../shared/Toast'
+import { NotesPanel } from '../shared/NotesPanel'
 import type { Tool } from '../board/types'
 
 const TOOLBAR_WIDTH = 56
@@ -74,6 +75,7 @@ export function LessonPage({
   const [showShortcuts, setShowShortcuts] = useState(false)
   const [showInvite, setShowInvite] = useState(false)
   const [pointerMode, setPointerMode] = useState(false)
+  const [showNotes, setShowNotes] = useState(false)
   const pointerTrailRef = useRef<number[]>([])
   const [pointerTrail, setPointerTrail] = useState<number[]>([])
   const [wsStatus, setWsStatus] = useState<WSStatus>('disconnected')
@@ -506,6 +508,13 @@ export function LessonPage({
               >
                 Save
               </button>
+              <button
+                className={`rounded px-2 py-1 text-xs ${showNotes ? 'bg-amber-100 text-amber-700' : 'text-gray-600 hover:bg-gray-100'}`}
+                onClick={() => setShowNotes(n => !n)}
+                title="Заметки"
+              >
+                Notes
+              </button>
               <span className={`text-[10px] ${saveStatus === 'saved' ? 'text-gray-400' : saveStatus === 'saving' ? 'animate-pulse text-amber-500' : 'text-red-500'}`}>
                 {saveStatus === 'saved' ? 'OK' : saveStatus === 'saving' ? '...' : '!'}
               </span>
@@ -657,6 +666,13 @@ export function LessonPage({
           setZoomLevel(Math.round((containerWidth / boardWidth) * 100))
         }} title="Fit width">Fit</button>
       </div>
+
+      {/* Notes sidebar */}
+      {showNotes && !readOnly && (
+        <div className="fixed top-10 right-0 bottom-[72px] z-40">
+          <NotesPanel lessonId={lessonId} elapsedSeconds={recSeconds} onClose={() => setShowNotes(false)} />
+        </div>
+      )}
 
       {showShortcuts && <ShortcutsModal onClose={() => setShowShortcuts(false)} />}
       {showInvite && <InviteLinkModal lessonId={lessonId} onClose={() => setShowInvite(false)} />}
