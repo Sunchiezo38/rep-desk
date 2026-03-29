@@ -5,6 +5,8 @@ from app.auth.router import router as auth_router
 from app.lessons.router import router as lessons_router
 from app.students.router import router as students_router
 from app.board.ws_router import router as ws_router
+from app.transcript.router import router as transcript_router
+from app.conspectus.router import router as conspectus_router
 
 app = FastAPI(title="Rep Desk API")
 
@@ -20,6 +22,8 @@ app.include_router(auth_router, prefix="/api/auth", tags=["auth"])
 app.include_router(lessons_router, prefix="/api/lessons", tags=["lessons"])
 app.include_router(students_router, prefix="/api/students", tags=["students"])
 app.include_router(ws_router, tags=["websocket"])
+app.include_router(transcript_router, prefix="/api", tags=["transcript"])
+app.include_router(conspectus_router, prefix="/api", tags=["conspectus"])
 
 
 @app.on_event("startup")

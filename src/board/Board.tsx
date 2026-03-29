@@ -249,6 +249,7 @@ interface BoardProps {
   activeColor: string
   activeWidth: number
   activeFontSize: number
+  activeFontFamily: string
   boardState: BoardState
   currentPageId: string
   isSpaceHeld: boolean
@@ -264,6 +265,7 @@ export function Board({
   activeColor,
   activeWidth,
   activeFontSize,
+  activeFontFamily,
   boardState,
   currentPageId,
   isSpaceHeld,
@@ -402,7 +404,7 @@ export function Board({
         border:2px solid #3b82f6;
         outline:none;
         resize:both;
-        font-family:sans-serif;
+        font-family:${activeFontFamily};
         line-height:1.4;
         min-width:${150 * scale}px;
         min-height:${activeFontSize * 2.5 * scale}px;
@@ -429,6 +431,7 @@ export function Board({
             y,
             fontSize: activeFontSize,
             color: activeColor,
+            fontFamily: activeFontFamily,
           })
           bump()
         }
@@ -452,7 +455,7 @@ export function Board({
         if (!done) submit()
       })
     },
-    [activeFontSize, activeColor, boardState, currentPageId, bump, scale, onToolChange],
+    [activeFontSize, activeFontFamily, activeColor, boardState, currentPageId, bump, scale, onToolChange],
   )
 
   // ── Erase stroke at position ──
@@ -792,7 +795,9 @@ export function Board({
                     text={t.text}
                     fontSize={t.fontSize}
                     fill={t.color}
-                    fontFamily="sans-serif"
+                    fontFamily={t.fontFamily || 'sans-serif'}
+                    width={400}
+                    wrap="word"
                     draggable={canDrag}
                     onClick={() => {
                       if (activeTool === 'select') setSelectedId(t.id)

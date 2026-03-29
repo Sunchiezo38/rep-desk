@@ -35,17 +35,25 @@ const FONT_SIZES = [
   { value: 28, label: 'L' },
 ]
 
+const FONT_FAMILIES = [
+  { value: 'sans-serif', label: 'Sans' },
+  { value: 'serif', label: 'Serif' },
+  { value: 'monospace', label: 'Mono' },
+]
+
 interface ToolbarProps {
   activeTool: Tool
   activeColor: string
   activeWidth: number
   activeFontSize: number
+  activeFontFamily: string
   canUndo: boolean
   canRedo: boolean
   onToolChange: (tool: Tool) => void
   onColorChange: (color: string) => void
   onWidthChange: (width: number) => void
   onFontSizeChange: (size: number) => void
+  onFontFamilyChange: (family: string) => void
   onUndo: () => void
   onRedo: () => void
   onExport: () => void
@@ -56,12 +64,14 @@ export function Toolbar({
   activeColor,
   activeWidth,
   activeFontSize,
+  activeFontFamily,
   canUndo,
   canRedo,
   onToolChange,
   onColorChange,
   onWidthChange,
   onFontSizeChange,
+  onFontFamilyChange,
   onUndo,
   onRedo,
   onExport,
@@ -144,6 +154,25 @@ export function Toolbar({
               onClick={() => onFontSizeChange(fs.value)}
             >
               {fs.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {showFontSize && (
+        <div className="flex flex-col gap-1.5">
+          {FONT_FAMILIES.map(ff => (
+            <button
+              key={ff.value}
+              className={`flex h-6 w-10 items-center justify-center rounded text-xs transition-colors ${
+                activeFontFamily === ff.value
+                  ? 'bg-blue-100 font-medium text-blue-700'
+                  : 'text-gray-500 hover:bg-gray-100'
+              }`}
+              style={{ fontFamily: ff.value }}
+              onClick={() => onFontFamilyChange(ff.value)}
+            >
+              {ff.label}
             </button>
           ))}
         </div>

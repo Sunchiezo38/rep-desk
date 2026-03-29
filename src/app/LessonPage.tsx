@@ -30,6 +30,7 @@ export function LessonPage({
   const [activeColor, setActiveColor] = useState('#000000')
   const [activeWidth, setActiveWidth] = useState(2)
   const [activeFontSize, setActiveFontSize] = useState(20)
+  const [activeFontFamily, setActiveFontFamily] = useState('sans-serif')
   const [isSpaceHeld, setIsSpaceHeld] = useState(false)
   const [zoomLevel, setZoomLevel] = useState(100)
   const [, setVersion] = useState(0)
@@ -41,6 +42,25 @@ export function LessonPage({
   const isPanning = useRef(false)
   const panStart = useRef({ y: 0, scrollTop: 0 })
   const stageRef = useRef<Konva.Stage | null>(null)
+
+  // ── Beforeunload warning when board has content ──
+  useEffect(() => {
+    const handler = (e: BeforeUnloadEvent) => {
+      const pages = boardState.getPages()
+      const hasContent = pages.some(
+        p =>
+          p.strokes.length > 0 ||
+          p.texts.length > 0 ||
+          p.latexObjects.length > 0 ||
+          p.shapes.length > 0,
+      )
+      if (hasContent) {
+        e.preventDefault()
+      }
+    }
+    window.addEventListener('beforeunload', handler)
+    return () => window.removeEventListener('beforeunload', handler)
+  }, [boardState])
 
   // ── Ctrl+scroll zoom ──
   useEffect(() => {
@@ -262,12 +282,14 @@ export function LessonPage({
           activeColor={activeColor}
           activeWidth={activeWidth}
           activeFontSize={activeFontSize}
+          activeFontFamily={activeFontFamily}
           canUndo={boardState.canUndo(currentPageId)}
           canRedo={boardState.canRedo(currentPageId)}
           onToolChange={setActiveTool}
           onColorChange={setActiveColor}
           onWidthChange={setActiveWidth}
           onFontSizeChange={setActiveFontSize}
+          onFontFamilyChange={setActiveFontFamily}
           onUndo={handleUndo}
           onRedo={handleRedo}
           onExport={handleExport}
@@ -299,6 +321,7 @@ export function LessonPage({
             activeColor={activeColor}
             activeWidth={activeWidth}
             activeFontSize={activeFontSize}
+            activeFontFamily={activeFontFamily}
             boardState={boardState}
             currentPageId={currentPageId}
             isSpaceHeld={isSpaceHeld}

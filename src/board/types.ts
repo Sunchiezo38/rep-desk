@@ -16,6 +16,7 @@ export interface TextObject {
   y: number
   fontSize: number
   color: string
+  fontFamily: string
 }
 
 export interface LatexObject {
