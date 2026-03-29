@@ -1,50 +1,72 @@
-# React + TypeScript + Vite
+# Rep Desk
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Онлайн-доска для репетиторов по математике с автоматической генерацией конспектов.
 
-Currently, two official plugins are available:
+## Quick Start
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
-
-- Configure the top-level `parserOptions` property like this:
-
-```js
-export default tseslint.config({
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+### Frontend (dev)
+```bash
+npm install
+npm run dev
 ```
 
-- Replace `tseslint.configs.recommended` to `tseslint.configs.recommendedTypeChecked` or `tseslint.configs.strictTypeChecked`
-- Optionally add `...tseslint.configs.stylisticTypeChecked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and update the config:
+### Full Stack (Docker)
+```bash
+cp .env.example .env
+docker compose up
+```
+- Frontend: http://localhost:5173
+- Backend API: http://localhost:8000
+- Health check: http://localhost:8000/api/health
 
-```js
-// eslint.config.js
-import react from 'eslint-plugin-react'
+## Hotkeys
 
-export default tseslint.config({
-  // Set the react version
-  settings: { react: { version: '18.3' } },
-  plugins: {
-    // Add the react plugin
-    react,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended rules
-    ...react.configs.recommended.rules,
-    ...react.configs['jsx-runtime'].rules,
-  },
-})
+| Key | Action |
+|-----|--------|
+| V | Select |
+| B | Pen |
+| E | Eraser |
+| T | Text |
+| F | LaTeX |
+| L | Line |
+| C | Circle |
+| R | Rectangle |
+| N | New page |
+| Ctrl+Z | Undo |
+| Ctrl+Y | Redo |
+| Space+Drag | Pan |
+| Ctrl+Scroll | Zoom |
+| Shift | Constrain shapes |
+| Delete | Delete selected |
+| ? | Shortcuts overlay |
+
+## Tech Stack
+
+**Frontend:** React 18, TypeScript, Vite 6, Konva (canvas), KaTeX (math), Tailwind CSS 4, Lucide icons
+
+**Backend:** FastAPI, SQLAlchemy, PostgreSQL, Redis, WebSocket
+
+**Integrations:** Deepgram (STT), OpenAI GPT-4o-mini (conspectus generation) — mock fallback when API keys not set
+
+## Project Structure
+
+```
+src/
+  app/           App, LandingPage, DashboardPage, LessonPage, ConspectusPage, StudentJoinPage
+  board/         Board (Konva canvas), BoardState, LatexModal, types
+  board/sync/    WebSocketClient
+  shared/        Toolbar, PagePanel, ShortcutsModal, InviteLinkModal, Toast, ProcessingDialog
+  services/      SttService, ConspectusService
+  audio/         AudioRecorder
+  api/           httpClient, authApi, lessonsApi
+
+backend/
+  app/
+    auth/        JWT auth (models, router, schemas, service)
+    board/       WebSocket manager + router
+    lessons/     Lesson CRUD
+    students/    Student CRUD
+    transcript/  STT via Deepgram
+    conspectus/  Conspectus via OpenAI
+    infrastructure/  Database, Redis, init
 ```
