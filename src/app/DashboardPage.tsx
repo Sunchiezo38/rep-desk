@@ -36,7 +36,7 @@ export function DashboardPage({
 
   return (
     <div className="min-h-screen bg-gray-100 p-6">
-      <div className="mx-auto max-w-2xl">
+      <div className="mx-auto max-w-4xl">
         <div className="mb-6 flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold text-gray-800">Rep Desk</h1>
@@ -51,18 +51,25 @@ export function DashboardPage({
         </div>
 
         {lessons.length === 0 ? (
-          <div className="rounded-lg bg-white p-12 text-center shadow-sm">
-            <p className="text-lg text-gray-400">Нет уроков</p>
-            <p className="mt-1 text-sm text-gray-300">
-              Нажмите &ldquo;Новый урок&rdquo; чтобы начать
+          <div className="rounded-lg bg-white p-16 text-center shadow-sm">
+            <p className="text-lg font-medium text-gray-400">Нет уроков</p>
+            <p className="mt-2 text-sm text-gray-300">
+              Создайте первый урок, чтобы начать!
             </p>
+            <button
+              className="mt-6 rounded-lg bg-blue-500 px-6 py-2.5 text-sm font-medium text-white hover:bg-blue-600"
+              onClick={handleCreate}
+            >
+              Создать первый урок
+            </button>
           </div>
         ) : (
-          <div className="space-y-2">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {lessons.map(l => (
               <LessonCard
                 key={l.id}
                 lesson={l}
+                studentName={lessonManager.getStudentName(l.studentId)}
                 onOpen={() => onOpenLesson(l.id)}
                 onConspectus={() => onViewConspectus(l.id)}
                 onDelete={() => {
@@ -82,35 +89,47 @@ export function DashboardPage({
 
 function LessonCard({
   lesson,
+  studentName,
   onOpen,
   onConspectus,
   onDelete,
 }: {
   lesson: Lesson
+  studentName?: string
   onOpen: () => void
   onConspectus: () => void
   onDelete: () => void
 }) {
   return (
-    <div className="flex items-center gap-3 rounded-lg bg-white p-4 shadow-sm">
-      <div className="flex-1">
-        <p className="font-medium text-gray-800">
-          {lesson.title || 'Без названия'}
-        </p>
-        <p className="text-xs text-gray-400">
-          {lesson.createdAt.toLocaleDateString('ru-RU')}{' '}
-          {lesson.startedAt && `· ${Math.round((((lesson.endedAt ?? new Date()).getTime()) - lesson.startedAt.getTime()) / 60000)} мин`}
-        </p>
+    <div className="flex flex-col rounded-lg bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
+      <div className="mb-3 flex items-start justify-between">
+        <h3 className="font-medium text-gray-800">
+          {lesson.title || 'Без темы'}
+        </h3>
+        <span
+          className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_STYLES[lesson.status]}`}
+        >
+          {STATUS_LABELS[lesson.status]}
+        </span>
       </div>
-      <span
-        className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_STYLES[lesson.status]}`}
-      >
-        {STATUS_LABELS[lesson.status]}
-      </span>
-      <div className="flex gap-1">
+
+      <div className="mb-4 space-y-1 text-xs text-gray-400">
+        <p>{lesson.createdAt.toLocaleDateString('ru-RU')}</p>
+        {studentName && <p>Ученик: {studentName}</p>}
+        {lesson.startedAt && lesson.endedAt && (
+          <p>
+            {Math.round(
+              (lesson.endedAt.getTime() - lesson.startedAt.getTime()) / 60000,
+            )}{' '}
+            мин
+          </p>
+        )}
+      </div>
+
+      <div className="mt-auto flex gap-2">
         {lesson.status === 'completed' && lesson.conspectus && (
           <button
-            className="rounded px-3 py-1.5 text-xs text-blue-600 hover:bg-blue-50"
+            className="flex-1 rounded bg-blue-50 py-1.5 text-xs font-medium text-blue-600 hover:bg-blue-100"
             onClick={onConspectus}
           >
             Конспект
@@ -118,7 +137,7 @@ function LessonCard({
         )}
         {(lesson.status === 'draft' || lesson.status === 'active') && (
           <button
-            className="rounded px-3 py-1.5 text-xs text-gray-600 hover:bg-gray-100"
+            className="flex-1 rounded bg-gray-100 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-200"
             onClick={onOpen}
           >
             {lesson.status === 'active' ? 'Продолжить' : 'Начать'}
