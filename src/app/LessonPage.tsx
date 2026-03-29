@@ -68,6 +68,14 @@ export function LessonPage({
   const [showShortcuts, setShowShortcuts] = useState(false)
   const [showInvite, setShowInvite] = useState(false)
   const [wsStatus, setWsStatus] = useState<WSStatus>('disconnected')
+  const [recSeconds, setRecSeconds] = useState(0)
+
+  // ── REC timer ──
+  useEffect(() => {
+    if (readOnly) return
+    const id = setInterval(() => setRecSeconds(s => s + 1), 1000)
+    return () => clearInterval(id)
+  }, [readOnly])
 
   // ── Auto-save to localStorage (debounced 2s) ──
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -361,6 +369,9 @@ export function LessonPage({
               <div className="flex items-center gap-1.5">
                 <span className="h-2 w-2 animate-pulse rounded-full bg-red-500" />
                 <span className="text-xs font-medium text-red-600">REC</span>
+                <span className="text-xs tabular-nums text-red-400">
+                  {String(Math.floor(recSeconds / 60)).padStart(2, '0')}:{String(recSeconds % 60).padStart(2, '0')}
+                </span>
               </div>
               <div className="flex items-center gap-1" title={wsStatus === 'connected' ? 'Online' : 'Offline'}>
                 <span className={`h-2 w-2 rounded-full ${wsStatus === 'connected' ? 'bg-green-500' : 'bg-gray-400'}`} />
@@ -373,11 +384,13 @@ export function LessonPage({
         </div>
         <span className="text-sm text-gray-500">{lessonTitle || 'Без названия'}</span>
         <div className="flex items-center gap-2">
-          {zoomLevel !== 100 && (
-            <span className="rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-500">
-              {zoomLevel}%
-            </span>
-          )}
+          <button
+            className="rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-500 hover:bg-gray-200"
+            onClick={() => setZoomLevel(100)}
+            title="Сбросить зум"
+          >
+            {zoomLevel}%
+          </button>
           {!readOnly && (
             <>
               <button
