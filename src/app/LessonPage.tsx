@@ -11,6 +11,7 @@ import { InviteLinkModal } from '../shared/InviteLinkModal'
 import { showToast } from '../shared/Toast'
 import { NotesPanel } from '../shared/NotesPanel'
 import { TouchHandler } from '../board/input/TouchHandler'
+import { useTheme } from '../shared/ThemeProvider'
 import type { Tool } from '../board/types'
 
 const TOOLBAR_WIDTH = 56
@@ -46,6 +47,7 @@ export function LessonPage({
   onEndLesson?: (pageSnapshots: string[]) => void
   onViewConspectus?: () => void
 }) {
+  const { theme, toggleTheme } = useTheme()
   const boardWidth = useBoardWidth()
   const boardHeight = Math.round(boardWidth * 3.75)
   const [boardState] = useState(() => {
@@ -501,6 +503,13 @@ export function LessonPage({
               Ptr
             </button>
           )}
+          <button
+            className="rounded px-1.5 py-0.5 text-xs text-gray-400 hover:bg-gray-100"
+            onClick={toggleTheme}
+            title={theme === 'light' ? 'Dark mode' : 'Light mode'}
+          >
+            {theme === 'light' ? 'Dark' : 'Light'}
+          </button>
         </div>
         <span className="text-sm text-gray-500">{lessonTitle || 'Без названия'}</span>
         <div className="flex items-center gap-2">
