@@ -103,14 +103,16 @@ export class BoardState {
   }
 
   // ── Strokes ──
-  addStroke(pageId: string, stroke: Stroke): void {
+  addStroke(pageId: string, stroke: Stroke, skipUndo = false): void {
     const page = this.getPage(pageId)
     if (!page) return
     page.strokes.push(stroke)
-    this.pushAction(pageId, {
-      doIt: () => { page.strokes.push(stroke) },
-      undoIt: () => { page.strokes = page.strokes.filter(s => s.id !== stroke.id) },
-    })
+    if (!skipUndo) {
+      this.pushAction(pageId, {
+        doIt: () => { page.strokes.push(stroke) },
+        undoIt: () => { page.strokes = page.strokes.filter(s => s.id !== stroke.id) },
+      })
+    }
   }
 
   removeStroke(pageId: string, id: string): void {
@@ -126,14 +128,16 @@ export class BoardState {
   }
 
   // ── Text ──
-  addText(pageId: string, obj: TextObject): void {
+  addText(pageId: string, obj: TextObject, skipUndo = false): void {
     const page = this.getPage(pageId)
     if (!page) return
     page.texts.push(obj)
-    this.pushAction(pageId, {
-      doIt: () => { page.texts.push(obj) },
-      undoIt: () => { page.texts = page.texts.filter(t => t.id !== obj.id) },
-    })
+    if (!skipUndo) {
+      this.pushAction(pageId, {
+        doIt: () => { page.texts.push(obj) },
+        undoIt: () => { page.texts = page.texts.filter(t => t.id !== obj.id) },
+      })
+    }
   }
 
   removeText(pageId: string, id: string): void {
@@ -154,14 +158,16 @@ export class BoardState {
   }
 
   // ── LaTeX ──
-  addLatex(pageId: string, obj: LatexObject): void {
+  addLatex(pageId: string, obj: LatexObject, skipUndo = false): void {
     const page = this.getPage(pageId)
     if (!page) return
     page.latexObjects.push(obj)
-    this.pushAction(pageId, {
-      doIt: () => { page.latexObjects.push(obj) },
-      undoIt: () => { page.latexObjects = page.latexObjects.filter(o => o.id !== obj.id) },
-    })
+    if (!skipUndo) {
+      this.pushAction(pageId, {
+        doIt: () => { page.latexObjects.push(obj) },
+        undoIt: () => { page.latexObjects = page.latexObjects.filter(o => o.id !== obj.id) },
+      })
+    }
   }
 
   removeLatex(pageId: string, id: string): void {
@@ -182,14 +188,16 @@ export class BoardState {
   }
 
   // ── Shapes ──
-  addShape(pageId: string, shape: ShapeObject): void {
+  addShape(pageId: string, shape: ShapeObject, skipUndo = false): void {
     const page = this.getPage(pageId)
     if (!page) return
     page.shapes.push(shape)
-    this.pushAction(pageId, {
-      doIt: () => { page.shapes.push(shape) },
-      undoIt: () => { page.shapes = page.shapes.filter(s => s.id !== shape.id) },
-    })
+    if (!skipUndo) {
+      this.pushAction(pageId, {
+        doIt: () => { page.shapes.push(shape) },
+        undoIt: () => { page.shapes = page.shapes.filter(s => s.id !== shape.id) },
+      })
+    }
   }
 
   removeShape(pageId: string, id: string): void {

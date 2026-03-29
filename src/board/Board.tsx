@@ -255,6 +255,7 @@ interface BoardProps {
   isSpaceHeld: boolean
   zoomLevel: number
   onToolChange: (tool: Tool) => void
+  onBoardEvent?: (eventType: string, payload: unknown) => void
   stageRef: React.RefObject<Konva.Stage | null>
 }
 
@@ -271,6 +272,7 @@ export function Board({
   isSpaceHeld,
   zoomLevel,
   onToolChange,
+  onBoardEvent,
   stageRef,
 }: BoardProps) {
   const [, forceRender] = useState(0)
@@ -418,7 +420,7 @@ export function Board({
         setTextareaOpen(false)
         const value = ta.value.trim()
         if (value) {
-          boardState.addText(currentPageId, {
+          const textObj = {
             id: crypto.randomUUID(),
             text: value,
             x,
@@ -426,7 +428,9 @@ export function Board({
             fontSize: activeFontSize,
             color: activeColor,
             fontFamily: activeFontFamily,
-          })
+          }
+          boardState.addText(currentPageId, textObj)
+          onBoardEvent?.('add_text', textObj)
           bump()
         }
         if (ta.parentNode) ta.remove()
@@ -449,7 +453,7 @@ export function Board({
         if (!done) submit()
       })
     },
-    [activeFontSize, activeFontFamily, activeColor, boardState, currentPageId, bump, scale, onToolChange],
+    [activeFontSize, activeFontFamily, activeColor, boardState, currentPageId, bump, scale, onToolChange, onBoardEvent],
   )
 
   // ── Erase stroke at position ──
@@ -481,16 +485,18 @@ export function Board({
     const pts = penPoints.current
     if (pts.length === 2) pts.push(pts[0] + 0.1, pts[1] + 0.1)
     if (pts.length >= 4) {
-      boardState.addStroke(currentPageId, {
+      const stroke = {
         id: crypto.randomUUID(),
         points: pts.slice(),
         color: penColor.current,
         width: penWidth.current,
-      })
+      }
+      boardState.addStroke(currentPageId, stroke)
+      onBoardEvent?.('add_stroke', stroke)
     }
     penPoints.current = []
     bump()
-  }, [boardState, currentPageId, bump])
+  }, [boardState, currentPageId, bump, onBoardEvent])
 
   // ── Finish shape ──
   const finishShape = useCallback(() => {
@@ -530,16 +536,18 @@ export function Board({
         return
     }
 
-    boardState.addShape(currentPageId, {
+    const shape = {
       id: crypto.randomUUID(),
       shapeType: tool as 'line' | 'circle' | 'rect',
       params,
       color: shapeColor.current,
       width: shapeWidthRef.current,
-    })
+    }
+    boardState.addShape(currentPageId, shape)
+    onBoardEvent?.('add_shape', shape)
     bump()
     onToolChange('select')
-  }, [boardState, currentPageId, bump, onToolChange])
+  }, [boardState, currentPageId, bump, onToolChange, onBoardEvent])
 
   // ── Global pointer up ──
   useEffect(() => {
@@ -868,12 +876,14 @@ export function Board({
       {latexPos && (
         <LatexModal
           onInsert={latex => {
-            boardState.addLatex(currentPageId, {
+            const latexObj = {
               id: crypto.randomUUID(),
               latex,
               x: latexPos.x,
               y: latexPos.y,
-            })
+            }
+            boardState.addLatex(currentPageId, latexObj)
+            onBoardEvent?.('add_latex', latexObj)
             bump()
             setLatexPos(null)
             onToolChange('select')

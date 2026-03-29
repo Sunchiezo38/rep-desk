@@ -5,9 +5,10 @@ import { BoardState } from '../board/BoardState'
 import { Toolbar } from '../shared/Toolbar'
 import { PagePanel } from '../shared/PagePanel'
 import { ShortcutsModal } from '../shared/ShortcutsModal'
+import { WebSocketClient, type WSStatus } from '../board/sync/WebSocketClient'
 import type { Tool } from '../board/types'
 
-const TOOLBAR_WIDTH = 56 // w-14 = 3.5rem = 56px
+const TOOLBAR_WIDTH = 56
 
 function useBoardWidth(): number {
   const [width, setWidth] = useState(() => computeWidth(window.innerWidth))
@@ -26,7 +27,7 @@ function computeWidth(vw: number): number {
 }
 
 export function LessonPage({
-  lessonId: _lessonId,
+  lessonId,
   lessonTitle,
   onBack,
   onEndLesson,
@@ -36,7 +37,6 @@ export function LessonPage({
   onBack: () => void
   onEndLesson?: (pageSnapshots: string[]) => void
 }) {
-  void _lessonId
   const boardWidth = useBoardWidth()
   const boardHeight = Math.round(boardWidth * 3.75)
   const [boardState] = useState(() => new BoardState())
@@ -53,12 +53,74 @@ export function LessonPage({
   const [, setVersion] = useState(0)
   const bump = useCallback(() => setVersion(v => v + 1), [])
   const [showShortcuts, setShowShortcuts] = useState(false)
+  const [wsStatus, setWsStatus] = useState<WSStatus>('disconnected')
 
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const scrollPositions = useRef(new Map<string, number>())
   const isPanning = useRef(false)
   const panStart = useRef({ y: 0, scrollTop: 0 })
   const stageRef = useRef<Konva.Stage | null>(null)
+  const wsRef = useRef<WebSocketClient | null>(null)
+  const boardStateRef = useRef(boardState)
+
+  // ── WebSocket ──
+  useEffect(() => {
+    const wsUrl = `ws://localhost:8000/ws/lesson/${lessonId}?role=teacher`
+    const ws = new WebSocketClient(
+      wsUrl,
+      (data) => {
+        const bs = boardStateRef.current
+        const type = data.type as string
+        if (type === 'board_event') {
+          const eventType = data.event_type as string
+          const payload = data.payload as Record<string, unknown>
+          const pages = bs.getPages()
+          const pageNum = data.page_number as number
+          const page = pages.find(p => p.pageNumber === pageNum)
+          if (!page) return
+          if (eventType === 'add_stroke') {
+            bs.addStroke(page.id, payload as never, true)
+          } else if (eventType === 'add_text') {
+            bs.addText(page.id, payload as never, true)
+          } else if (eventType === 'add_latex') {
+            bs.addLatex(page.id, payload as never, true)
+          } else if (eventType === 'add_shape') {
+            bs.addShape(page.id, payload as never, true)
+          }
+          bump()
+        } else if (type === 'page_switch') {
+          const pn = (data.payload as Record<string, number>).page_number
+          const pages = bs.getPages()
+          const page = pages.find(p => p.pageNumber === pn)
+          if (page) setCurrentPageId(page.id)
+        } else if (type === 'page_add') {
+          bs.addPage()
+          bump()
+        } else if (type === 'participant_joined') {
+          console.log('Participant joined:', (data.payload as Record<string, string>).role)
+        } else if (type === 'participant_left') {
+          console.log('Participant left:', (data.payload as Record<string, string>).role)
+        }
+      },
+      setWsStatus,
+    )
+    ws.connect()
+    wsRef.current = ws
+    return () => ws.disconnect()
+  }, [lessonId, bump])
+
+  // ── Board event handler (send to WS) ──
+  const currentPageIdRef = useRef(currentPageId)
+  currentPageIdRef.current = currentPageId
+
+  const handleBoardEvent = useCallback((eventType: string, payload: unknown) => {
+    const ws = wsRef.current
+    if (!ws) return
+    const pages = boardState.getPages()
+    const page = pages.find(p => p.id === currentPageIdRef.current)
+    if (!page) return
+    ws.sendBoardEvent(eventType, payload, page.pageNumber)
+  }, [boardState])
 
   // ── Beforeunload warning when board has content ──
   useEffect(() => {
@@ -155,8 +217,12 @@ export function LessonPage({
           scrollContainerRef.current.scrollTop,
         )
       setCurrentPageId(newPageId)
+      // Broadcast page switch
+      const pages = boardState.getPages()
+      const page = pages.find(p => p.id === newPageId)
+      if (page) wsRef.current?.sendPageSwitch(page.pageNumber)
     },
-    [currentPageId],
+    [currentPageId, boardState],
   )
 
   useLayoutEffect(() => {
@@ -169,6 +235,7 @@ export function LessonPage({
     const page = boardState.addPage()
     if (page) {
       switchPage(page.id)
+      wsRef.current?.sendPageAdd()
       bump()
     }
   }, [boardState, switchPage, bump])
@@ -252,6 +319,12 @@ export function LessonPage({
             <span className="h-2 w-2 animate-pulse rounded-full bg-red-500" />
             <span className="text-xs font-medium text-red-600">REC</span>
           </div>
+          <div className="flex items-center gap-1" title={wsStatus === 'connected' ? 'Online' : 'Offline'}>
+            <span className={`h-2 w-2 rounded-full ${wsStatus === 'connected' ? 'bg-green-500' : 'bg-gray-400'}`} />
+            <span className={`text-xs ${wsStatus === 'connected' ? 'text-green-600' : 'text-gray-400'}`}>
+              {wsStatus === 'connected' ? 'Online' : 'Offline'}
+            </span>
+          </div>
         </div>
         <span className="text-sm text-gray-500">{lessonTitle || 'Без названия'}</span>
         <div className="flex items-center gap-2">
@@ -272,7 +345,6 @@ export function LessonPage({
               className="rounded bg-red-500 px-3 py-1 text-xs font-medium text-white hover:bg-red-600"
               onClick={() => {
                 if (!confirm('Завершить урок? Запись остановится и будет сгенерирован конспект.')) return
-                // Export all page snapshots
                 const stage = stageRef.current
                 const snapshots: string[] = []
                 if (stage) {
@@ -344,6 +416,7 @@ export function LessonPage({
             isSpaceHeld={isSpaceHeld}
             zoomLevel={zoomLevel}
             onToolChange={setActiveTool}
+            onBoardEvent={handleBoardEvent}
             stageRef={stageRef}
           />
         </div>
