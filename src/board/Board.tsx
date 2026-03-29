@@ -286,14 +286,16 @@ export function Board({
   const scale = zoomLevel / 100
   const [selectedId, setSelectedId] = useState<string | null>(null)
 
-  // ── Pointer position: logical coords ──
+  // ── Pointer position: logical coords (clamped to board bounds) ──
   const getPos = useCallback(
     (e: Konva.KonvaEventObject<PointerEvent>) => {
       const raw = e.target.getStage()?.getPointerPosition()
       if (!raw) return null
-      return { x: raw.x / scale, y: raw.y / scale }
+      const x = Math.max(0, Math.min(width, raw.x / scale))
+      const y = Math.max(0, Math.min(height, raw.y / scale))
+      return { x, y }
     },
-    [scale],
+    [scale, width, height],
   )
 
   // ── Pen refs ──
@@ -796,7 +798,7 @@ export function Board({
                     fontSize={t.fontSize}
                     fill={t.color}
                     fontFamily={t.fontFamily || 'sans-serif'}
-                    width={400}
+                    width={600}
                     wrap="word"
                     draggable={canDrag}
                     onClick={() => {
