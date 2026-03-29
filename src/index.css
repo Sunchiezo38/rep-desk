@@ -58,3 +58,14 @@ html, body, #root {
 /* Override Konva internal cursor */
 .konvajs-content { cursor: inherit !important; }
 .konvajs-content canvas { cursor: inherit !important; }
+
+/* High contrast support */
+@media (prefers-contrast: high) {
+  :root { --border: #000000; --text-secondary: #333333; }
+  button { font-weight: 600; }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
