@@ -249,6 +249,7 @@ interface BoardProps {
   isSpaceHeld: boolean
   zoomLevel: number
   onToolChange: (tool: Tool) => void
+  stageRef: React.RefObject<Konva.Stage | null>
 }
 
 export function Board({
@@ -263,6 +264,7 @@ export function Board({
   isSpaceHeld,
   zoomLevel,
   onToolChange,
+  stageRef,
 }: BoardProps) {
   const [, forceRender] = useState(0)
   const bump = useCallback(() => forceRender(n => n + 1), [])
@@ -669,6 +671,7 @@ export function Board({
         )}
 
         <Stage
+          ref={stageRef as React.LegacyRef<Konva.Stage>}
           width={width * scale}
           height={height * scale}
           scaleX={scale}

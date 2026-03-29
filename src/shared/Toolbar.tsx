@@ -40,10 +40,15 @@ interface ToolbarProps {
   activeColor: string
   activeWidth: number
   activeFontSize: number
+  canUndo: boolean
+  canRedo: boolean
   onToolChange: (tool: Tool) => void
   onColorChange: (color: string) => void
   onWidthChange: (width: number) => void
   onFontSizeChange: (size: number) => void
+  onUndo: () => void
+  onRedo: () => void
+  onExport: () => void
 }
 
 export function Toolbar({
@@ -51,10 +56,15 @@ export function Toolbar({
   activeColor,
   activeWidth,
   activeFontSize,
+  canUndo,
+  canRedo,
   onToolChange,
   onColorChange,
   onWidthChange,
   onFontSizeChange,
+  onUndo,
+  onRedo,
+  onExport,
 }: ToolbarProps) {
   const showThickness = ['pen', 'line', 'circle', 'rect'].includes(activeTool)
   const showFontSize = activeTool === 'text'
@@ -136,6 +146,37 @@ export function Toolbar({
           ))}
         </div>
       )}
+
+      {/* Spacer */}
+      <div className="flex-1" />
+
+      {/* Undo / Redo / Export */}
+      <Divider />
+      <div className="flex gap-1">
+        <button
+          className="flex h-8 w-8 items-center justify-center rounded text-sm transition-colors hover:bg-gray-100 disabled:opacity-30"
+          disabled={!canUndo}
+          onClick={onUndo}
+          title="Undo (Ctrl+Z)"
+        >
+          ↩
+        </button>
+        <button
+          className="flex h-8 w-8 items-center justify-center rounded text-sm transition-colors hover:bg-gray-100 disabled:opacity-30"
+          disabled={!canRedo}
+          onClick={onRedo}
+          title="Redo (Ctrl+Y)"
+        >
+          ↪
+        </button>
+      </div>
+      <button
+        className="flex h-8 w-10 items-center justify-center rounded text-sm transition-colors hover:bg-gray-100"
+        onClick={onExport}
+        title="Export PNG"
+      >
+        📥
+      </button>
     </div>
   )
 }

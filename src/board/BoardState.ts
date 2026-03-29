@@ -1,10 +1,23 @@
 import type { Stroke, TextObject, LatexObject, ShapeObject, Page } from './types'
 
+interface Action {
+  doIt: () => void
+  undoIt: () => void
+}
+
+interface PageHistory {
+  undoStack: Action[]
+  redoStack: Action[]
+}
+
+const MAX_UNDO = 50
+
 export class BoardState {
   private pages: Page[] = []
+  private history = new Map<string, PageHistory>()
 
   constructor() {
-    this.pages.push({
+    const page: Page = {
       id: crypto.randomUUID(),
       pageNumber: 1,
       gridType: 'grid',
@@ -12,7 +25,51 @@ export class BoardState {
       texts: [],
       latexObjects: [],
       shapes: [],
-    })
+    }
+    this.pages.push(page)
+    this.history.set(page.id, { undoStack: [], redoStack: [] })
+  }
+
+  private getHistory(pageId: string): PageHistory {
+    let h = this.history.get(pageId)
+    if (!h) {
+      h = { undoStack: [], redoStack: [] }
+      this.history.set(pageId, h)
+    }
+    return h
+  }
+
+  private pushAction(pageId: string, action: Action): void {
+    const h = this.getHistory(pageId)
+    h.undoStack.push(action)
+    if (h.undoStack.length > MAX_UNDO) h.undoStack.shift()
+    h.redoStack.length = 0 // clear redo on new action
+  }
+
+  canUndo(pageId: string): boolean {
+    return (this.history.get(pageId)?.undoStack.length ?? 0) > 0
+  }
+
+  canRedo(pageId: string): boolean {
+    return (this.history.get(pageId)?.redoStack.length ?? 0) > 0
+  }
+
+  undo(pageId: string): boolean {
+    const h = this.getHistory(pageId)
+    const action = h.undoStack.pop()
+    if (!action) return false
+    action.undoIt()
+    h.redoStack.push(action)
+    return true
+  }
+
+  redo(pageId: string): boolean {
+    const h = this.getHistory(pageId)
+    const action = h.redoStack.pop()
+    if (!action) return false
+    action.doIt()
+    h.undoStack.push(action)
+    return true
   }
 
   getPages(): Page[] {
@@ -35,27 +92,54 @@ export class BoardState {
       shapes: [],
     }
     this.pages.push(page)
+    this.history.set(page.id, { undoStack: [], redoStack: [] })
     return page
   }
 
   // ── Strokes ──
   addStroke(pageId: string, stroke: Stroke): void {
-    this.getPage(pageId)?.strokes.push(stroke)
+    const page = this.getPage(pageId)
+    if (!page) return
+    page.strokes.push(stroke)
+    this.pushAction(pageId, {
+      doIt: () => { page.strokes.push(stroke) },
+      undoIt: () => { page.strokes = page.strokes.filter(s => s.id !== stroke.id) },
+    })
   }
 
   removeStroke(pageId: string, id: string): void {
     const page = this.getPage(pageId)
-    if (page) page.strokes = page.strokes.filter(s => s.id !== id)
+    if (!page) return
+    const stroke = page.strokes.find(s => s.id === id)
+    if (!stroke) return
+    page.strokes = page.strokes.filter(s => s.id !== id)
+    this.pushAction(pageId, {
+      doIt: () => { page.strokes = page.strokes.filter(s => s.id !== id) },
+      undoIt: () => { page.strokes.push(stroke) },
+    })
   }
 
   // ── Text ──
   addText(pageId: string, obj: TextObject): void {
-    this.getPage(pageId)?.texts.push(obj)
+    const page = this.getPage(pageId)
+    if (!page) return
+    page.texts.push(obj)
+    this.pushAction(pageId, {
+      doIt: () => { page.texts.push(obj) },
+      undoIt: () => { page.texts = page.texts.filter(t => t.id !== obj.id) },
+    })
   }
 
   removeText(pageId: string, id: string): void {
     const page = this.getPage(pageId)
-    if (page) page.texts = page.texts.filter(t => t.id !== id)
+    if (!page) return
+    const obj = page.texts.find(t => t.id === id)
+    if (!obj) return
+    page.texts = page.texts.filter(t => t.id !== id)
+    this.pushAction(pageId, {
+      doIt: () => { page.texts = page.texts.filter(t => t.id !== id) },
+      undoIt: () => { page.texts.push(obj) },
+    })
   }
 
   updateTextPosition(pageId: string, id: string, x: number, y: number): void {
@@ -65,12 +149,25 @@ export class BoardState {
 
   // ── LaTeX ──
   addLatex(pageId: string, obj: LatexObject): void {
-    this.getPage(pageId)?.latexObjects.push(obj)
+    const page = this.getPage(pageId)
+    if (!page) return
+    page.latexObjects.push(obj)
+    this.pushAction(pageId, {
+      doIt: () => { page.latexObjects.push(obj) },
+      undoIt: () => { page.latexObjects = page.latexObjects.filter(o => o.id !== obj.id) },
+    })
   }
 
   removeLatex(pageId: string, id: string): void {
     const page = this.getPage(pageId)
-    if (page) page.latexObjects = page.latexObjects.filter(o => o.id !== id)
+    if (!page) return
+    const obj = page.latexObjects.find(o => o.id === id)
+    if (!obj) return
+    page.latexObjects = page.latexObjects.filter(o => o.id !== id)
+    this.pushAction(pageId, {
+      doIt: () => { page.latexObjects = page.latexObjects.filter(o => o.id !== id) },
+      undoIt: () => { page.latexObjects.push(obj) },
+    })
   }
 
   updateLatexPosition(pageId: string, id: string, x: number, y: number): void {
@@ -80,12 +177,25 @@ export class BoardState {
 
   // ── Shapes ──
   addShape(pageId: string, shape: ShapeObject): void {
-    this.getPage(pageId)?.shapes.push(shape)
+    const page = this.getPage(pageId)
+    if (!page) return
+    page.shapes.push(shape)
+    this.pushAction(pageId, {
+      doIt: () => { page.shapes.push(shape) },
+      undoIt: () => { page.shapes = page.shapes.filter(s => s.id !== shape.id) },
+    })
   }
 
   removeShape(pageId: string, id: string): void {
     const page = this.getPage(pageId)
-    if (page) page.shapes = page.shapes.filter(s => s.id !== id)
+    if (!page) return
+    const shape = page.shapes.find(s => s.id === id)
+    if (!shape) return
+    page.shapes = page.shapes.filter(s => s.id !== id)
+    this.pushAction(pageId, {
+      doIt: () => { page.shapes = page.shapes.filter(s => s.id !== id) },
+      undoIt: () => { page.shapes.push(shape) },
+    })
   }
 
   updateShapePosition(pageId: string, id: string, dx: number, dy: number): void {

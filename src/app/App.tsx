@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import type Konva from 'konva'
 import { Board } from '../board/Board'
 import { BoardState } from '../board/BoardState'
 import { Toolbar } from '../shared/Toolbar'
@@ -18,25 +19,15 @@ export function App() {
   const [activeWidth, setActiveWidth] = useState(2)
   const [activeFontSize, setActiveFontSize] = useState(20)
   const [isSpaceHeld, setIsSpaceHeld] = useState(false)
-
   const [zoomLevel, setZoomLevel] = useState(100)
-  const [, setPageVersion] = useState(0)
+  const [, setVersion] = useState(0)
+  const bump = useCallback(() => setVersion(v => v + 1), [])
 
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const scrollPositions = useRef(new Map<string, number>())
   const isPanning = useRef(false)
   const panStart = useRef({ y: 0, scrollTop: 0 })
-
-  // ── Cursor safety net: reset any stuck cursor every 200ms ──
-  useEffect(() => {
-    const id = setInterval(() => {
-      const el = document.querySelector('.konvajs-content') as HTMLElement
-      if (el && el.style.cursor) el.style.cursor = ''
-      const c = document.querySelector('.konvajs-content canvas') as HTMLElement
-      if (c && c.style.cursor) c.style.cursor = ''
-    }, 200)
-    return () => clearInterval(id)
-  }, [])
+  const stageRef = useRef<Konva.Stage | null>(null)
 
   // ── Ctrl+scroll zoom ──
   useEffect(() => {
@@ -79,7 +70,7 @@ export function App() {
     }
   }, [])
 
-  // ── Middle-mouse / Space pan on scroll container ──
+  // ── Middle-mouse / Space pan ──
   const handleContainerPointerDown = useCallback(
     (e: React.PointerEvent) => {
       if (e.button === 1 || (e.button === 0 && isSpaceHeld)) {
@@ -105,12 +96,10 @@ export function App() {
   }, [])
 
   const handleContainerPointerUp = useCallback(() => {
-    if (isPanning.current) {
-      isPanning.current = false
-    }
+    if (isPanning.current) isPanning.current = false
   }, [])
 
-  // ── Page switching with scroll save/restore ──
+  // ── Page switching ──
   const switchPage = useCallback(
     (newPageId: string) => {
       if (scrollContainerRef.current) {
@@ -135,11 +124,32 @@ export function App() {
     const page = boardState.addPage()
     if (page) {
       switchPage(page.id)
-      setPageVersion(v => v + 1)
+      bump()
     }
-  }, [boardState, switchPage])
+  }, [boardState, switchPage, bump])
 
-  // ── Hotkeys + arrow key page navigation ──
+  // ── Undo / Redo ──
+  const handleUndo = useCallback(() => {
+    if (boardState.undo(currentPageId)) bump()
+  }, [boardState, currentPageId, bump])
+
+  const handleRedo = useCallback(() => {
+    if (boardState.redo(currentPageId)) bump()
+  }, [boardState, currentPageId, bump])
+
+  // ── Export PNG ──
+  const handleExport = useCallback(() => {
+    const stage = stageRef.current
+    if (!stage) return
+    const page = boardState.getPage(currentPageId)
+    const dataUrl = stage.toDataURL({ pixelRatio: 2 })
+    const link = document.createElement('a')
+    link.download = `page_${page?.pageNumber ?? 1}.png`
+    link.href = dataUrl
+    link.click()
+  }, [boardState, currentPageId])
+
+  // ── Hotkeys ──
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (
@@ -148,6 +158,19 @@ export function App() {
       )
         return
 
+      // Undo / Redo
+      if ((e.ctrlKey || e.metaKey) && e.key === 'z') {
+        e.preventDefault()
+        handleUndo()
+        return
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key === 'y') {
+        e.preventDefault()
+        handleRedo()
+        return
+      }
+
+      // Page navigation
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         e.preventDefault()
         const pages = boardState.getPages()
@@ -158,6 +181,7 @@ export function App() {
         return
       }
 
+      // Tool hotkeys
       const toolMap: Record<string, Tool> = {
         v: 'select',
         b: 'pen',
@@ -177,27 +201,37 @@ export function App() {
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [boardState, currentPageId, switchPage, handleAddPage])
+  }, [
+    boardState,
+    currentPageId,
+    switchPage,
+    handleAddPage,
+    handleUndo,
+    handleRedo,
+  ])
 
   const pages = boardState.getPages()
 
   return (
     <div className="h-screen w-screen">
-      {/* Fixed toolbar */}
       <div className="fixed bottom-0 left-0 top-0 z-50">
         <Toolbar
           activeTool={activeTool}
           activeColor={activeColor}
           activeWidth={activeWidth}
           activeFontSize={activeFontSize}
+          canUndo={boardState.canUndo(currentPageId)}
+          canRedo={boardState.canRedo(currentPageId)}
           onToolChange={setActiveTool}
           onColorChange={setActiveColor}
           onWidthChange={setActiveWidth}
           onFontSizeChange={setActiveFontSize}
+          onUndo={handleUndo}
+          onRedo={handleRedo}
+          onExport={handleExport}
         />
       </div>
 
-      {/* Fixed page panel */}
       <div className="fixed bottom-0 left-14 right-0 z-50">
         <PagePanel
           pages={pages}
@@ -207,7 +241,6 @@ export function App() {
         />
       </div>
 
-      {/* Scroll container */}
       <div
         ref={scrollContainerRef}
         className="absolute bottom-[72px] left-14 right-0 top-0 overflow-x-hidden overflow-y-auto bg-gray-200"
@@ -229,11 +262,11 @@ export function App() {
             isSpaceHeld={isSpaceHeld}
             zoomLevel={zoomLevel}
             onToolChange={setActiveTool}
+            stageRef={stageRef}
           />
         </div>
       </div>
 
-      {/* Zoom badge */}
       {zoomLevel !== 100 && (
         <div className="pointer-events-none absolute bottom-[80px] right-3 z-40 rounded bg-white/80 px-2 py-0.5 text-xs text-gray-500 shadow-sm">
           {zoomLevel}%
