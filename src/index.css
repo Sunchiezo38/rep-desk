@@ -4,7 +4,6 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  cursor: inherit;
 }
 
 html, body, #root {
@@ -14,5 +13,20 @@ html, body, #root {
   cursor: default !important;
 }
 
+/* Force all KaTeX fonts to swap — prevents loading spinner cursor */
+@font-face { font-family: KaTeX_AMS; font-display: swap; }
+@font-face { font-family: KaTeX_Caligraphic; font-display: swap; }
+@font-face { font-family: KaTeX_Fraktur; font-display: swap; }
+@font-face { font-family: KaTeX_Main; font-display: swap; }
+@font-face { font-family: KaTeX_Math; font-display: swap; }
+@font-face { font-family: "KaTeX_SansSerif"; font-display: swap; }
+@font-face { font-family: KaTeX_Script; font-display: swap; }
+@font-face { font-family: KaTeX_Size1; font-display: swap; }
+@font-face { font-family: KaTeX_Size2; font-display: swap; }
+@font-face { font-family: KaTeX_Size3; font-display: swap; }
+@font-face { font-family: KaTeX_Size4; font-display: swap; }
+@font-face { font-family: KaTeX_Typewriter; font-display: swap; }
+
+/* Override Konva internal cursor */
 .konvajs-content { cursor: inherit !important; }
 .konvajs-content canvas { cursor: inherit !important; }

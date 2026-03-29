@@ -27,6 +27,17 @@ export function App() {
   const isPanning = useRef(false)
   const panStart = useRef({ y: 0, scrollTop: 0 })
 
+  // ── Cursor safety net: reset any stuck cursor every 200ms ──
+  useEffect(() => {
+    const id = setInterval(() => {
+      const el = document.querySelector('.konvajs-content') as HTMLElement
+      if (el && el.style.cursor) el.style.cursor = ''
+      const c = document.querySelector('.konvajs-content canvas') as HTMLElement
+      if (c && c.style.cursor) c.style.cursor = ''
+    }, 200)
+    return () => clearInterval(id)
+  }, [])
+
   // ── Ctrl+scroll zoom ──
   useEffect(() => {
     const handleWheel = (e: WheelEvent) => {
