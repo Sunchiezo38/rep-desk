@@ -74,6 +74,15 @@ export interface ImageObject {
   height: number
 }
 
+export interface VoiceNote {
+  id: string
+  x: number
+  y: number
+  audioDataUrl: string
+  duration: number
+  label?: string
+}
+
 export interface Page {
   id: string
   pageNumber: number
@@ -85,4 +94,5 @@ export interface Page {
   graphs: GraphObject[]
   annotations: AnnotationObject[]
   images: ImageObject[]
+  voiceNotes: VoiceNote[]
 }
