@@ -3,14 +3,26 @@ import { LessonManager } from './LessonManager'
 import { DashboardPage } from './DashboardPage'
 import { LessonPage } from './LessonPage'
 import { ConspectusPage } from './ConspectusPage'
+import { StudentJoinPage } from './StudentJoinPage'
 import { ProcessingDialog } from '../shared/ProcessingDialog'
 import { AudioRecorder } from '../audio/AudioRecorder'
 import { processAudioSTT } from '../services/SttService'
 import { generateConspectus } from '../services/ConspectusService'
 
+function getStudentJoinId(): string | null {
+  const params = new URLSearchParams(window.location.search)
+  if (params.get('role') === 'student') return params.get('lesson') ?? 'demo'
+  const match = window.location.pathname.match(/\/join\/(.+)/)
+  if (match) return match[1]
+  return null
+}
+
 type View = 'dashboard' | 'lesson' | 'conspectus'
 
 export function App() {
+  const studentLessonId = getStudentJoinId()
+  if (studentLessonId) return <StudentJoinPage lessonId={studentLessonId} />
+
   const [lessonManager] = useState(() => new LessonManager())
   const [view, setView] = useState<View>('dashboard')
   const [currentLessonId, setCurrentLessonId] = useState<string | null>(null)
