@@ -3,26 +3,27 @@ from fastapi import WebSocket
 
 class ConnectionManager:
     def __init__(self):
-        self.active_connections: dict[str, dict[str, WebSocket]] = {}
+        self.rooms: dict[str, dict[str, WebSocket]] = {}
 
-    async def connect(self, lesson_id: str, role: str, websocket: WebSocket):
-        await websocket.accept()
-        if lesson_id not in self.active_connections:
-            self.active_connections[lesson_id] = {}
-        self.active_connections[lesson_id][role] = websocket
+    async def connect(self, lesson_id: str, role: str, ws: WebSocket):
+        await ws.accept()
+        if lesson_id not in self.rooms:
+            self.rooms[lesson_id] = {}
+        self.rooms[lesson_id][role] = ws
 
     def disconnect(self, lesson_id: str, role: str):
-        if lesson_id in self.active_connections:
-            self.active_connections[lesson_id].pop(role, None)
-            if not self.active_connections[lesson_id]:
-                del self.active_connections[lesson_id]
+        room = self.rooms.get(lesson_id)
+        if room:
+            room.pop(role, None)
+            if not room:
+                del self.rooms[lesson_id]
 
-    async def broadcast_to_other(self, lesson_id: str, sender_role: str, message: dict):
-        conns = self.active_connections.get(lesson_id, {})
-        for role, ws in conns.items():
+    async def send_to_other(self, lesson_id: str, sender_role: str, data: dict):
+        room = self.rooms.get(lesson_id, {})
+        for role, ws in room.items():
             if role != sender_role:
                 try:
-                    await ws.send_json(message)
+                    await ws.send_json(data)
                 except Exception:
                     pass
 
