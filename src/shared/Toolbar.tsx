@@ -11,6 +11,9 @@ import {
   Undo2,
   Redo2,
   Download,
+  LineChart,
+  ImageIcon,
+  CheckCircle2,
 } from 'lucide-react'
 import type { Tool } from '../board/types'
 
@@ -26,6 +29,9 @@ const SHAPE_TOOLS: { id: Tool; icon: React.ReactNode; title: string }[] = [
   { id: 'line', icon: <Minus size={16} />, title: 'Линия (L)' },
   { id: 'circle', icon: <Circle size={16} />, title: 'Круг (C)' },
   { id: 'rect', icon: <Square size={16} />, title: 'Прямоугольник (R)' },
+  { id: 'graph', icon: <LineChart size={16} />, title: 'График (G)' },
+  { id: 'image', icon: <ImageIcon size={16} />, title: 'Изображение (I)' },
+  { id: 'annotate', icon: <CheckCircle2 size={16} />, title: 'Пометка (A)' },
 ]
 
 const COLORS = [

@@ -1,4 +1,4 @@
-import type { Stroke, TextObject, LatexObject, ShapeObject, Page } from './types'
+import type { Stroke, TextObject, LatexObject, ShapeObject, GraphObject, AnnotationObject, ImageObject, Page } from './types'
 
 interface Action {
   doIt: () => void
@@ -26,6 +26,9 @@ export class BoardState {
       texts: [],
       latexObjects: [],
       shapes: [],
+      graphs: [],
+      annotations: [],
+      images: [],
     }
     this.pages.push(page)
     this.history.set(page.id, { undoStack: [], redoStack: [] })
@@ -96,6 +99,9 @@ export class BoardState {
       texts: [],
       latexObjects: [],
       shapes: [],
+      graphs: [],
+      annotations: [],
+      images: [],
     }
     this.pages.push(page)
     this.history.set(page.id, { undoStack: [], redoStack: [] })
@@ -228,6 +234,9 @@ export class BoardState {
       texts: src.texts.map(t => ({ ...t, id: crypto.randomUUID() })),
       latexObjects: src.latexObjects.map(o => ({ ...o, id: crypto.randomUUID() })),
       shapes: src.shapes.map(s => ({ ...s, id: crypto.randomUUID(), params: { ...s.params } })),
+      graphs: src.graphs.map(g => ({ ...g, id: crypto.randomUUID() })),
+      annotations: src.annotations.map(a => ({ ...a, id: crypto.randomUUID() })),
+      images: src.images.map(i => ({ ...i, id: crypto.randomUUID() })),
     }
     this.pages.push(page)
     this.history.set(page.id, { undoStack: [], redoStack: [] })
@@ -241,6 +250,9 @@ export class BoardState {
     page.texts = []
     page.latexObjects = []
     page.shapes = []
+    page.graphs = []
+    page.annotations = []
+    page.images = []
     this.history.set(pageId, { undoStack: [], redoStack: [] })
   }
 
@@ -262,6 +274,9 @@ export class BoardState {
         texts: p.texts,
         latexObjects: p.latexObjects,
         shapes: p.shapes,
+        graphs: p.graphs,
+        annotations: p.annotations,
+        images: p.images,
       })),
     }
   }
@@ -275,6 +290,9 @@ export class BoardState {
       texts: p.texts ?? [],
       latexObjects: p.latexObjects ?? [],
       shapes: p.shapes ?? [],
+      graphs: p.graphs ?? [],
+      annotations: p.annotations ?? [],
+      images: p.images ?? [],
     }))
     this.history.clear()
     for (const p of this.pages) {
@@ -302,5 +320,85 @@ export class BoardState {
         break
       }
     }
+  }
+
+  // ── Graphs ──
+  addGraph(pageId: string, graph: GraphObject, skipUndo = false): void {
+    const page = this.getPage(pageId)
+    if (!page) return
+    page.graphs.push(graph)
+    if (!skipUndo) {
+      this.pushAction(pageId, {
+        doIt: () => { page.graphs.push(graph) },
+        undoIt: () => { page.graphs = page.graphs.filter(g => g.id !== graph.id) },
+      })
+    }
+  }
+
+  removeGraph(pageId: string, id: string): void {
+    const page = this.getPage(pageId)
+    if (!page) return
+    const g = page.graphs.find(g => g.id === id)
+    if (!g) return
+    page.graphs = page.graphs.filter(g => g.id !== id)
+    this.pushAction(pageId, {
+      doIt: () => { page.graphs = page.graphs.filter(g => g.id !== id) },
+      undoIt: () => { page.graphs.push(g) },
+    })
+  }
+
+  // ── Annotations ──
+  addAnnotation(pageId: string, ann: AnnotationObject, skipUndo = false): void {
+    const page = this.getPage(pageId)
+    if (!page) return
+    page.annotations.push(ann)
+    if (!skipUndo) {
+      this.pushAction(pageId, {
+        doIt: () => { page.annotations.push(ann) },
+        undoIt: () => { page.annotations = page.annotations.filter(a => a.id !== ann.id) },
+      })
+    }
+  }
+
+  removeAnnotation(pageId: string, id: string): void {
+    const page = this.getPage(pageId)
+    if (!page) return
+    const ann = page.annotations.find(a => a.id === id)
+    if (!ann) return
+    page.annotations = page.annotations.filter(a => a.id !== id)
+    this.pushAction(pageId, {
+      doIt: () => { page.annotations = page.annotations.filter(a => a.id !== id) },
+      undoIt: () => { page.annotations.push(ann) },
+    })
+  }
+
+  // ── Images ──
+  addImage(pageId: string, img: ImageObject, skipUndo = false): void {
+    const page = this.getPage(pageId)
+    if (!page) return
+    page.images.push(img)
+    if (!skipUndo) {
+      this.pushAction(pageId, {
+        doIt: () => { page.images.push(img) },
+        undoIt: () => { page.images = page.images.filter(i => i.id !== img.id) },
+      })
+    }
+  }
+
+  removeImage(pageId: string, id: string): void {
+    const page = this.getPage(pageId)
+    if (!page) return
+    const img = page.images.find(i => i.id === id)
+    if (!img) return
+    page.images = page.images.filter(i => i.id !== id)
+    this.pushAction(pageId, {
+      doIt: () => { page.images = page.images.filter(i => i.id !== id) },
+      undoIt: () => { page.images.push(img) },
+    })
+  }
+
+  updateImagePosition(pageId: string, id: string, x: number, y: number): void {
+    const i = this.getPage(pageId)?.images.find(i => i.id === id)
+    if (i) { i.x = x; i.y = y }
   }
 }

@@ -1,0 +1,93 @@
+import { useState } from 'react'
+
+interface GraphModalProps {
+  onInsert: (expression: string, color: string) => void
+  onCancel: () => void
+}
+
+const PRESETS = [
+  { label: 'y = x²', expr: 'x^2' },
+  { label: 'y = sin(x)', expr: 'sin(x)' },
+  { label: 'y = cos(x)', expr: 'cos(x)' },
+  { label: 'y = 1/x', expr: '1/x' },
+  { label: 'y = sqrt(x)', expr: 'sqrt(x)' },
+  { label: 'y = |x|', expr: 'abs(x)' },
+]
+
+export function GraphModal({ onInsert, onCancel }: GraphModalProps) {
+  const [expr, setExpr] = useState('')
+  const [color, setColor] = useState('#1E88E5')
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/30"
+      onPointerDown={e => { e.stopPropagation(); if (e.target === e.currentTarget) onCancel() }}
+      onKeyDown={e => e.stopPropagation()}
+    >
+      <div className="w-[400px] rounded-lg bg-white p-4 shadow-xl" onPointerDown={e => e.stopPropagation()}>
+        <h3 className="mb-2 text-sm font-medium text-gray-700">Построить график</h3>
+        <input
+          className="mb-2 w-full rounded border border-gray-300 px-3 py-2 font-mono text-sm focus:border-blue-400 focus:outline-none"
+          value={expr}
+          onChange={e => setExpr(e.target.value)}
+          placeholder="e.g. x^2, sin(x), 1/x"
+          autoFocus
+          onKeyDown={e => {
+            e.stopPropagation()
+            if (e.key === 'Enter' && expr.trim()) onInsert(expr.trim(), color)
+            if (e.key === 'Escape') onCancel()
+          }}
+        />
+        <div className="mb-2 flex flex-wrap gap-1">
+          {PRESETS.map(p => (
+            <button
+              key={p.expr}
+              className="rounded border border-gray-300 bg-gray-50 px-2 py-1 font-mono text-xs text-gray-700 hover:bg-gray-100"
+              onClick={() => setExpr(p.expr)}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+        <div className="mb-3 flex items-center gap-2">
+          <label className="text-xs text-gray-500">Цвет:</label>
+          <input type="color" className="h-7 w-10 cursor-pointer rounded border" value={color} onChange={e => setColor(e.target.value)} />
+        </div>
+        <div className="flex justify-end gap-2">
+          <button className="rounded px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-100" onClick={onCancel}>Отмена</button>
+          <button
+            className="rounded bg-blue-500 px-3 py-1.5 text-sm text-white hover:bg-blue-600 disabled:opacity-40"
+            disabled={!expr.trim()}
+            onClick={() => onInsert(expr.trim(), color)}
+          >
+            Построить
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// Simple expression evaluator
+export function evaluateExpression(expression: string, x: number): number {
+  const expr = expression
+    .replace(/\^/g, '**')
+    .replace(/sqrt\(/g, 'Math.sqrt(')
+    .replace(/sin\(/g, 'Math.sin(')
+    .replace(/cos\(/g, 'Math.cos(')
+    .replace(/tan\(/g, 'Math.tan(')
+    .replace(/abs\(/g, 'Math.abs(')
+    .replace(/log\(/g, 'Math.log10(')
+    .replace(/ln\(/g, 'Math.log(')
+    .replace(/\bpi\b/g, 'Math.PI')
+    .replace(/\be\b/g, 'Math.E')
+    .replace(/\bx\b/g, `(${x})`)
+  try {
+    // eslint-disable-next-line no-new-func
+    const result = new Function(`return ${expr}`)() as number
+    if (!isFinite(result)) return NaN
+    return result
+  } catch {
+    return NaN
+  }
+}

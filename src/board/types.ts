@@ -1,4 +1,4 @@
-export type Tool = 'select' | 'pen' | 'eraser' | 'text' | 'latex' | 'line' | 'circle' | 'rect'
+export type Tool = 'select' | 'pen' | 'eraser' | 'text' | 'latex' | 'line' | 'circle' | 'rect' | 'graph' | 'image' | 'annotate'
 export type GridType = 'grid' | 'blank'
 export type ShapeType = 'line' | 'circle' | 'rect'
 
@@ -40,6 +40,39 @@ export interface ShapeObject {
   width: number
 }
 
+export interface GraphObject {
+  id: string
+  expression: string
+  xMin: number
+  xMax: number
+  yMin: number
+  yMax: number
+  x: number
+  y: number
+  width: number
+  height: number
+  color: string
+  showAxes: boolean
+  showGrid: boolean
+}
+
+export interface AnnotationObject {
+  id: string
+  type: 'check' | 'cross' | 'question' | 'star' | 'warning'
+  x: number
+  y: number
+  size: number
+}
+
+export interface ImageObject {
+  id: string
+  dataUrl: string
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
 export interface Page {
   id: string
   pageNumber: number
@@ -48,4 +81,7 @@ export interface Page {
   texts: TextObject[]
   latexObjects: LatexObject[]
   shapes: ShapeObject[]
+  graphs: GraphObject[]
+  annotations: AnnotationObject[]
+  images: ImageObject[]
 }
