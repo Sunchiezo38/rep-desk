@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { showToast } from './Toast'
 
 export function InviteLinkModal({
   lessonId,
@@ -13,6 +14,7 @@ export function InviteLinkModal({
   const handleCopy = async () => {
     await navigator.clipboard.writeText(url)
     setCopied(true)
+    showToast('Ссылка скопирована!', 'success')
     setTimeout(() => setCopied(false), 2000)
   }
 
