@@ -4,6 +4,7 @@ import { Board } from '../board/Board'
 import { BoardState } from '../board/BoardState'
 import { Toolbar } from '../shared/Toolbar'
 import { PagePanel } from '../shared/PagePanel'
+import { ShortcutsModal } from '../shared/ShortcutsModal'
 import type { Tool } from '../board/types'
 
 const BOARD_WIDTH = 800
@@ -29,6 +30,7 @@ export function LessonPage({
   const [zoomLevel, setZoomLevel] = useState(100)
   const [, setVersion] = useState(0)
   const bump = useCallback(() => setVersion(v => v + 1), [])
+  const [showShortcuts, setShowShortcuts] = useState(false)
 
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const scrollPositions = useRef(new Map<string, number>())
@@ -183,6 +185,8 @@ export function LessonPage({
         return
       }
 
+      if (e.key === '?') { setShowShortcuts(prev => !prev); return }
+
       const toolMap: Record<string, Tool> = {
         v: 'select', b: 'pen', e: 'eraser', t: 'text',
         f: 'latex', l: 'line', c: 'circle', r: 'rect',
@@ -199,6 +203,32 @@ export function LessonPage({
 
   return (
     <div className="h-screen w-screen">
+      {/* Top bar */}
+      <div className="fixed top-0 left-14 right-0 h-10 z-50 flex items-center justify-between px-4 border-b border-gray-300 bg-white">
+        <span className="text-sm font-semibold text-gray-700">Rep Desk</span>
+        <span className="text-sm text-gray-500">Untitled Lesson</span>
+        <div className="flex items-center gap-2">
+          {zoomLevel !== 100 && (
+            <span className="rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-500">
+              {zoomLevel}%
+            </span>
+          )}
+          <button
+            className="rounded px-2 py-1 text-xs text-gray-600 hover:bg-gray-100"
+            onClick={handleExport}
+            title="Export PNG"
+          >
+            Export
+          </button>
+          <button
+            className="rounded px-2 py-1 text-xs text-gray-600 hover:bg-gray-100"
+            onClick={onBack}
+          >
+            &larr; Back
+          </button>
+        </div>
+      </div>
+
       <div className="fixed bottom-0 left-0 top-0 z-50">
         <Toolbar
           activeTool={activeTool}
@@ -226,17 +256,9 @@ export function LessonPage({
         />
       </div>
 
-      {/* Back button */}
-      <button
-        className="fixed left-16 top-2 z-50 rounded bg-white px-3 py-1 text-xs shadow hover:bg-gray-50"
-        onClick={onBack}
-      >
-        &larr; Dashboard
-      </button>
-
       <div
         ref={scrollContainerRef}
-        className="absolute bottom-[72px] left-14 right-0 top-0 overflow-x-hidden overflow-y-auto bg-gray-200"
+        className="absolute bottom-[72px] left-14 right-0 top-10 overflow-x-hidden overflow-y-auto bg-gray-200"
         style={{ cursor: 'default' }}
         onPointerDown={handleContainerPointerDown}
         onPointerMove={handleContainerPointerMove}
@@ -260,11 +282,7 @@ export function LessonPage({
         </div>
       </div>
 
-      {zoomLevel !== 100 && (
-        <div className="pointer-events-none absolute bottom-[80px] right-3 z-40 rounded bg-white/80 px-2 py-0.5 text-xs text-gray-500 shadow-sm">
-          {zoomLevel}%
-        </div>
-      )}
+      {showShortcuts && <ShortcutsModal onClose={() => setShowShortcuts(false)} />}
     </div>
   )
 }

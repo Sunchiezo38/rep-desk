@@ -1,4 +1,4 @@
-import { useRef, useState, useCallback, useEffect, useMemo } from 'react'
+import React, { useRef, useState, useCallback, useEffect, useMemo } from 'react'
 import { Stage, Layer, Rect, Line, Circle, Text as KonvaText } from 'react-konva'
 import type Konva from 'konva'
 import katex from 'katex'
@@ -121,11 +121,15 @@ function DraggableLatex({
 function ShapeNode({
   shape,
   draggable,
+  selected,
   onDragEnd,
+  onClick,
 }: {
   shape: ShapeObject
   draggable: boolean
+  selected: boolean
   onDragEnd: (dx: number, dy: number) => void
+  onClick: () => void
 }) {
   const handleDragEnd = (e: Konva.KonvaEventObject<MouseEvent>) => {
     let dx: number
@@ -155,11 +159,12 @@ function ShapeNode({
   }
 
   const common = {
-    stroke: shape.color,
-    strokeWidth: shape.width,
+    stroke: selected ? '#3b82f6' : shape.color,
+    strokeWidth: selected ? shape.width + 2 : shape.width,
     hitStrokeWidth: 20,
     draggable,
     onDragEnd: handleDragEnd,
+    onClick,
   }
 
   switch (shape.shapeType) {
@@ -267,8 +272,17 @@ export function Board({
   stageRef,
 }: BoardProps) {
   const [, forceRender] = useState(0)
-  const bump = useCallback(() => forceRender(n => n + 1), [])
+  const pendingRender = useRef(false)
+  const bump = useCallback(() => {
+    if (pendingRender.current) return
+    pendingRender.current = true
+    requestAnimationFrame(() => {
+      forceRender(n => n + 1)
+      pendingRender.current = false
+    })
+  }, [])
   const scale = zoomLevel / 100
+  const [selectedId, setSelectedId] = useState<string | null>(null)
 
   // ── Pointer position: logical coords ──
   const getPos = useCallback(
@@ -320,35 +334,43 @@ export function Board({
     isDrawingShape.current = false
     isErasing.current = false
     setLatexPos(null)
+    setSelectedId(null)
     document
       .querySelector('[data-board-container]')
       ?.querySelectorAll('.board-text-input')
       .forEach(ta => ta.remove())
   }, [currentPageId])
 
-  // ── Grid lines ──
+  // Clear selection on tool switch
+  useEffect(() => {
+    if (activeTool !== 'select') setSelectedId(null)
+  }, [activeTool])
+
+  // ── Grid lines (major every 100px, minor every 20px) ──
   const gridLines = useMemo(() => {
     if (!currentPage || currentPage.gridType === 'blank') return null
     if (width === 0 || height === 0) return null
     const lines: React.JSX.Element[] = []
     for (let x = 20; x < width; x += 20) {
+      const isMajor = x % 100 === 0
       lines.push(
         <Line
           key={`gv${x}`}
           points={[x, 0, x, height]}
-          stroke="#dbeafe"
-          strokeWidth={0.5}
+          stroke={isMajor ? '#cbd5e1' : '#e2e8f0'}
+          strokeWidth={isMajor ? 1 : 0.5}
           listening={false}
         />,
       )
     }
     for (let y = 20; y < height; y += 20) {
+      const isMajor = y % 100 === 0
       lines.push(
         <Line
           key={`gh${y}`}
           points={[0, y, width, y]}
-          stroke="#dbeafe"
-          strokeWidth={0.5}
+          stroke={isMajor ? '#cbd5e1' : '#e2e8f0'}
+          strokeWidth={isMajor ? 1 : 0.5}
           listening={false}
         />,
       )
@@ -533,6 +555,39 @@ export function Board({
     return () => window.removeEventListener('pointerup', handleUp)
   }, [finishPenStroke, finishShape])
 
+  // ── Delete / Escape for selected objects ──
+  useEffect(() => {
+    const handleKey = (e: KeyboardEvent) => {
+      if (
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement
+      )
+        return
+      if (e.key === 'Escape') {
+        setSelectedId(null)
+        return
+      }
+      if ((e.key === 'Delete' || e.key === 'Backspace') && selectedId) {
+        e.preventDefault()
+        const page = boardState.getPage(currentPageId)
+        if (!page) return
+        if (page.strokes.some(s => s.id === selectedId)) {
+          boardState.removeStroke(currentPageId, selectedId)
+        } else if (page.texts.some(t => t.id === selectedId)) {
+          boardState.removeText(currentPageId, selectedId)
+        } else if (page.shapes.some(s => s.id === selectedId)) {
+          boardState.removeShape(currentPageId, selectedId)
+        } else if (page.latexObjects.some(o => o.id === selectedId)) {
+          boardState.removeLatex(currentPageId, selectedId)
+        }
+        setSelectedId(null)
+        bump()
+      }
+    }
+    window.addEventListener('keydown', handleKey)
+    return () => window.removeEventListener('keydown', handleKey)
+  }, [selectedId, boardState, currentPageId, bump])
+
   // ── Stage pointer handlers (pen, eraser, shapes — NOT text/latex) ──
   const handlePointerDown = useCallback(
     (e: Konva.KonvaEventObject<PointerEvent>) => {
@@ -541,8 +596,13 @@ export function Board({
       if (!pos) return
 
       switch (activeTool) {
-        case 'select':
+        case 'select': {
+          const targetName = e.target?.name?.() ?? ''
+          if (targetName === 'background' || targetName === '') {
+            setSelectedId(null)
+          }
           break
+        }
         case 'pen':
           isDrawing.current = true
           penColor.current = activeColor
@@ -632,6 +692,7 @@ export function Board({
           position: 'relative',
           width: width * scale,
           height: height * scale,
+          boxShadow: '0 4px 24px rgba(0,0,0,0.08)',
         }}
       >
         {/* TEXT TOOL OVERLAY — captures clicks ABOVE Stage */}
@@ -708,36 +769,59 @@ export function Board({
               />
             ))}
 
-            {texts.map(t => (
-              <KonvaText
-                key={t.id}
-                name={`text-${t.id}`}
-                x={t.x}
-                y={t.y}
-                text={t.text}
-                fontSize={t.fontSize}
-                fill={t.color}
-                fontFamily="sans-serif"
-                draggable={canDrag}
-                onDragEnd={e =>
-                  boardState.updateTextPosition(
-                    currentPageId,
-                    t.id,
-                    e.target.x(),
-                    e.target.y(),
-                  )
-                }
-              />
-            ))}
+            {texts.map(t => {
+              const isSelected = selectedId === t.id
+              return (
+                <React.Fragment key={t.id}>
+                  {isSelected && (
+                    <Rect
+                      x={t.x - 4}
+                      y={t.y - 4}
+                      width={t.text.length * t.fontSize * 0.6 + 8}
+                      height={t.fontSize * 1.4 * (t.text.split('\n').length) + 8}
+                      stroke="#3b82f6"
+                      strokeWidth={1}
+                      dash={[4, 3]}
+                      listening={false}
+                    />
+                  )}
+                  <KonvaText
+                    name={`text-${t.id}`}
+                    x={t.x}
+                    y={t.y}
+                    text={t.text}
+                    fontSize={t.fontSize}
+                    fill={t.color}
+                    fontFamily="sans-serif"
+                    draggable={canDrag}
+                    onClick={() => {
+                      if (activeTool === 'select') setSelectedId(t.id)
+                    }}
+                    onDragEnd={e =>
+                      boardState.updateTextPosition(
+                        currentPageId,
+                        t.id,
+                        e.target.x(),
+                        e.target.y(),
+                      )
+                    }
+                  />
+                </React.Fragment>
+              )
+            })}
 
             {shapes.map(s => (
               <ShapeNode
                 key={s.id}
                 shape={s}
                 draggable={canDrag}
+                selected={selectedId === s.id}
                 onDragEnd={(dx, dy) => {
                   boardState.updateShapePosition(currentPageId, s.id, dx, dy)
                   bump()
+                }}
+                onClick={() => {
+                  if (activeTool === 'select') setSelectedId(s.id)
                 }}
               />
             ))}

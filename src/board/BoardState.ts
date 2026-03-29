@@ -204,6 +204,11 @@ export class BoardState {
     })
   }
 
+  setGridType(pageId: string, gridType: 'grid' | 'blank'): void {
+    const page = this.getPage(pageId)
+    if (page) page.gridType = gridType
+  }
+
   updateShapePosition(pageId: string, id: string, dx: number, dy: number): void {
     const shape = this.getPage(pageId)?.shapes.find(s => s.id === id)
     if (!shape) return

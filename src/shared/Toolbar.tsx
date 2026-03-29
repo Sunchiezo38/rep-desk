@@ -1,17 +1,17 @@
 import type { Tool } from '../board/types'
 
-const TOOLS: { id: Tool; label: string }[] = [
-  { id: 'select', label: '↖' },
-  { id: 'pen', label: 'P' },
-  { id: 'eraser', label: 'E' },
-  { id: 'text', label: 'T' },
-  { id: 'latex', label: 'f' },
+const TOOLS: { id: Tool; label: string; title: string }[] = [
+  { id: 'select', label: '↖', title: 'Select (V)' },
+  { id: 'pen', label: 'P', title: 'Pen (B)' },
+  { id: 'eraser', label: 'E', title: 'Eraser (E)' },
+  { id: 'text', label: 'T', title: 'Text (T)' },
+  { id: 'latex', label: 'f', title: 'LaTeX (F)' },
 ]
 
-const SHAPE_TOOLS: { id: Tool; label: string }[] = [
-  { id: 'line', label: '/' },
-  { id: 'circle', label: '○' },
-  { id: 'rect', label: '□' },
+const SHAPE_TOOLS: { id: Tool; label: string; title: string }[] = [
+  { id: 'line', label: '/', title: 'Line (L)' },
+  { id: 'circle', label: '○', title: 'Circle (C)' },
+  { id: 'rect', label: '□', title: 'Rectangle (R)' },
 ]
 
 const COLORS = [
@@ -75,6 +75,7 @@ export function Toolbar({
         <ToolBtn
           key={t.id}
           label={t.label}
+          title={t.title}
           active={activeTool === t.id}
           onClick={() => onToolChange(t.id)}
         />
@@ -86,6 +87,7 @@ export function Toolbar({
         <ToolBtn
           key={t.id}
           label={t.label}
+          title={t.title}
           active={activeTool === t.id}
           onClick={() => onToolChange(t.id)}
         />
@@ -183,10 +185,12 @@ export function Toolbar({
 
 function ToolBtn({
   label,
+  title,
   active,
   onClick,
 }: {
   label: string
+  title?: string
   active: boolean
   onClick: () => void
 }) {
@@ -198,6 +202,7 @@ function ToolBtn({
           : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
       }`}
       onClick={onClick}
+      title={title}
     >
       {label}
     </button>
