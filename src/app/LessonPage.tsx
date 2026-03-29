@@ -324,7 +324,7 @@ export function LessonPage({
 
       <div
         ref={scrollContainerRef}
-        className="absolute bottom-[72px] left-14 right-0 top-10 overflow-x-hidden overflow-y-auto bg-gray-200"
+        className="absolute bottom-[72px] left-14 right-0 top-10 overflow-x-hidden overflow-y-auto bg-gradient-to-br from-slate-100 to-slate-200"
         style={{ cursor: 'default' }}
         onPointerDown={handleContainerPointerDown}
         onPointerMove={handleContainerPointerMove}

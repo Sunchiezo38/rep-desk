@@ -1,18 +1,31 @@
 import React from 'react'
+import {
+  MousePointer2,
+  Pencil,
+  Eraser,
+  Type,
+  FunctionSquare,
+  Minus,
+  Circle,
+  Square,
+  Undo2,
+  Redo2,
+  Download,
+} from 'lucide-react'
 import type { Tool } from '../board/types'
 
-const TOOLS: { id: Tool; label: string; title: string }[] = [
-  { id: 'select', label: '↖', title: 'Select (V)' },
-  { id: 'pen', label: 'P', title: 'Pen (B)' },
-  { id: 'eraser', label: 'E', title: 'Eraser (E)' },
-  { id: 'text', label: 'T', title: 'Text (T)' },
-  { id: 'latex', label: 'f', title: 'LaTeX (F)' },
+const TOOLS: { id: Tool; icon: React.ReactNode; title: string }[] = [
+  { id: 'select', icon: <MousePointer2 size={16} />, title: 'Указатель (V)' },
+  { id: 'pen', icon: <Pencil size={16} />, title: 'Карандаш (B)' },
+  { id: 'eraser', icon: <Eraser size={16} />, title: 'Ластик (E)' },
+  { id: 'text', icon: <Type size={16} />, title: 'Текст (T)' },
+  { id: 'latex', icon: <FunctionSquare size={16} />, title: 'LaTeX (F)' },
 ]
 
-const SHAPE_TOOLS: { id: Tool; label: string; title: string }[] = [
-  { id: 'line', label: '/', title: 'Line (L)' },
-  { id: 'circle', label: '○', title: 'Circle (C)' },
-  { id: 'rect', label: '□', title: 'Rectangle (R)' },
+const SHAPE_TOOLS: { id: Tool; icon: React.ReactNode; title: string }[] = [
+  { id: 'line', icon: <Minus size={16} />, title: 'Линия (L)' },
+  { id: 'circle', icon: <Circle size={16} />, title: 'Круг (C)' },
+  { id: 'rect', icon: <Square size={16} />, title: 'Прямоугольник (R)' },
 ]
 
 const COLORS = [
@@ -85,7 +98,7 @@ export const Toolbar = React.memo(function Toolbar({
       {TOOLS.map(t => (
         <ToolBtn
           key={t.id}
-          label={t.label}
+          icon={t.icon}
           title={t.title}
           active={activeTool === t.id}
           onClick={() => onToolChange(t.id)}
@@ -97,7 +110,7 @@ export const Toolbar = React.memo(function Toolbar({
       {SHAPE_TOOLS.map(t => (
         <ToolBtn
           key={t.id}
-          label={t.label}
+          icon={t.icon}
           title={t.title}
           active={activeTool === t.id}
           onClick={() => onToolChange(t.id)}
@@ -186,55 +199,55 @@ export const Toolbar = React.memo(function Toolbar({
       <Divider />
       <div className="flex gap-1">
         <button
-          className="flex h-8 w-8 items-center justify-center rounded text-sm transition-colors hover:bg-gray-100 disabled:opacity-30"
+          className="flex h-8 w-8 items-center justify-center rounded text-gray-500 transition-colors hover:bg-gray-100 disabled:opacity-30"
           disabled={!canUndo}
           onClick={onUndo}
-          title="Undo (Ctrl+Z)"
+          title="Отменить (Ctrl+Z)"
         >
-          ↩
+          <Undo2 size={16} />
         </button>
         <button
-          className="flex h-8 w-8 items-center justify-center rounded text-sm transition-colors hover:bg-gray-100 disabled:opacity-30"
+          className="flex h-8 w-8 items-center justify-center rounded text-gray-500 transition-colors hover:bg-gray-100 disabled:opacity-30"
           disabled={!canRedo}
           onClick={onRedo}
-          title="Redo (Ctrl+Y)"
+          title="Повторить (Ctrl+Y)"
         >
-          ↪
+          <Redo2 size={16} />
         </button>
       </div>
       <button
-        className="flex h-8 w-10 items-center justify-center rounded text-sm transition-colors hover:bg-gray-100"
+        className="flex h-8 w-10 items-center justify-center rounded text-gray-500 transition-colors hover:bg-gray-100"
         onClick={onExport}
-        title="Export PNG"
+        title="Экспорт PNG"
       >
-        📥
+        <Download size={16} />
       </button>
     </div>
   )
 })
 
 function ToolBtn({
-  label,
+  icon,
   title,
   active,
   onClick,
 }: {
-  label: string
+  icon: React.ReactNode
   title?: string
   active: boolean
   onClick: () => void
 }) {
   return (
     <button
-      className={`flex h-9 w-9 items-center justify-center rounded-lg text-sm font-medium transition-colors ${
+      className={`flex h-9 w-9 items-center justify-center rounded-lg transition-colors ${
         active
           ? 'bg-blue-100 text-blue-700'
-          : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
+          : 'text-gray-500 hover:bg-gray-200'
       }`}
       onClick={onClick}
       title={title}
     >
-      {label}
+      {icon}
     </button>
   )
 }
