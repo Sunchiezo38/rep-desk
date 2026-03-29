@@ -35,7 +35,8 @@ export function cube(): TemplateData {
 }
 export function pyramid(): TemplateData {
   const s=200,cx2=400,base=500,top=200
-  const A={x:cx2-s/2,y:base},B={x:cx2+s/2,y:base},C={x:cx2+s/2-40,y:base-60},D={x:cx2-s/2-40,y:base-60},S={x:cx2,y:top}
+  const A={x:cx2-s/2,y:base},B={x:cx2+s/2,y:base},C={x:cx2+s/2-40,y:base-60},_D={x:cx2-s/2-40,y:base-60},S={x:cx2,y:top}
+  void _D
   return { shapes: [line(A.x,A.y,B.x,B.y),line(B.x,B.y,C.x,C.y),line(A.x,A.y,S.x,S.y),line(B.x,B.y,S.x,S.y),line(C.x,C.y,S.x,S.y)],
     texts: [label('A',A.x-15,A.y+10),label('B',B.x+5,B.y+10),label('S',S.x-5,S.y-15)], gridType: 'blank' }
 }
