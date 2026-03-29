@@ -1,3 +1,4 @@
+import React from 'react'
 import type { Tool } from '../board/types'
 
 const TOOLS: { id: Tool; label: string; title: string }[] = [
@@ -59,7 +60,7 @@ interface ToolbarProps {
   onExport: () => void
 }
 
-export function Toolbar({
+export const Toolbar = React.memo(function Toolbar({
   activeTool,
   activeColor,
   activeWidth,
@@ -210,7 +211,7 @@ export function Toolbar({
       </button>
     </div>
   )
-}
+})
 
 function ToolBtn({
   label,

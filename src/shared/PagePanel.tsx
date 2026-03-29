@@ -1,3 +1,4 @@
+import React from 'react'
 import type { Page } from '../board/types'
 
 interface PagePanelProps {
@@ -7,7 +8,7 @@ interface PagePanelProps {
   onAddPage: () => void
 }
 
-export function PagePanel({ pages, currentPageId, onPageSelect, onAddPage }: PagePanelProps) {
+export const PagePanel = React.memo(function PagePanel({ pages, currentPageId, onPageSelect, onAddPage }: PagePanelProps) {
   return (
     <div className="flex h-18 items-center gap-2 overflow-x-auto border-t border-gray-300 bg-white px-3">
       {pages.map(page => (
@@ -33,4 +34,4 @@ export function PagePanel({ pages, currentPageId, onPageSelect, onAddPage }: Pag
       )}
     </div>
   )
-}
+})
