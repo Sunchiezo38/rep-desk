@@ -15,6 +15,7 @@ const MAX_UNDO = 50
 export class BoardState {
   private pages: Page[] = []
   private history = new Map<string, PageHistory>()
+  private _skipPush = false
 
   constructor() {
     const page: Page = {
@@ -40,6 +41,7 @@ export class BoardState {
   }
 
   private pushAction(pageId: string, action: Action): void {
+    if (this._skipPush) return
     const h = this.getHistory(pageId)
     h.undoStack.push(action)
     if (h.undoStack.length > MAX_UNDO) h.undoStack.shift()
@@ -58,7 +60,9 @@ export class BoardState {
     const h = this.getHistory(pageId)
     const action = h.undoStack.pop()
     if (!action) return false
+    this._skipPush = true
     action.undoIt()
+    this._skipPush = false
     h.redoStack.push(action)
     return true
   }
@@ -67,7 +71,9 @@ export class BoardState {
     const h = this.getHistory(pageId)
     const action = h.redoStack.pop()
     if (!action) return false
+    this._skipPush = true
     action.doIt()
+    this._skipPush = false
     h.undoStack.push(action)
     return true
   }

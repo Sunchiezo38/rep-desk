@@ -164,7 +164,7 @@ export function App() {
         handleUndo()
         return
       }
-      if ((e.ctrlKey || e.metaKey) && e.key === 'y') {
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || (e.shiftKey && e.key === 'Z'))) {
         e.preventDefault()
         handleRedo()
         return
