@@ -217,6 +217,36 @@ export class BoardState {
     if (page) page.gridType = gridType
   }
 
+  serialize(): { pages: Page[] } {
+    return {
+      pages: this.pages.map(p => ({
+        id: p.id,
+        pageNumber: p.pageNumber,
+        gridType: p.gridType,
+        strokes: p.strokes,
+        texts: p.texts,
+        latexObjects: p.latexObjects,
+        shapes: p.shapes,
+      })),
+    }
+  }
+
+  deserialize(data: { pages: Page[] }): void {
+    this.pages = data.pages.map(p => ({
+      id: p.id,
+      pageNumber: p.pageNumber,
+      gridType: p.gridType,
+      strokes: p.strokes ?? [],
+      texts: p.texts ?? [],
+      latexObjects: p.latexObjects ?? [],
+      shapes: p.shapes ?? [],
+    }))
+    this.history.clear()
+    for (const p of this.pages) {
+      this.history.set(p.id, { undoStack: [], redoStack: [] })
+    }
+  }
+
   updateShapePosition(pageId: string, id: string, dx: number, dy: number): void {
     const shape = this.getPage(pageId)?.shapes.find(s => s.id === id)
     if (!shape) return

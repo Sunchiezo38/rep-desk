@@ -40,7 +40,14 @@ export function LessonPage({
 }) {
   const boardWidth = useBoardWidth()
   const boardHeight = Math.round(boardWidth * 3.75)
-  const [boardState] = useState(() => new BoardState())
+  const [boardState] = useState(() => {
+    const bs = new BoardState()
+    try {
+      const saved = localStorage.getItem(`board_${lessonId}`)
+      if (saved) bs.deserialize(JSON.parse(saved))
+    } catch { /* ignore */ }
+    return bs
+  })
   const [currentPageId, setCurrentPageId] = useState(
     () => boardState.getPages()[0].id,
   )
@@ -56,6 +63,17 @@ export function LessonPage({
   const [showShortcuts, setShowShortcuts] = useState(false)
   const [showInvite, setShowInvite] = useState(false)
   const [wsStatus, setWsStatus] = useState<WSStatus>('disconnected')
+
+  // ── Auto-save to localStorage (debounced 1s) ──
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => {
+    if (saveTimer.current) clearTimeout(saveTimer.current)
+    saveTimer.current = setTimeout(() => {
+      try {
+        localStorage.setItem(`board_${lessonId}`, JSON.stringify(boardState.serialize()))
+      } catch { /* quota exceeded */ }
+    }, 1000)
+  })
 
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const scrollPositions = useRef(new Map<string, number>())
