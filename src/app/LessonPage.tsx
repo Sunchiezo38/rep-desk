@@ -245,6 +245,15 @@ export function LessonPage({
     ws.sendBoardEvent(eventType, payload, page.pageNumber)
   }, [boardState])
 
+  // ── Cursor move (throttled 50ms) ──
+  const lastCursorSent = useRef(0)
+  const handleCursorMove = useCallback((x: number, y: number) => {
+    const now = Date.now()
+    if (now - lastCursorSent.current < 50) return
+    lastCursorSent.current = now
+    wsRef.current?.send({ type: 'cursor_move', payload: { x, y, role: 'teacher' } })
+  }, [])
+
   // ── Beforeunload warning when board has content ──
   useEffect(() => {
     const handler = (e: BeforeUnloadEvent) => {
@@ -660,6 +669,7 @@ export function LessonPage({
             onBoardEvent={readOnly ? undefined : handleBoardEvent}
             replayRecorder={readOnly ? undefined : replayRecorder}
             pointerTrail={pointerMode ? pointerTrail : undefined}
+            onCursorMove={readOnly ? undefined : handleCursorMove}
             stageRef={stageRef}
           />
         </div>

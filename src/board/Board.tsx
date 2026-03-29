@@ -259,7 +259,9 @@ interface BoardProps {
   onBoardEvent?: (eventType: string, payload: unknown) => void
   replayRecorder?: ReplayRecorder
   teacherCursor?: { x: number; y: number } | null
+  remoteCursors?: Array<{ role: string; name: string; x: number; y: number }>
   pointerTrail?: number[]
+  onCursorMove?: (x: number, y: number) => void
   stageRef: React.RefObject<Konva.Stage | null>
 }
 
@@ -279,7 +281,9 @@ export function Board({
   onBoardEvent,
   replayRecorder,
   teacherCursor,
+  remoteCursors,
   pointerTrail,
+  onCursorMove,
   stageRef,
 }: BoardProps) {
   const [, forceRender] = useState(0)
@@ -665,6 +669,8 @@ export function Board({
       const pos = getPos(e)
       if (!pos) return
 
+      onCursorMove?.(pos.x, pos.y)
+
       if (isDrawing.current) {
         penPoints.current.push(pos.x, pos.y)
         bump()
@@ -948,6 +954,14 @@ export function Board({
                 listening={false}
               />
             )}
+
+            {/* Remote cursors */}
+            {remoteCursors?.map((c, i) => (
+              <React.Fragment key={i}>
+                <Circle x={c.x} y={c.y} radius={5} fill="rgba(59,130,246,0.5)" listening={false} />
+                <KonvaText x={c.x + 8} y={c.y - 6} text={c.name || c.role} fontSize={10} fill="#3b82f6" listening={false} />
+              </React.Fragment>
+            ))}
 
             {/* Teacher cursor indicator */}
             {teacherCursor && (
