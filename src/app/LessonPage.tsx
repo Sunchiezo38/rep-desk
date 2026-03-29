@@ -113,6 +113,45 @@ export function LessonPage({
     showToast('Сохранено', 'success')
   }, [saveBoard])
 
+  // ── Image import ──
+  const addImageFromFile = useCallback((file: File, x = 100, y = 100) => {
+    if (file.size > 2 * 1024 * 1024) { showToast('Файл слишком большой (макс. 2MB)', 'error'); return }
+    if (!file.type.startsWith('image/')) return
+    const reader = new FileReader()
+    reader.onload = () => {
+      const img = new Image()
+      img.onload = () => {
+        const maxW = 400
+        const scale = img.width > maxW ? maxW / img.width : 1
+        boardState.addImage(currentPageId, {
+          id: crypto.randomUUID(),
+          dataUrl: reader.result as string,
+          x, y,
+          width: img.width * scale,
+          height: img.height * scale,
+        })
+        bump()
+      }
+      img.src = reader.result as string
+    }
+    reader.readAsDataURL(file)
+  }, [boardState, currentPageId, bump])
+
+  // Paste image from clipboard
+  useEffect(() => {
+    if (readOnly) return
+    const handlePaste = (e: ClipboardEvent) => {
+      const item = e.clipboardData?.items[0]
+      if (item?.type.startsWith('image/')) {
+        e.preventDefault()
+        const file = item.getAsFile()
+        if (file) addImageFromFile(file)
+      }
+    }
+    document.addEventListener('paste', handlePaste)
+    return () => document.removeEventListener('paste', handlePaste)
+  }, [readOnly, addImageFromFile])
+
   // ── Periodic snapshot capture (every 60s) ──
   useEffect(() => {
     if (readOnly) return
@@ -390,6 +429,7 @@ export function LessonPage({
       const toolMap: Record<string, Tool> = {
         v: 'select', b: 'pen', e: 'eraser', t: 'text',
         f: 'latex', l: 'line', c: 'circle', r: 'rect',
+        g: 'graph', i: 'image', a: 'annotate',
       }
       const key = e.key.toLowerCase()
       if (toolMap[key]) { setActiveTool(toolMap[key]); return }
@@ -545,6 +585,12 @@ export function LessonPage({
         onPointerDown={handleContainerPointerDown}
         onPointerMove={handleContainerPointerMove}
         onPointerUp={handleContainerPointerUp}
+        onDragOver={e => e.preventDefault()}
+        onDrop={e => {
+          e.preventDefault()
+          const file = e.dataTransfer.files[0]
+          if (file) addImageFromFile(file, 100, 100)
+        }}
       >
         <div className="flex justify-center py-4">
           <Board
