@@ -316,14 +316,6 @@ export function Board({
   // ── Eraser drag ref ──
   const isErasing = useRef(false)
 
-  // ── Override Konva's internal cursor on every render ──
-  useEffect(() => {
-    const canvases = document.querySelectorAll('.konvajs-content canvas')
-    canvases.forEach(c => {
-      ;(c as HTMLElement).style.cursor = 'inherit'
-    })
-  })
-
   // ── LaTeX modal state ──
   const [latexPos, setLatexPos] = useState<{ x: number; y: number } | null>(
     null,
