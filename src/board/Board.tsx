@@ -259,6 +259,7 @@ interface BoardProps {
   onBoardEvent?: (eventType: string, payload: unknown) => void
   replayRecorder?: ReplayRecorder
   teacherCursor?: { x: number; y: number } | null
+  pointerTrail?: number[]
   stageRef: React.RefObject<Konva.Stage | null>
 }
 
@@ -278,6 +279,7 @@ export function Board({
   onBoardEvent,
   replayRecorder,
   teacherCursor,
+  pointerTrail,
   stageRef,
 }: BoardProps) {
   const [, forceRender] = useState(0)
@@ -914,6 +916,28 @@ export function Board({
                 />
               )
             })}
+
+            {/* Pointer trail */}
+            {pointerTrail && pointerTrail.length >= 4 && (
+              <Line
+                points={pointerTrail}
+                stroke="red"
+                strokeWidth={3}
+                opacity={0.4}
+                lineCap="round"
+                lineJoin="round"
+                listening={false}
+              />
+            )}
+            {pointerTrail && pointerTrail.length >= 2 && (
+              <Circle
+                x={pointerTrail[pointerTrail.length - 2]}
+                y={pointerTrail[pointerTrail.length - 1]}
+                radius={6}
+                fill="red"
+                listening={false}
+              />
+            )}
 
             {/* Teacher cursor indicator */}
             {teacherCursor && (

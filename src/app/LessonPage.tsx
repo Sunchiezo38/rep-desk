@@ -73,6 +73,9 @@ export function LessonPage({
   const bump = useCallback(() => setVersion(v => v + 1), [])
   const [showShortcuts, setShowShortcuts] = useState(false)
   const [showInvite, setShowInvite] = useState(false)
+  const [pointerMode, setPointerMode] = useState(false)
+  const pointerTrailRef = useRef<number[]>([])
+  const [pointerTrail, setPointerTrail] = useState<number[]>([])
   const [wsStatus, setWsStatus] = useState<WSStatus>('disconnected')
   // ── Lesson timer (persists across refresh) ──
   const [recSeconds, setRecSeconds] = useState(() => {
@@ -475,6 +478,15 @@ export function LessonPage({
               </div>
             </>
           )}
+          {!readOnly && (
+            <button
+              className={`rounded px-1.5 py-0.5 text-xs ${pointerMode ? 'bg-red-100 text-red-600' : 'text-gray-400 hover:bg-gray-100'}`}
+              onClick={() => { setPointerMode(p => !p); pointerTrailRef.current = []; setPointerTrail([]) }}
+              title="Указка"
+            >
+              Ptr
+            </button>
+          )}
         </div>
         <span className="text-sm text-gray-500">{lessonTitle || 'Без названия'}</span>
         <div className="flex items-center gap-2">
@@ -585,6 +597,15 @@ export function LessonPage({
         onPointerDown={handleContainerPointerDown}
         onPointerMove={handleContainerPointerMove}
         onPointerUp={handleContainerPointerUp}
+        onPointerMoveCapture={pointerMode ? (e) => {
+          const rect = e.currentTarget.getBoundingClientRect()
+          const scale = zoomLevel / 100
+          const x = (e.clientX - rect.left) / scale
+          const y = (e.clientY - rect.top + e.currentTarget.scrollTop) / scale
+          pointerTrailRef.current.push(x, y)
+          if (pointerTrailRef.current.length > 40) pointerTrailRef.current = pointerTrailRef.current.slice(-40)
+          setPointerTrail(pointerTrailRef.current.slice())
+        } : undefined}
         onDragOver={e => e.preventDefault()}
         onDrop={e => {
           e.preventDefault()
@@ -608,6 +629,7 @@ export function LessonPage({
             onToolChange={readOnly ? () => {} : setActiveTool}
             onBoardEvent={readOnly ? undefined : handleBoardEvent}
             replayRecorder={readOnly ? undefined : replayRecorder}
+            pointerTrail={pointerMode ? pointerTrail : undefined}
             stageRef={stageRef}
           />
         </div>
