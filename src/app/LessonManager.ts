@@ -39,6 +39,20 @@ export class LessonManager {
     return lesson
   }
 
+  createLessonWithId(id: string, title: string): Lesson {
+    const existing = this.getLesson(id)
+    if (existing) return existing
+    const lesson: Lesson = {
+      id,
+      title: title || 'Без названия',
+      status: 'draft',
+      inviteToken: id.slice(0, 8),
+      createdAt: new Date(),
+    }
+    this.lessons.push(lesson)
+    return lesson
+  }
+
   startLesson(id: string): Lesson | null {
     const l = this.lessons.find(l => l.id === id)
     if (!l) return null

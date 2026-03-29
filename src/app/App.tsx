@@ -4,31 +4,57 @@ import { DashboardPage } from './DashboardPage'
 import { LessonPage } from './LessonPage'
 import { ConspectusPage } from './ConspectusPage'
 import { StudentJoinPage } from './StudentJoinPage'
+import { LandingPage } from './LandingPage'
 import { ProcessingDialog } from '../shared/ProcessingDialog'
 import { AudioRecorder } from '../audio/AudioRecorder'
 import { processAudioSTT } from '../services/SttService'
 import { generateConspectus } from '../services/ConspectusService'
 
-function getStudentJoinId(): string | null {
+function getUrlParams() {
   const params = new URLSearchParams(window.location.search)
-  if (params.get('role') === 'student') return params.get('lesson') ?? 'demo'
-  const match = window.location.pathname.match(/\/join\/(.+)/)
-  if (match) return match[1]
-  return null
+  return {
+    lesson: params.get('lesson'),
+    role: params.get('role'),
+  }
 }
 
-type View = 'dashboard' | 'lesson' | 'conspectus'
+type View = 'landing' | 'dashboard' | 'lesson' | 'conspectus'
 
 export function App() {
-  const studentLessonId = getStudentJoinId()
-  if (studentLessonId) return <StudentJoinPage lessonId={studentLessonId} />
+  const urlParams = getUrlParams()
 
+  // Student join route
+  if (urlParams.role === 'student') {
+    const lessonId = urlParams.lesson ?? 'demo'
+    return <StudentJoinPage lessonId={lessonId} />
+  }
+
+  // If ?lesson= is present, go straight to lesson
+  const initialView: View = urlParams.lesson ? 'lesson' : 'landing'
+  const initialLessonId = urlParams.lesson
+
+  return <TeacherApp initialView={initialView} initialLessonId={initialLessonId} />
+}
+
+function TeacherApp({
+  initialView,
+  initialLessonId,
+}: {
+  initialView: View
+  initialLessonId: string | null
+}) {
   const [lessonManager] = useState(() => new LessonManager())
-  const [view, setView] = useState<View>('dashboard')
-  const [currentLessonId, setCurrentLessonId] = useState<string | null>(null)
+  const [view, setView] = useState<View>(initialView)
+  const [currentLessonId, setCurrentLessonId] = useState<string | null>(initialLessonId)
   const [processingMsg, setProcessingMsg] = useState<string | null>(null)
   const [, setV] = useState(0)
   const audioRecorder = useRef(new AudioRecorder())
+
+  // Ensure lesson exists when opened via URL
+  if (initialLessonId && !lessonManager.getLesson(initialLessonId)) {
+    lessonManager.createLessonWithId(initialLessonId, 'Без названия')
+    lessonManager.startLesson(initialLessonId)
+  }
 
   const openLesson = useCallback(
     (id: string) => {
@@ -37,7 +63,19 @@ export function App() {
       if (lesson.status === 'draft') lessonManager.startLesson(id)
       setCurrentLessonId(id)
       setView('lesson')
-      // Start recording
+      audioRecorder.current.start()
+    },
+    [lessonManager],
+  )
+
+  const handleLandingStart = useCallback(
+    (lessonId: string) => {
+      lessonManager.createLessonWithId(lessonId, '')
+      lessonManager.startLesson(lessonId)
+      // Update URL without reload
+      window.history.pushState({}, '', `/?lesson=${lessonId}`)
+      setCurrentLessonId(lessonId)
+      setView('lesson')
       audioRecorder.current.start()
     },
     [lessonManager],
@@ -49,18 +87,15 @@ export function App() {
       const lesson = lessonManager.getLesson(currentLessonId)
       if (!lesson) return
 
-      // Stop recording
       setProcessingMsg('Останавливаем запись...')
       const blob = await audioRecorder.current.stop()
       lesson.audioBlob = blob
       lesson.pageSnapshots = pageSnapshots
 
-      // STT
       setProcessingMsg('Обработка записи...')
       const transcript = await processAudioSTT(blob, currentLessonId)
       lesson.transcript = transcript
 
-      // Generate conspectus
       setProcessingMsg('Генерация конспекта...')
       const conspectus = await generateConspectus(
         transcript,
@@ -71,7 +106,6 @@ export function App() {
       conspectus.lessonId = lesson.id
       lesson.conspectus = conspectus
 
-      // Mark completed
       lessonManager.endLesson(currentLessonId)
       setProcessingMsg(null)
       setView('conspectus')
@@ -86,6 +120,10 @@ export function App() {
 
   return (
     <>
+      {view === 'landing' && (
+        <LandingPage onStart={handleLandingStart} />
+      )}
+
       {view === 'dashboard' && (
         <DashboardPage
           lessonManager={lessonManager}
@@ -103,6 +141,7 @@ export function App() {
           lessonTitle={currentLesson?.title ?? 'Без названия'}
           onBack={() => {
             audioRecorder.current.stop()
+            window.history.pushState({}, '', '/')
             setView('dashboard')
           }}
           onEndLesson={endLesson}
