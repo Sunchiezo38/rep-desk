@@ -16,10 +16,12 @@ export function DashboardPage({
   lessonManager,
   onOpenLesson,
   onViewConspectus,
+  onReplay,
 }: {
   lessonManager: LessonManager
   onOpenLesson: (id: string) => void
   onViewConspectus: (id: string) => void
+  onReplay?: (id: string) => void
 }) {
   const [, setV] = useState(0)
   const bump = () => setV(v => v + 1)
@@ -72,6 +74,7 @@ export function DashboardPage({
                 studentName={lessonManager.getStudentName(l.studentId)}
                 onOpen={() => onOpenLesson(l.id)}
                 onConspectus={() => onViewConspectus(l.id)}
+                onReplay={onReplay ? () => onReplay(l.id) : undefined}
                 onDelete={() => {
                   if (confirm('Удалить урок?')) {
                     lessonManager.deleteLesson(l.id)
@@ -92,12 +95,14 @@ function LessonCard({
   studentName,
   onOpen,
   onConspectus,
+  onReplay,
   onDelete,
 }: {
   lesson: Lesson
   studentName?: string
   onOpen: () => void
   onConspectus: () => void
+  onReplay?: () => void
   onDelete: () => void
 }) {
   return (
@@ -133,6 +138,14 @@ function LessonCard({
             onClick={onConspectus}
           >
             Конспект
+          </button>
+        )}
+        {lesson.status === 'completed' && onReplay && (
+          <button
+            className="rounded bg-purple-50 px-3 py-1.5 text-xs font-medium text-purple-600 hover:bg-purple-100"
+            onClick={onReplay}
+          >
+            Replay
           </button>
         )}
         {(lesson.status === 'draft' || lesson.status === 'active') && (
