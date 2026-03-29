@@ -319,6 +319,22 @@ export function LessonPage({
         return
       }
 
+      if ((e.ctrlKey || e.metaKey) && e.key === '0') {
+        e.preventDefault()
+        setZoomLevel(100)
+        return
+      }
+      if ((e.ctrlKey || e.metaKey) && (e.key === '=' || e.key === '+')) {
+        e.preventDefault()
+        setZoomLevel(z => Math.min(200, z + 10))
+        return
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key === '-') {
+        e.preventDefault()
+        setZoomLevel(z => Math.max(25, z - 10))
+        return
+      }
+
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         e.preventDefault()
         const pages = boardState.getPages()
@@ -507,6 +523,17 @@ export function LessonPage({
             stageRef={stageRef}
           />
         </div>
+      </div>
+
+      {/* Zoom controls */}
+      <div className="fixed bottom-[80px] right-3 z-50 flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-1 py-0.5 shadow-sm">
+        <button className="flex h-7 w-7 items-center justify-center rounded text-gray-500 hover:bg-gray-100" onClick={() => setZoomLevel(z => Math.max(25, z - 10))} title="Zoom out">-</button>
+        <button className="px-1 text-xs text-gray-500 hover:text-gray-700" onClick={() => setZoomLevel(100)} title="Reset zoom">{zoomLevel}%</button>
+        <button className="flex h-7 w-7 items-center justify-center rounded text-gray-500 hover:bg-gray-100" onClick={() => setZoomLevel(z => Math.min(200, z + 10))} title="Zoom in">+</button>
+        <button className="px-1 text-xs text-gray-400 hover:text-gray-600" onClick={() => {
+          const containerWidth = (scrollContainerRef.current?.clientWidth ?? boardWidth) - 40
+          setZoomLevel(Math.round((containerWidth / boardWidth) * 100))
+        }} title="Fit width">Fit</button>
       </div>
 
       {showShortcuts && <ShortcutsModal onClose={() => setShowShortcuts(false)} />}
