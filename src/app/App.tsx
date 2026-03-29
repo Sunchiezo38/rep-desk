@@ -211,6 +211,7 @@ export function App() {
       <div
         ref={scrollContainerRef}
         className="absolute bottom-[72px] left-14 right-0 top-0 overflow-x-hidden overflow-y-auto bg-gray-200"
+        style={{ cursor: 'default' }}
         onPointerDown={handleContainerPointerDown}
         onPointerMove={handleContainerPointerMove}
         onPointerUp={handleContainerPointerUp}
