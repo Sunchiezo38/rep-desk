@@ -1,3 +1,5 @@
+import { useEffect } from 'react'
+
 const SHORTCUTS = [
   { key: 'V', description: 'Select tool' },
   { key: 'B', description: 'Pen tool' },
@@ -10,15 +12,22 @@ const SHORTCUTS = [
   { key: 'N', description: 'New page' },
   { key: 'Ctrl+Z', description: 'Undo' },
   { key: 'Ctrl+Y', description: 'Redo' },
-  { key: 'Arrow Left/Right', description: 'Switch pages' },
   { key: 'Space + Drag', description: 'Pan canvas' },
   { key: 'Ctrl + Scroll', description: 'Zoom in/out' },
-  { key: 'Delete / Backspace', description: 'Delete selected object' },
-  { key: 'Escape', description: 'Deselect' },
+  { key: 'Shift', description: 'Constrain shapes (square / 45°)' },
+  { key: 'Delete', description: 'Delete selected object' },
   { key: '?', description: 'Show shortcuts' },
 ]
 
 export function ShortcutsModal({ onClose }: { onClose: () => void }) {
+  useEffect(() => {
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', handleKey)
+    return () => window.removeEventListener('keydown', handleKey)
+  }, [onClose])
+
   return (
     <div
       className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40"
