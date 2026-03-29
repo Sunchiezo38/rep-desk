@@ -7,6 +7,8 @@ import { StudentJoinPage } from './StudentJoinPage'
 import { LandingPage } from './LandingPage'
 import { ReplayPage } from './ReplayPage'
 import { ProfilePage } from './ProfilePage'
+import { OnboardingModal, isOnboardingComplete } from './OnboardingModal'
+import { loadProfile } from './ProfilePage'
 import { ProcessingDialog } from '../shared/ProcessingDialog'
 import { AudioRecorder } from '../audio/AudioRecorder'
 import { processAudioSTT } from '../services/SttService'
@@ -46,6 +48,7 @@ function TeacherApp({
   initialLessonId: string | null
 }) {
   const [lessonManager] = useState(() => new LessonManager())
+  const [showOnboarding, setShowOnboarding] = useState(() => !isOnboardingComplete() && !initialLessonId)
   const [view, setView] = useState<View>(initialView)
   const [currentLessonId, setCurrentLessonId] = useState<string | null>(initialLessonId)
   const [processingMsg, setProcessingMsg] = useState<string | null>(null)
@@ -180,6 +183,19 @@ function TeacherApp({
         <ProcessingDialog
           message={processingMsg}
           submessage="Это может занять несколько секунд"
+        />
+      )}
+
+      {showOnboarding && (
+        <OnboardingModal
+          onComplete={(name) => {
+            setShowOnboarding(false)
+            if (name) {
+              const profile = loadProfile()
+              profile.name = name
+              localStorage.setItem('teacher_profile', JSON.stringify(profile))
+            }
+          }}
         />
       )}
     </>
