@@ -3,6 +3,7 @@ import type Konva from 'konva'
 import { Board } from '../board/Board'
 import { BoardState } from '../board/BoardState'
 import { PagePanel } from '../shared/PagePanel'
+import { WebSocketClient, type WSStatus } from '../board/sync/WebSocketClient'
 import type { Tool } from '../board/types'
 
 const TOOLBAR_WIDTH = 56
@@ -57,7 +58,6 @@ function StudentBoard({
   studentName: string
   lessonId: string
 }) {
-  void lessonId
   const [boardState] = useState(() => new BoardState())
   const [currentPageId, setCurrentPageId] = useState(
     () => boardState.getPages()[0].id,
@@ -69,6 +69,7 @@ function StudentBoard({
   const [zoomLevel, setZoomLevel] = useState(100)
   const [, setVersion] = useState(0)
   const bump = useCallback(() => setVersion(v => v + 1), [])
+  const [wsStatus, setWsStatus] = useState<WSStatus>('disconnected')
 
   const [boardWidth, setBoardWidth] = useState(() => computeWidth(window.innerWidth))
   useEffect(() => {
@@ -83,12 +84,63 @@ function StudentBoard({
   const isPanning = useRef(false)
   const panStart = useRef({ y: 0, scrollTop: 0 })
   const stageRef = useRef<Konva.Stage | null>(null)
+  const wsRef = useRef<WebSocketClient | null>(null)
+  const boardStateRef = useRef(boardState)
 
-  // Student tools: only pen and eraser
-  const STUDENT_TOOLS: { id: Tool; label: string; title: string }[] = [
-    { id: 'pen', label: 'P', title: 'Pen (B)' },
-    { id: 'eraser', label: 'E', title: 'Eraser (E)' },
-  ]
+  // ── WebSocket (role=student) ──
+  useEffect(() => {
+    const wsUrl = `ws://localhost:8000/ws/lesson/${lessonId}?role=student`
+    const ws = new WebSocketClient(
+      wsUrl,
+      (data) => {
+        const bs = boardStateRef.current
+        const type = data.type as string
+        if (type === 'board_event') {
+          const eventType = data.event_type as string
+          const payload = data.payload as Record<string, unknown>
+          const pages = bs.getPages()
+          const pageNum = data.page_number as number
+          const page = pages.find(p => p.pageNumber === pageNum)
+          if (!page) return
+          if (eventType === 'add_stroke') {
+            bs.addStroke(page.id, payload as never, true)
+          } else if (eventType === 'add_text') {
+            bs.addText(page.id, payload as never, true)
+          } else if (eventType === 'add_latex') {
+            bs.addLatex(page.id, payload as never, true)
+          } else if (eventType === 'add_shape') {
+            bs.addShape(page.id, payload as never, true)
+          }
+          bump()
+        } else if (type === 'page_switch') {
+          const pn = (data.payload as Record<string, number>).page_number
+          const pages = bs.getPages()
+          const page = pages.find(p => p.pageNumber === pn)
+          if (page) setCurrentPageId(page.id)
+        } else if (type === 'page_add') {
+          bs.addPage()
+          bump()
+        }
+      },
+      setWsStatus,
+    )
+    ws.connect()
+    wsRef.current = ws
+    return () => ws.disconnect()
+  }, [lessonId, bump])
+
+  // ── Board event handler (send to WS) ──
+  const currentPageIdRef = useRef(currentPageId)
+  currentPageIdRef.current = currentPageId
+
+  const handleBoardEvent = useCallback((eventType: string, payload: unknown) => {
+    const ws = wsRef.current
+    if (!ws) return
+    const pages = boardState.getPages()
+    const page = pages.find(p => p.id === currentPageIdRef.current)
+    if (!page) return
+    ws.sendBoardEvent(eventType, payload, page.pageNumber)
+  }, [boardState])
 
   // Space key for panning
   useEffect(() => {
@@ -193,13 +245,25 @@ function StudentBoard({
     <div className="h-screen w-screen">
       {/* Top bar */}
       <div className="fixed top-0 left-14 right-0 h-10 z-50 flex items-center justify-between px-4 border-b border-gray-300 bg-white">
-        <span className="text-sm font-semibold text-gray-700">Rep Desk — Student</span>
+        <div className="flex items-center gap-3">
+          <span className="text-sm font-semibold text-gray-700">Rep Desk</span>
+          <span className="rounded bg-purple-100 px-2 py-0.5 text-xs font-medium text-purple-700">Student</span>
+          <div className="flex items-center gap-1">
+            <span className={`h-2 w-2 rounded-full ${wsStatus === 'connected' ? 'bg-green-500' : 'bg-gray-400'}`} />
+            <span className={`text-xs ${wsStatus === 'connected' ? 'text-green-600' : 'text-gray-400'}`}>
+              {wsStatus === 'connected' ? 'Online' : 'Offline'}
+            </span>
+          </div>
+        </div>
         <span className="text-sm text-gray-500">{studentName}</span>
       </div>
 
       {/* Student mini-toolbar */}
       <div className="fixed bottom-0 left-0 top-0 z-50 flex w-14 flex-col items-center gap-1.5 border-r border-gray-300 bg-white py-3">
-        {STUDENT_TOOLS.map(t => (
+        {([
+          { id: 'pen' as Tool, label: 'P', title: 'Pen (B)' },
+          { id: 'eraser' as Tool, label: 'E', title: 'Eraser (E)' },
+        ]).map(t => (
           <button
             key={t.id}
             className={`flex h-9 w-9 items-center justify-center rounded-lg text-sm font-medium transition-colors ${
@@ -216,7 +280,6 @@ function StudentBoard({
 
         <div className="my-1 w-8 border-t border-gray-200" />
 
-        {/* Color */}
         {['#000000', '#E53935', '#1E88E5'].map(color => (
           <button
             key={color}
@@ -232,7 +295,6 @@ function StudentBoard({
 
         <div className="my-1 w-8 border-t border-gray-200" />
 
-        {/* Width */}
         {[1, 2, 4].map(w => (
           <button
             key={w}
@@ -279,6 +341,7 @@ function StudentBoard({
             isSpaceHeld={isSpaceHeld}
             zoomLevel={zoomLevel}
             onToolChange={setActiveTool}
+            onBoardEvent={handleBoardEvent}
             stageRef={stageRef}
           />
         </div>

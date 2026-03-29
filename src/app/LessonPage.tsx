@@ -6,6 +6,7 @@ import { Toolbar } from '../shared/Toolbar'
 import { PagePanel } from '../shared/PagePanel'
 import { ShortcutsModal } from '../shared/ShortcutsModal'
 import { WebSocketClient, type WSStatus } from '../board/sync/WebSocketClient'
+import { InviteLinkModal } from '../shared/InviteLinkModal'
 import type { Tool } from '../board/types'
 
 const TOOLBAR_WIDTH = 56
@@ -53,6 +54,7 @@ export function LessonPage({
   const [, setVersion] = useState(0)
   const bump = useCallback(() => setVersion(v => v + 1), [])
   const [showShortcuts, setShowShortcuts] = useState(false)
+  const [showInvite, setShowInvite] = useState(false)
   const [wsStatus, setWsStatus] = useState<WSStatus>('disconnected')
 
   const scrollContainerRef = useRef<HTMLDivElement>(null)
@@ -334,6 +336,12 @@ export function LessonPage({
             </span>
           )}
           <button
+            className="rounded px-2 py-1 text-xs text-blue-600 hover:bg-blue-50"
+            onClick={() => setShowInvite(true)}
+          >
+            Пригласить
+          </button>
+          <button
             className="rounded px-2 py-1 text-xs text-gray-600 hover:bg-gray-100"
             onClick={handleExport}
             title="Export PNG"
@@ -423,6 +431,7 @@ export function LessonPage({
       </div>
 
       {showShortcuts && <ShortcutsModal onClose={() => setShowShortcuts(false)} />}
+      {showInvite && <InviteLinkModal lessonId={lessonId} onClose={() => setShowInvite(false)} />}
     </div>
   )
 }
