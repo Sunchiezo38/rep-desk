@@ -70,6 +70,8 @@ function StudentBoard({
   const [, setVersion] = useState(0)
   const bump = useCallback(() => setVersion(v => v + 1), [])
   const [wsStatus, setWsStatus] = useState<WSStatus>('disconnected')
+  const [teacherCursor, setTeacherCursor] = useState<{ x: number; y: number } | null>(null)
+  const [lessonEnded, setLessonEnded] = useState(false)
 
   const [boardWidth, setBoardWidth] = useState(() => computeWidth(window.innerWidth))
   useEffect(() => {
@@ -120,6 +122,11 @@ function StudentBoard({
         } else if (type === 'page_add') {
           bs.addPage()
           bump()
+        } else if (type === 'cursor_move') {
+          const p = data.payload as { x: number; y: number }
+          setTeacherCursor(p)
+        } else if (type === 'lesson_end') {
+          setLessonEnded(true)
         }
       },
       setWsStatus,
@@ -342,10 +349,20 @@ function StudentBoard({
             zoomLevel={zoomLevel}
             onToolChange={setActiveTool}
             onBoardEvent={handleBoardEvent}
+            teacherCursor={teacherCursor}
             stageRef={stageRef}
           />
         </div>
       </div>
+
+      {lessonEnded && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50">
+          <div className="rounded-xl bg-white p-8 text-center shadow-xl">
+            <p className="text-xl font-bold text-gray-800">Урок завершён</p>
+            <p className="mt-2 text-sm text-gray-500">Спасибо за участие!</p>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

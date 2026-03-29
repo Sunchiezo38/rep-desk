@@ -258,6 +258,7 @@ interface BoardProps {
   onToolChange: (tool: Tool) => void
   onBoardEvent?: (eventType: string, payload: unknown) => void
   replayRecorder?: ReplayRecorder
+  teacherCursor?: { x: number; y: number } | null
   stageRef: React.RefObject<Konva.Stage | null>
 }
 
@@ -276,6 +277,7 @@ export function Board({
   onToolChange,
   onBoardEvent,
   replayRecorder,
+  teacherCursor,
   stageRef,
 }: BoardProps) {
   const [, forceRender] = useState(0)
@@ -862,6 +864,18 @@ export function Board({
                 end={shapeEnd.current}
                 color={shapeColor.current}
                 strokeWidth={shapeWidthRef.current}
+              />
+            )}
+            {/* Teacher cursor indicator */}
+            {teacherCursor && (
+              <Circle
+                x={teacherCursor.x}
+                y={teacherCursor.y}
+                radius={8}
+                fill="rgba(255,0,0,0.15)"
+                stroke="rgba(255,0,0,0.3)"
+                strokeWidth={1}
+                listening={false}
               />
             )}
           </Layer>
