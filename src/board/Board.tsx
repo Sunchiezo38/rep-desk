@@ -703,8 +703,18 @@ export function Board({
     else if (isDrawingShape.current) finishShape()
   }, [finishPenStroke, finishShape])
 
+  // ── FPS counter (dev only) ──
+  const fpsRef = useRef(0)
+  const fpsDisplayRef = useRef(0)
+  useEffect(() => {
+    if (!import.meta.env.DEV) return
+    const id = setInterval(() => { fpsDisplayRef.current = fpsRef.current; fpsRef.current = 0 }, 1000)
+    return () => clearInterval(id)
+  }, [])
+
   // ── Render ──
   if (width === 0 || height === 0 || !currentPage) return null
+  if (import.meta.env.DEV) fpsRef.current++
 
   const { strokes, texts, latexObjects, shapes, annotations } = currentPage
   const canDrag = activeTool === 'select'
@@ -787,7 +797,7 @@ export function Board({
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
         >
-          <Layer>
+          <Layer listening={false}>
             <Rect
               name="background"
               x={0}
