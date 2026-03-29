@@ -7,7 +7,7 @@ import type { BoardState } from './BoardState'
 export function findFreeSpace(
   boardState: BoardState,
   pageId: string,
-  pageWidth: number,
+  _pageWidth: number,
   pageHeight: number,
   cellHeight = 200,
 ): number | null {
