@@ -3,15 +3,15 @@ from pathlib import Path
 
 from fastapi import APIRouter, UploadFile, File, HTTPException
 
-from app.transcript.stt_service import transcribe_audio_mock
+from app.transcript.stt_service import transcribe_audio
 
 router = APIRouter()
 
 UPLOAD_DIR = Path(__file__).resolve().parent.parent.parent / "uploads" / "audio"
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
-# In-memory store for transcripts (lesson_id -> text)
-_transcripts: dict[str, str] = {}
+# In-memory store for transcripts (lesson_id -> dict)
+_transcripts: dict[str, dict] = {}
 
 
 @router.post("/lessons/{lesson_id}/audio")
@@ -30,16 +30,24 @@ async def upload_audio(lesson_id: str, file: UploadFile = File(...)):
 @router.post("/lessons/{lesson_id}/transcribe")
 async def transcribe_lesson(lesson_id: str):
     """Run STT on the lesson audio and save the transcript."""
-    # For now, use mock transcription
-    transcript = transcribe_audio_mock("")
-    _transcripts[lesson_id] = transcript
-    return {"status": "ok", "lesson_id": lesson_id, "transcript": transcript}
+    # Find the most recent audio file for this lesson
+    audio_files = sorted(UPLOAD_DIR.glob(f"{lesson_id}_*"), reverse=True)
+    audio_path = str(audio_files[0]) if audio_files else ""
+
+    result = await transcribe_audio(audio_path)
+    _transcripts[lesson_id] = result
+    return {
+        "status": "ok",
+        "lesson_id": lesson_id,
+        "transcript": result["full_text"],
+        "word_count": result["word_count"],
+    }
 
 
 @router.get("/lessons/{lesson_id}/transcript")
 async def get_transcript(lesson_id: str):
     """Return the saved transcript for a lesson."""
-    text = _transcripts.get(lesson_id)
-    if text is None:
+    data = _transcripts.get(lesson_id)
+    if data is None:
         raise HTTPException(status_code=404, detail="Transcript not found")
-    return {"lesson_id": lesson_id, "transcript": text}
+    return {"lesson_id": lesson_id, **data}

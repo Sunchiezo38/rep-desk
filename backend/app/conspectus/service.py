@@ -1,9 +1,16 @@
 import os
 
+import httpx
 
-def generate_conspectus_mock(transcript: str) -> str:
-    """Mock conspectus generation returning a sample math lesson markdown."""
-    return """# Конспект урока: Квадратные уравнения
+
+SYSTEM_PROMPT = (
+    "Ты ассистент преподавателя математики. "
+    "Составь конспект из расшифровки урока. "
+    "Формат: Markdown. Формулы в LaTeX ($...$). "
+    "3-7 ключевых тезисов. Не выдумывай — используй только информацию из расшифровки."
+)
+
+MOCK_CONSPECTUS = """# Конспект урока: Квадратные уравнения
 
 ## Общая форма
 Квадратное уравнение записывается в виде:
@@ -38,25 +45,41 @@ $$x = \\frac{-b \\pm \\sqrt{D}}{2a}$$
 """
 
 
-async def generate_conspectus_openai(transcript: str) -> str:
+async def generate_conspectus(
+    transcript_text: str,
+    topic: str = "",
+    student_name: str = "",
+    duration: int = 0,
+) -> str:
     """
-    Placeholder for real OpenAI-based conspectus generation.
-    Requires OPENAI_API_KEY environment variable.
+    Generate a lesson conspectus via OpenAI GPT-4o-mini.
+    Falls back to mock if OPENAI_API_KEY is not set.
     """
     api_key = os.environ.get("OPENAI_API_KEY")
     if not api_key:
-        raise RuntimeError("OPENAI_API_KEY is not set")
+        return MOCK_CONSPECTUS
 
-    # TODO: implement real OpenAI API call
-    # import openai
-    # openai.api_key = api_key
-    # response = await openai.ChatCompletion.acreate(
-    #     model="gpt-4",
-    #     messages=[
-    #         {"role": "system", "content": "Ты — помощник учителя математики. ..."},
-    #         {"role": "user", "content": f"Создай конспект урока по транскрипту:\n\n{transcript}"},
-    #     ],
-    # )
-    # return response.choices[0].message.content
+    user_msg = f"Тема: {topic or 'не указана'}\n"
+    if student_name:
+        user_msg += f"Преподаватель: {student_name}\n"
+    if duration:
+        user_msg += f"Длительность: {duration} мин\n"
+    user_msg += f"\nРасшифровка:\n{transcript_text}"
 
-    raise NotImplementedError("OpenAI integration not yet implemented")
+    async with httpx.AsyncClient(timeout=60) as client:
+        resp = await client.post(
+            "https://api.openai.com/v1/chat/completions",
+            headers={"Authorization": f"Bearer {api_key}"},
+            json={
+                "model": "gpt-4o-mini",
+                "temperature": 0.3,
+                "messages": [
+                    {"role": "system", "content": SYSTEM_PROMPT},
+                    {"role": "user", "content": user_msg},
+                ],
+            },
+        )
+        resp.raise_for_status()
+        data = resp.json()
+
+    return data["choices"][0]["message"]["content"]
