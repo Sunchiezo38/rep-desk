@@ -1,277 +1,41 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type Konva from 'konva'
-import { Board } from '../board/Board'
-import { BoardState } from '../board/BoardState'
-import { Toolbar } from '../shared/Toolbar'
-import { PagePanel } from '../shared/PagePanel'
-import type { Tool } from '../board/types'
+import { useState } from 'react'
+import { AuthProvider, useAuth } from './AuthContext'
+import { LoginPage } from './LoginPage'
+import { RegisterPage } from './RegisterPage'
+import { DashboardPage } from './DashboardPage'
+import { LessonPage } from './LessonPage'
 
-const BOARD_WIDTH = 800
-const PAGE_HEIGHT = 3000
+function AppRouter() {
+  const { isAuthenticated } = useAuth()
+  const [page, setPage] = useState<'login' | 'register' | 'dashboard' | 'lesson'>('login')
+  const [lessonId, setLessonId] = useState<string | null>(null)
 
-export function App() {
-  const [boardState] = useState(() => new BoardState())
-  const [currentPageId, setCurrentPageId] = useState(
-    () => boardState.getPages()[0].id,
-  )
-  const [activeTool, setActiveTool] = useState<Tool>('pen')
-  const [activeColor, setActiveColor] = useState('#000000')
-  const [activeWidth, setActiveWidth] = useState(2)
-  const [activeFontSize, setActiveFontSize] = useState(20)
-  const [isSpaceHeld, setIsSpaceHeld] = useState(false)
-  const [zoomLevel, setZoomLevel] = useState(100)
-  const [, setVersion] = useState(0)
-  const bump = useCallback(() => setVersion(v => v + 1), [])
+  if (!isAuthenticated) {
+    return page === 'register' ? (
+      <RegisterPage onSwitch={() => setPage('login')} />
+    ) : (
+      <LoginPage onSwitch={() => setPage('register')} />
+    )
+  }
 
-  const scrollContainerRef = useRef<HTMLDivElement>(null)
-  const scrollPositions = useRef(new Map<string, number>())
-  const isPanning = useRef(false)
-  const panStart = useRef({ y: 0, scrollTop: 0 })
-  const stageRef = useRef<Konva.Stage | null>(null)
-
-  // ── Ctrl+scroll zoom ──
-  useEffect(() => {
-    const handleWheel = (e: WheelEvent) => {
-      if (e.ctrlKey) {
-        e.preventDefault()
-        const delta = e.deltaY > 0 ? -10 : 10
-        setZoomLevel(prev => Math.min(200, Math.max(25, prev + delta)))
-      }
-    }
-    document.addEventListener('wheel', handleWheel, { passive: false })
-    return () => document.removeEventListener('wheel', handleWheel)
-  }, [])
-
-  // ── Space key for pan mode ──
-  useEffect(() => {
-    const down = (e: KeyboardEvent) => {
-      if (
-        e.code === 'Space' &&
-        !(
-          e.target instanceof HTMLInputElement ||
-          e.target instanceof HTMLTextAreaElement
-        )
-      ) {
-        e.preventDefault()
-        setIsSpaceHeld(true)
-      }
-    }
-    const up = (e: KeyboardEvent) => {
-      if (e.code === 'Space') {
-        setIsSpaceHeld(false)
-        isPanning.current = false
-      }
-    }
-    window.addEventListener('keydown', down)
-    window.addEventListener('keyup', up)
-    return () => {
-      window.removeEventListener('keydown', down)
-      window.removeEventListener('keyup', up)
-    }
-  }, [])
-
-  // ── Middle-mouse / Space pan ──
-  const handleContainerPointerDown = useCallback(
-    (e: React.PointerEvent) => {
-      if (e.button === 1 || (e.button === 0 && isSpaceHeld)) {
-        isPanning.current = true
-        panStart.current = {
-          y: e.clientY,
-          scrollTop: scrollContainerRef.current?.scrollTop ?? 0,
-        }
-        e.preventDefault()
-        scrollContainerRef.current?.setPointerCapture(e.pointerId)
-      }
-    },
-    [isSpaceHeld],
-  )
-
-  const handleContainerPointerMove = useCallback((e: React.PointerEvent) => {
-    if (!isPanning.current) return
-    const container = scrollContainerRef.current
-    if (container) {
-      container.scrollTop =
-        panStart.current.scrollTop - (e.clientY - panStart.current.y)
-    }
-  }, [])
-
-  const handleContainerPointerUp = useCallback(() => {
-    if (isPanning.current) isPanning.current = false
-  }, [])
-
-  // ── Page switching ──
-  const switchPage = useCallback(
-    (newPageId: string) => {
-      if (scrollContainerRef.current) {
-        scrollPositions.current.set(
-          currentPageId,
-          scrollContainerRef.current.scrollTop,
-        )
-      }
-      setCurrentPageId(newPageId)
-    },
-    [currentPageId],
-  )
-
-  useLayoutEffect(() => {
-    if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollTop =
-        scrollPositions.current.get(currentPageId) ?? 0
-    }
-  }, [currentPageId])
-
-  const handleAddPage = useCallback(() => {
-    const page = boardState.addPage()
-    if (page) {
-      switchPage(page.id)
-      bump()
-    }
-  }, [boardState, switchPage, bump])
-
-  // ── Undo / Redo ──
-  const handleUndo = useCallback(() => {
-    if (boardState.undo(currentPageId)) bump()
-  }, [boardState, currentPageId, bump])
-
-  const handleRedo = useCallback(() => {
-    if (boardState.redo(currentPageId)) bump()
-  }, [boardState, currentPageId, bump])
-
-  // ── Export PNG ──
-  const handleExport = useCallback(() => {
-    const stage = stageRef.current
-    if (!stage) return
-    const page = boardState.getPage(currentPageId)
-    const dataUrl = stage.toDataURL({ pixelRatio: 2 })
-    const link = document.createElement('a')
-    link.download = `page_${page?.pageNumber ?? 1}.png`
-    link.href = dataUrl
-    link.click()
-  }, [boardState, currentPageId])
-
-  // ── Hotkeys ──
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (
-        e.target instanceof HTMLInputElement ||
-        e.target instanceof HTMLTextAreaElement
-      )
-        return
-
-      // Undo / Redo
-      if ((e.ctrlKey || e.metaKey) && e.key === 'z') {
-        e.preventDefault()
-        handleUndo()
-        return
-      }
-      if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || (e.shiftKey && e.key === 'Z'))) {
-        e.preventDefault()
-        handleRedo()
-        return
-      }
-
-      // Page navigation
-      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-        e.preventDefault()
-        const pages = boardState.getPages()
-        const idx = pages.findIndex(p => p.id === currentPageId)
-        if (e.key === 'ArrowLeft' && idx > 0) switchPage(pages[idx - 1].id)
-        else if (e.key === 'ArrowRight' && idx < pages.length - 1)
-          switchPage(pages[idx + 1].id)
-        return
-      }
-
-      // Tool hotkeys
-      const toolMap: Record<string, Tool> = {
-        v: 'select',
-        b: 'pen',
-        e: 'eraser',
-        t: 'text',
-        f: 'latex',
-        l: 'line',
-        c: 'circle',
-        r: 'rect',
-      }
-      const key = e.key.toLowerCase()
-      if (toolMap[key]) {
-        setActiveTool(toolMap[key])
-        return
-      }
-      if (key === 'n') handleAddPage()
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [
-    boardState,
-    currentPageId,
-    switchPage,
-    handleAddPage,
-    handleUndo,
-    handleRedo,
-  ])
-
-  const pages = boardState.getPages()
+  if (page === 'lesson' && lessonId) {
+    return <LessonPage lessonId={lessonId} onBack={() => setPage('dashboard')} />
+  }
 
   return (
-    <div className="h-screen w-screen">
-      <div className="fixed bottom-0 left-0 top-0 z-50">
-        <Toolbar
-          activeTool={activeTool}
-          activeColor={activeColor}
-          activeWidth={activeWidth}
-          activeFontSize={activeFontSize}
-          canUndo={boardState.canUndo(currentPageId)}
-          canRedo={boardState.canRedo(currentPageId)}
-          onToolChange={setActiveTool}
-          onColorChange={setActiveColor}
-          onWidthChange={setActiveWidth}
-          onFontSizeChange={setActiveFontSize}
-          onUndo={handleUndo}
-          onRedo={handleRedo}
-          onExport={handleExport}
-        />
-      </div>
+    <DashboardPage
+      onOpenLesson={id => {
+        setLessonId(id)
+        setPage('lesson')
+      }}
+    />
+  )
+}
 
-      <div className="fixed bottom-0 left-14 right-0 z-50">
-        <PagePanel
-          pages={pages}
-          currentPageId={currentPageId}
-          onPageSelect={switchPage}
-          onAddPage={handleAddPage}
-        />
-      </div>
-
-      <div
-        ref={scrollContainerRef}
-        className="absolute bottom-[72px] left-14 right-0 top-0 overflow-x-hidden overflow-y-auto bg-gray-200"
-        style={{ cursor: 'default' }}
-        onPointerDown={handleContainerPointerDown}
-        onPointerMove={handleContainerPointerMove}
-        onPointerUp={handleContainerPointerUp}
-      >
-        <div className="flex justify-center py-4">
-          <Board
-            width={BOARD_WIDTH}
-            height={PAGE_HEIGHT}
-            activeTool={activeTool}
-            activeColor={activeColor}
-            activeWidth={activeWidth}
-            activeFontSize={activeFontSize}
-            boardState={boardState}
-            currentPageId={currentPageId}
-            isSpaceHeld={isSpaceHeld}
-            zoomLevel={zoomLevel}
-            onToolChange={setActiveTool}
-            stageRef={stageRef}
-          />
-        </div>
-      </div>
-
-      {zoomLevel !== 100 && (
-        <div className="pointer-events-none absolute bottom-[80px] right-3 z-40 rounded bg-white/80 px-2 py-0.5 text-xs text-gray-500 shadow-sm">
-          {zoomLevel}%
-        </div>
-      )}
-    </div>
+export function App() {
+  return (
+    <AuthProvider>
+      <AppRouter />
+    </AuthProvider>
   )
 }
