@@ -1,6 +1,8 @@
 import { useState, useMemo } from 'react'
 import type { Conspectus } from '../services/ConspectusService'
 import { ReplayRecorder } from '../board/replay/ReplayRecorder'
+import { generateConspectusHTML } from '../services/ConspectusTemplate'
+import { loadProfile } from './ProfilePage'
 import katex from 'katex'
 
 function formatTimestamp(ms: number): string {
@@ -98,16 +100,18 @@ export function ConspectusPage({
   }
 
   const handleDownloadHtml = () => {
-    const fullHtml = `<!DOCTYPE html><html><head>
-<meta charset="utf-8">
-<title>${conspectus.topic || 'Конспект'}</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-<style>body{font-family:sans-serif;max-width:700px;margin:40px auto;padding:0 20px;line-height:1.6}
-img{max-width:100%;border:1px solid #eee;border-radius:4px;margin:8px 0}
-h1{font-size:24px}h2{font-size:20px;border-bottom:1px solid #eee;padding-bottom:8px}
-blockquote{border-left:3px solid #ddd;padding-left:12px;color:#666}
-hr{border:none;border-top:1px solid #eee;margin:24px 0}</style>
-</head><body>${renderedHtml}</body></html>`
+    const profile = loadProfile()
+    const fullHtml = generateConspectusHTML({
+      markdown: conspectus.markdown,
+      teacherName: profile.name,
+      teacherContact: profile.contact,
+      brandColor: profile.brandColor,
+      logoDataUrl: profile.logoDataUrl || undefined,
+      lessonDate: conspectus.createdAt.toLocaleDateString('ru-RU'),
+      lessonDuration: 0,
+      studentName: '',
+      snapshots: smartSnapshots,
+    })
     const blob = new Blob([fullHtml], { type: 'text/html' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
