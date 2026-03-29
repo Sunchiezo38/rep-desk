@@ -12,12 +12,16 @@ const PAGE_HEIGHT = 3000
 
 export function LessonPage({
   lessonId: _lessonId,
+  lessonTitle,
   onBack,
+  onEndLesson,
 }: {
   lessonId: string
+  lessonTitle?: string
   onBack: () => void
+  onEndLesson?: (pageSnapshots: string[]) => void
 }) {
-  void _lessonId // will be used for WS sync
+  void _lessonId
   const [boardState] = useState(() => new BoardState())
   const [currentPageId, setCurrentPageId] = useState(
     () => boardState.getPages()[0].id,
@@ -205,8 +209,14 @@ export function LessonPage({
     <div className="h-screen w-screen">
       {/* Top bar */}
       <div className="fixed top-0 left-14 right-0 h-10 z-50 flex items-center justify-between px-4 border-b border-gray-300 bg-white">
-        <span className="text-sm font-semibold text-gray-700">Rep Desk</span>
-        <span className="text-sm text-gray-500">Untitled Lesson</span>
+        <div className="flex items-center gap-3">
+          <span className="text-sm font-semibold text-gray-700">Rep Desk</span>
+          <div className="flex items-center gap-1.5">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-red-500" />
+            <span className="text-xs font-medium text-red-600">REC</span>
+          </div>
+        </div>
+        <span className="text-sm text-gray-500">{lessonTitle || 'Без названия'}</span>
         <div className="flex items-center gap-2">
           {zoomLevel !== 100 && (
             <span className="rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-500">
@@ -220,11 +230,28 @@ export function LessonPage({
           >
             Export
           </button>
+          {onEndLesson && (
+            <button
+              className="rounded bg-red-500 px-3 py-1 text-xs font-medium text-white hover:bg-red-600"
+              onClick={() => {
+                if (!confirm('Завершить урок? Запись остановится и будет сгенерирован конспект.')) return
+                // Export all page snapshots
+                const stage = stageRef.current
+                const snapshots: string[] = []
+                if (stage) {
+                  snapshots.push(stage.toDataURL({ pixelRatio: 1 }))
+                }
+                onEndLesson(snapshots)
+              }}
+            >
+              Завершить урок
+            </button>
+          )}
           <button
             className="rounded px-2 py-1 text-xs text-gray-600 hover:bg-gray-100"
             onClick={onBack}
           >
-            &larr; Back
+            &larr;
           </button>
         </div>
       </div>

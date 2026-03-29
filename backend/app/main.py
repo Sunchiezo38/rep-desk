@@ -22,6 +22,16 @@ app.include_router(students_router, prefix="/api/students", tags=["students"])
 app.include_router(ws_router, tags=["websocket"])
 
 
+@app.on_event("startup")
+async def startup():
+    from app.config import settings
+    from app.infrastructure.init_db import init_db
+    try:
+        init_db(settings.DATABASE_URL)
+    except Exception as e:
+        print(f"DB init skipped (DB not available): {e}")
+
+
 @app.get("/api/health")
 async def health():
     return {"status": "ok"}
