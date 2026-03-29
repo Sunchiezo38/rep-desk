@@ -3,6 +3,7 @@ import { Stage, Layer, Rect, Line, Circle, Text as KonvaText } from 'react-konva
 import type Konva from 'konva'
 import katex from 'katex'
 import type { BoardState } from './BoardState'
+import type { ReplayRecorder } from './replay/ReplayRecorder'
 import type {
   Tool,
   ShapeObject,
@@ -256,6 +257,7 @@ interface BoardProps {
   zoomLevel: number
   onToolChange: (tool: Tool) => void
   onBoardEvent?: (eventType: string, payload: unknown) => void
+  replayRecorder?: ReplayRecorder
   stageRef: React.RefObject<Konva.Stage | null>
 }
 
@@ -273,6 +275,7 @@ export function Board({
   zoomLevel,
   onToolChange,
   onBoardEvent,
+  replayRecorder,
   stageRef,
 }: BoardProps) {
   const [, forceRender] = useState(0)
@@ -435,6 +438,7 @@ export function Board({
           }
           boardState.addText(currentPageId, textObj)
           onBoardEvent?.('add_text', textObj)
+          replayRecorder?.record('text_add', textObj)
           bump()
         }
         if (ta.parentNode) ta.remove()
@@ -497,10 +501,11 @@ export function Board({
       }
       boardState.addStroke(currentPageId, stroke)
       onBoardEvent?.('add_stroke', stroke)
+      replayRecorder?.record('stroke_end', stroke)
     }
     penPoints.current = []
     bump()
-  }, [boardState, currentPageId, bump, onBoardEvent])
+  }, [boardState, currentPageId, bump, onBoardEvent, replayRecorder])
 
   // ── Finish shape ──
   const finishShape = useCallback(() => {
@@ -549,6 +554,7 @@ export function Board({
     }
     boardState.addShape(currentPageId, shape)
     onBoardEvent?.('add_shape', shape)
+    replayRecorder?.record('shape_add', shape)
     bump()
     onToolChange('select')
   }, [boardState, currentPageId, bump, onToolChange, onBoardEvent])
@@ -888,6 +894,7 @@ export function Board({
             }
             boardState.addLatex(currentPageId, latexObj)
             onBoardEvent?.('add_latex', latexObj)
+            replayRecorder?.record('latex_add', latexObj)
             bump()
             setLatexPos(null)
             onToolChange('select')

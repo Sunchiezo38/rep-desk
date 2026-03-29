@@ -6,6 +6,7 @@ import { Toolbar } from '../shared/Toolbar'
 import { PagePanel } from '../shared/PagePanel'
 import { ShortcutsModal } from '../shared/ShortcutsModal'
 import { WebSocketClient, type WSStatus } from '../board/sync/WebSocketClient'
+import { ReplayRecorder } from '../board/replay/ReplayRecorder'
 import { InviteLinkModal } from '../shared/InviteLinkModal'
 import { showToast } from '../shared/Toast'
 import type { Tool } from '../board/types'
@@ -52,6 +53,11 @@ export function LessonPage({
       if (saved) bs.deserialize(JSON.parse(saved))
     } catch { /* ignore */ }
     return bs
+  })
+  const [replayRecorder] = useState(() => {
+    const r = new ReplayRecorder()
+    if (!readOnly) r.start()
+    return r
   })
   const [currentPageId, setCurrentPageId] = useState(
     () => boardState.getPages()[0].id,
@@ -526,6 +532,7 @@ export function LessonPage({
             zoomLevel={zoomLevel}
             onToolChange={readOnly ? () => {} : setActiveTool}
             onBoardEvent={readOnly ? undefined : handleBoardEvent}
+            replayRecorder={readOnly ? undefined : replayRecorder}
             stageRef={stageRef}
           />
         </div>
