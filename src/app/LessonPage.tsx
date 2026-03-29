@@ -7,8 +7,23 @@ import { PagePanel } from '../shared/PagePanel'
 import { ShortcutsModal } from '../shared/ShortcutsModal'
 import type { Tool } from '../board/types'
 
-const BOARD_WIDTH = 800
-const PAGE_HEIGHT = 3000
+const TOOLBAR_WIDTH = 56 // w-14 = 3.5rem = 56px
+
+function useBoardWidth(): number {
+  const [width, setWidth] = useState(() => computeWidth(window.innerWidth))
+  useEffect(() => {
+    const onResize = () => setWidth(computeWidth(window.innerWidth))
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+  return width
+}
+
+function computeWidth(vw: number): number {
+  if (vw > 1200) return 800
+  if (vw > 900) return 700
+  return vw - TOOLBAR_WIDTH - 20
+}
 
 export function LessonPage({
   lessonId: _lessonId,
@@ -22,6 +37,8 @@ export function LessonPage({
   onEndLesson?: (pageSnapshots: string[]) => void
 }) {
   void _lessonId
+  const boardWidth = useBoardWidth()
+  const boardHeight = Math.round(boardWidth * 3.75)
   const [boardState] = useState(() => new BoardState())
   const [currentPageId, setCurrentPageId] = useState(
     () => boardState.getPages()[0].id,
@@ -315,8 +332,8 @@ export function LessonPage({
       >
         <div className="flex justify-center py-4">
           <Board
-            width={BOARD_WIDTH}
-            height={PAGE_HEIGHT}
+            width={boardWidth}
+            height={boardHeight}
             activeTool={activeTool}
             activeColor={activeColor}
             activeWidth={activeWidth}
