@@ -1,15 +1,28 @@
 services:
-  app:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./src:/app/src
+      - ./index.html:/app/index.html
+    depends_on:
+      - backend
+
+  backend:
     build: ./backend
     ports:
       - "8000:8000"
     depends_on:
       - postgres
       - redis
+    env_file:
+      - .env
     environment:
       DATABASE_URL: postgresql+asyncpg://repdesk:repdesk@postgres:5432/repdesk
       REDIS_URL: redis://redis:6379/0
-      JWT_SECRET: dev-secret-change-in-production
     volumes:
       - ./backend:/app
 
