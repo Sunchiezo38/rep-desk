@@ -57,7 +57,7 @@ export function App() {
 
       // STT
       setProcessingMsg('Обработка записи...')
-      const transcript = await processAudioSTT(blob)
+      const transcript = await processAudioSTT(blob, currentLessonId)
       lesson.transcript = transcript
 
       // Generate conspectus
@@ -66,6 +66,7 @@ export function App() {
         transcript,
         lesson.title,
         pageSnapshots,
+        currentLessonId,
       )
       conspectus.lessonId = lesson.id
       lesson.conspectus = conspectus

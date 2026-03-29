@@ -10,13 +10,13 @@ export interface Conspectus {
   createdAt: Date
 }
 
-export async function generateConspectus(
-  transcript: TranscriptResult,
-  lessonTitle: string,
-  pageSnapshots: string[],
-): Promise<Conspectus> {
-  await new Promise(r => setTimeout(r, 3000))
+const API_BASE = '/api'
 
+function buildMockConspectus(
+  lessonTitle: string,
+  transcript: TranscriptResult,
+  pageSnapshots: string[],
+): Conspectus {
   const topic = lessonTitle || 'Квадратные уравнения'
   const durationMin = Math.round(transcript.durationSeconds / 60)
 
@@ -72,4 +72,44 @@ ${pageSnapshots.length > 0 ? pageSnapshots.map((_, i) => `**Страница ${i
     markdown,
     createdAt: new Date(),
   }
+}
+
+async function fetchConspectusFromBackend(lessonId: string): Promise<string> {
+  // Generate on backend
+  const createResp = await fetch(`${API_BASE}/lessons/${lessonId}/conspectus`, {
+    method: 'POST',
+  })
+  if (!createResp.ok) throw new Error(`Create conspectus failed: ${createResp.status}`)
+  const data = await createResp.json()
+  return data.conspectus as string
+}
+
+export async function generateConspectus(
+  transcript: TranscriptResult,
+  lessonTitle: string,
+  pageSnapshots: string[],
+  lessonId?: string,
+): Promise<Conspectus> {
+  const topic = lessonTitle || 'Квадратные уравнения'
+
+  if (lessonId) {
+    try {
+      const markdown = await fetchConspectusFromBackend(lessonId)
+      return {
+        id: crypto.randomUUID(),
+        lessonId,
+        topic,
+        keyPoints: [],
+        formulas: [],
+        markdown,
+        createdAt: new Date(),
+      }
+    } catch {
+      // Backend offline — fall through to mock
+    }
+  }
+
+  // Mock fallback
+  await new Promise(r => setTimeout(r, 3000))
+  return buildMockConspectus(lessonTitle, transcript, pageSnapshots)
 }
