@@ -12,6 +12,23 @@ import type {
 } from './types'
 import { LatexModal } from './LatexModal'
 
+// ── Cursor helper (top-level, no re-creation) ──
+
+function getCursorForTool(tool: string, spaceHeld: boolean): string {
+  if (spaceHeld) return 'grab'
+  switch (tool) {
+    case 'select': return 'default'
+    case 'pen': return 'crosshair'
+    case 'eraser': return 'crosshair'
+    case 'text': return 'default'
+    case 'latex': return 'crosshair'
+    case 'line': return 'crosshair'
+    case 'circle': return 'crosshair'
+    case 'rect': return 'crosshair'
+    default: return 'default'
+  }
+}
+
 // ── Draggable LaTeX HTML overlay ──
 
 function DraggableLatex({
@@ -47,7 +64,7 @@ function DraggableLatex({
         left: obj.x * scale,
         top: obj.y * scale,
         zIndex: 2,
-        cursor: canDrag ? 'grab' : 'default',
+        cursor: 'default',
         pointerEvents: canDrag ? 'auto' : 'none',
         userSelect: 'none',
         background: 'rgba(255,255,255,0.95)',
@@ -595,20 +612,7 @@ export function Board({
 
   const { strokes, texts, latexObjects, shapes } = currentPage
   const canDrag = activeTool === 'select'
-  const cursor = (() => {
-    if (isSpaceHeld) return 'grab'
-    switch (activeTool) {
-      case 'select': return 'default'
-      case 'pen': return 'crosshair'
-      case 'eraser': return 'crosshair'
-      case 'text': return 'default'
-      case 'latex': return 'crosshair'
-      case 'line': return 'crosshair'
-      case 'circle': return 'crosshair'
-      case 'rect': return 'crosshair'
-      default: return 'default'
-    }
-  })()
+  const cursor = getCursorForTool(activeTool, isSpaceHeld)
 
   return (
     <>

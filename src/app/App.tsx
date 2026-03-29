@@ -18,7 +18,7 @@ export function App() {
   const [activeWidth, setActiveWidth] = useState(2)
   const [activeFontSize, setActiveFontSize] = useState(20)
   const [isSpaceHeld, setIsSpaceHeld] = useState(false)
-  const [isPanActive, setIsPanActive] = useState(false)
+
   const [zoomLevel, setZoomLevel] = useState(100)
   const [, setPageVersion] = useState(0)
 
@@ -58,7 +58,6 @@ export function App() {
       if (e.code === 'Space') {
         setIsSpaceHeld(false)
         isPanning.current = false
-        setIsPanActive(false)
       }
     }
     window.addEventListener('keydown', down)
@@ -80,7 +79,6 @@ export function App() {
         }
         e.preventDefault()
         scrollContainerRef.current?.setPointerCapture(e.pointerId)
-        setIsPanActive(true)
       }
     },
     [isSpaceHeld],
@@ -98,7 +96,6 @@ export function App() {
   const handleContainerPointerUp = useCallback(() => {
     if (isPanning.current) {
       isPanning.current = false
-      setIsPanActive(false)
     }
   }, [])
 
@@ -203,7 +200,6 @@ export function App() {
       <div
         ref={scrollContainerRef}
         className="absolute bottom-[72px] left-14 right-0 top-0 overflow-x-hidden overflow-y-auto bg-gray-200"
-        style={{ cursor: isPanActive ? 'grabbing' : undefined }}
         onPointerDown={handleContainerPointerDown}
         onPointerMove={handleContainerPointerMove}
         onPointerUp={handleContainerPointerUp}
