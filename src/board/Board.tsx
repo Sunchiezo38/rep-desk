@@ -288,13 +288,17 @@ export function Board({
   const scale = zoomLevel / 100
   const [selectedId, setSelectedId] = useState<string | null>(null)
 
-  // ── Pointer position: logical coords (clamped to board bounds) ──
+  // ── Pointer position: logical coords (clamped to board bounds, snap if Ctrl) ──
   const getPos = useCallback(
     (e: Konva.KonvaEventObject<PointerEvent>) => {
       const raw = e.target.getStage()?.getPointerPosition()
       if (!raw) return null
-      const x = Math.max(0, Math.min(width, raw.x / scale))
-      const y = Math.max(0, Math.min(height, raw.y / scale))
+      let x = Math.max(0, Math.min(width, raw.x / scale))
+      let y = Math.max(0, Math.min(height, raw.y / scale))
+      if (e.evt.ctrlKey || e.evt.metaKey) {
+        x = Math.round(x / 20) * 20
+        y = Math.round(y / 20) * 20
+      }
       return { x, y }
     },
     [scale, width, height],
