@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { LessonManager, Lesson } from './LessonManager'
+import { loadMetrics } from '../board/analytics/LessonAnalytics'
 
 const STATUS_STYLES: Record<string, string> = {
   draft: 'bg-gray-100 text-gray-600',
@@ -130,6 +131,10 @@ function LessonCard({
       <div className="mb-4 space-y-1 text-xs text-gray-400">
         <p>{lesson.createdAt.toLocaleDateString('ru-RU')}</p>
         {studentName && <p>Ученик: {studentName}</p>}
+        {lesson.status === 'completed' && (() => {
+          const m = loadMetrics(lesson.id)
+          return m ? <p>{m.duration_minutes} мин, {m.pages_used} стр.</p> : null
+        })()}
         {lesson.startedAt && lesson.endedAt && (
           <p>
             {Math.round(
