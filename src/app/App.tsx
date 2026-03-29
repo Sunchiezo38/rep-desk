@@ -139,12 +139,14 @@ function TeacherApp({
         <LessonPage
           lessonId={currentLessonId}
           lessonTitle={currentLesson?.title ?? 'Без названия'}
+          readOnly={currentLesson?.status === 'completed'}
           onBack={() => {
             audioRecorder.current.stop()
             window.history.pushState({}, '', '/')
             setView('dashboard')
           }}
-          onEndLesson={endLesson}
+          onEndLesson={currentLesson?.status !== 'completed' ? endLesson : undefined}
+          onViewConspectus={currentLesson?.conspectus ? () => setView('conspectus') : undefined}
         />
       )}
 

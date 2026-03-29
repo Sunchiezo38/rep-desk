@@ -31,13 +31,17 @@ function computeWidth(vw: number): number {
 export function LessonPage({
   lessonId,
   lessonTitle,
+  readOnly = false,
   onBack,
   onEndLesson,
+  onViewConspectus,
 }: {
   lessonId: string
   lessonTitle?: string
+  readOnly?: boolean
   onBack: () => void
   onEndLesson?: (pageSnapshots: string[]) => void
+  onViewConspectus?: () => void
 }) {
   const boardWidth = useBoardWidth()
   const boardHeight = Math.round(boardWidth * 3.75)
@@ -333,22 +337,39 @@ export function LessonPage({
 
   const pages = boardState.getPages()
 
+  const effectiveTool = readOnly ? 'select' as Tool : activeTool
+
   return (
     <div className="h-screen w-screen">
+      {/* Read-only banner */}
+      {readOnly && (
+        <div className="fixed top-0 left-14 right-0 h-8 z-[60] flex items-center justify-center gap-3 bg-amber-100 text-xs font-medium text-amber-800">
+          Урок завершён. Доска в режиме просмотра.
+          {onViewConspectus && (
+            <button className="underline hover:no-underline" onClick={onViewConspectus}>
+              Посмотреть конспект
+            </button>
+          )}
+        </div>
+      )}
       {/* Top bar */}
-      <div className="fixed top-0 left-14 right-0 h-10 z-50 flex items-center justify-between px-4 border-b border-gray-300 bg-white">
+      <div className={`fixed ${readOnly ? 'top-8' : 'top-0'} left-14 right-0 h-10 z-50 flex items-center justify-between px-4 border-b border-gray-300 bg-white`}>
         <div className="flex items-center gap-3">
           <span className="text-sm font-semibold text-gray-700">Rep Desk</span>
-          <div className="flex items-center gap-1.5">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-red-500" />
-            <span className="text-xs font-medium text-red-600">REC</span>
-          </div>
-          <div className="flex items-center gap-1" title={wsStatus === 'connected' ? 'Online' : 'Offline'}>
-            <span className={`h-2 w-2 rounded-full ${wsStatus === 'connected' ? 'bg-green-500' : 'bg-gray-400'}`} />
-            <span className={`text-xs ${wsStatus === 'connected' ? 'text-green-600' : 'text-gray-400'}`}>
-              {wsStatus === 'connected' ? 'Online' : 'Offline'}
-            </span>
-          </div>
+          {!readOnly && (
+            <>
+              <div className="flex items-center gap-1.5">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-red-500" />
+                <span className="text-xs font-medium text-red-600">REC</span>
+              </div>
+              <div className="flex items-center gap-1" title={wsStatus === 'connected' ? 'Online' : 'Offline'}>
+                <span className={`h-2 w-2 rounded-full ${wsStatus === 'connected' ? 'bg-green-500' : 'bg-gray-400'}`} />
+                <span className={`text-xs ${wsStatus === 'connected' ? 'text-green-600' : 'text-gray-400'}`}>
+                  {wsStatus === 'connected' ? 'Online' : 'Offline'}
+                </span>
+              </div>
+            </>
+          )}
         </div>
         <span className="text-sm text-gray-500">{lessonTitle || 'Без названия'}</span>
         <div className="flex items-center gap-2">
@@ -357,19 +378,23 @@ export function LessonPage({
               {zoomLevel}%
             </span>
           )}
-          <button
-            className="rounded px-2 py-1 text-xs text-gray-600 hover:bg-gray-100"
-            onClick={handleManualSave}
-            title="Сохранить (Ctrl+S)"
-          >
-            Save
-          </button>
-          <button
-            className="rounded px-2 py-1 text-xs text-blue-600 hover:bg-blue-50"
-            onClick={() => setShowInvite(true)}
-          >
-            Пригласить
-          </button>
+          {!readOnly && (
+            <>
+              <button
+                className="rounded px-2 py-1 text-xs text-gray-600 hover:bg-gray-100"
+                onClick={handleManualSave}
+                title="Сохранить"
+              >
+                Save
+              </button>
+              <button
+                className="rounded px-2 py-1 text-xs text-blue-600 hover:bg-blue-50"
+                onClick={() => setShowInvite(true)}
+              >
+                Пригласить
+              </button>
+            </>
+          )}
           <button
             className="rounded px-2 py-1 text-xs text-gray-600 hover:bg-gray-100"
             onClick={handleExport}
@@ -377,7 +402,7 @@ export function LessonPage({
           >
             Export
           </button>
-          {onEndLesson && (
+          {!readOnly && onEndLesson && (
             <button
               className="rounded bg-red-500 px-3 py-1 text-xs font-medium text-white hover:bg-red-600"
               onClick={() => {
@@ -402,7 +427,7 @@ export function LessonPage({
         </div>
       </div>
 
-      <div className="fixed bottom-0 left-0 top-0 z-50">
+      <div className={`fixed bottom-0 left-0 top-0 z-50 ${readOnly ? 'pointer-events-none opacity-50' : ''}`}>
         <Toolbar
           activeTool={activeTool}
           activeColor={activeColor}
@@ -433,7 +458,7 @@ export function LessonPage({
 
       <div
         ref={scrollContainerRef}
-        className="absolute bottom-[72px] left-14 right-0 top-10 overflow-x-hidden overflow-y-auto bg-gradient-to-br from-slate-100 to-slate-200"
+        className={`absolute bottom-[72px] left-14 right-0 ${readOnly ? 'top-[72px]' : 'top-10'} overflow-x-hidden overflow-y-auto bg-gradient-to-br from-slate-100 to-slate-200`}
         style={{ cursor: 'default' }}
         onPointerDown={handleContainerPointerDown}
         onPointerMove={handleContainerPointerMove}
@@ -443,7 +468,7 @@ export function LessonPage({
           <Board
             width={boardWidth}
             height={boardHeight}
-            activeTool={activeTool}
+            activeTool={effectiveTool}
             activeColor={activeColor}
             activeWidth={activeWidth}
             activeFontSize={activeFontSize}
@@ -452,8 +477,8 @@ export function LessonPage({
             currentPageId={currentPageId}
             isSpaceHeld={isSpaceHeld}
             zoomLevel={zoomLevel}
-            onToolChange={setActiveTool}
-            onBoardEvent={handleBoardEvent}
+            onToolChange={readOnly ? () => {} : setActiveTool}
+            onBoardEvent={readOnly ? undefined : handleBoardEvent}
             stageRef={stageRef}
           />
         </div>
