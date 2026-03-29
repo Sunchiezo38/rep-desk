@@ -466,6 +466,18 @@ export function LessonPage({
           currentPageId={currentPageId}
           onPageSelect={switchPage}
           onAddPage={handleAddPage}
+          onDuplicate={id => { boardState.duplicatePage(id); bump() }}
+          onClear={id => { boardState.clearPage(id); bump() }}
+          onDelete={id => {
+            if (boardState.deletePage(id)) {
+              if (currentPageId === id) setCurrentPageId(boardState.getPages()[0].id)
+              bump()
+            }
+          }}
+          onToggleGrid={id => {
+            const p = boardState.getPage(id)
+            if (p) { boardState.setGridType(id, p.gridType === 'grid' ? 'blank' : 'grid'); bump() }
+          }}
         />
       </div>
 

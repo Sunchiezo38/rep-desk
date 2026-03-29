@@ -217,6 +217,41 @@ export class BoardState {
     if (page) page.gridType = gridType
   }
 
+  duplicatePage(pageId: string): Page | null {
+    const src = this.getPage(pageId)
+    if (!src || this.pages.length >= 50) return null
+    const page: Page = {
+      id: crypto.randomUUID(),
+      pageNumber: this.pages.length + 1,
+      gridType: src.gridType,
+      strokes: src.strokes.map(s => ({ ...s, id: crypto.randomUUID() })),
+      texts: src.texts.map(t => ({ ...t, id: crypto.randomUUID() })),
+      latexObjects: src.latexObjects.map(o => ({ ...o, id: crypto.randomUUID() })),
+      shapes: src.shapes.map(s => ({ ...s, id: crypto.randomUUID(), params: { ...s.params } })),
+    }
+    this.pages.push(page)
+    this.history.set(page.id, { undoStack: [], redoStack: [] })
+    return page
+  }
+
+  clearPage(pageId: string): void {
+    const page = this.getPage(pageId)
+    if (!page) return
+    page.strokes = []
+    page.texts = []
+    page.latexObjects = []
+    page.shapes = []
+    this.history.set(pageId, { undoStack: [], redoStack: [] })
+  }
+
+  deletePage(pageId: string): boolean {
+    if (this.pages.length <= 1) return false
+    this.pages = this.pages.filter(p => p.id !== pageId)
+    this.history.delete(pageId)
+    this.pages.forEach((p, i) => { p.pageNumber = i + 1 })
+    return true
+  }
+
   serialize(): { pages: Page[] } {
     return {
       pages: this.pages.map(p => ({
