@@ -74,23 +74,37 @@ export function LessonPage({
   const [showShortcuts, setShowShortcuts] = useState(false)
   const [showInvite, setShowInvite] = useState(false)
   const [wsStatus, setWsStatus] = useState<WSStatus>('disconnected')
-  const [recSeconds, setRecSeconds] = useState(0)
-
-  // ── REC timer ──
+  // ── Lesson timer (persists across refresh) ──
+  const [recSeconds, setRecSeconds] = useState(() => {
+    const saved = localStorage.getItem(`timer_${lessonId}`)
+    if (saved) return Math.floor((Date.now() - Number(saved)) / 1000)
+    return 0
+  })
   useEffect(() => {
     if (readOnly) return
+    if (!localStorage.getItem(`timer_${lessonId}`)) {
+      localStorage.setItem(`timer_${lessonId}`, String(Date.now()))
+    }
     const id = setInterval(() => setRecSeconds(s => s + 1), 1000)
     return () => clearInterval(id)
-  }, [readOnly])
+  }, [readOnly, lessonId])
+
+  const timerStr = `${String(Math.floor(recSeconds / 3600)).padStart(2, '0')}:${String(Math.floor((recSeconds % 3600) / 60)).padStart(2, '0')}:${String(recSeconds % 60).padStart(2, '0')}`
 
   // ── Auto-save to localStorage (debounced 2s) ──
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'unsaved'>('saved')
   const saveBoard = useCallback(() => {
+    setSaveStatus('saving')
     try {
       localStorage.setItem(`board_${lessonId}`, JSON.stringify(boardState.serialize()))
-    } catch { /* quota exceeded */ }
+      setSaveStatus('saved')
+    } catch {
+      setSaveStatus('unsaved')
+    }
   }, [lessonId, boardState])
   useEffect(() => {
+    setSaveStatus('unsaved')
     if (saveTimer.current) clearTimeout(saveTimer.current)
     saveTimer.current = setTimeout(saveBoard, 2000)
   })
@@ -411,9 +425,7 @@ export function LessonPage({
               <div className="flex items-center gap-1.5">
                 <span className="h-2 w-2 animate-pulse rounded-full bg-red-500" />
                 <span className="text-xs font-medium text-red-600">REC</span>
-                <span className="text-xs tabular-nums text-red-400">
-                  {String(Math.floor(recSeconds / 60)).padStart(2, '0')}:{String(recSeconds % 60).padStart(2, '0')}
-                </span>
+                <span className="text-xs tabular-nums text-red-400">{timerStr}</span>
               </div>
               <div className="flex items-center gap-1" title={wsStatus === 'connected' ? 'Online' : 'Offline'}>
                 <span className={`h-2 w-2 rounded-full ${wsStatus === 'connected' ? 'bg-green-500' : 'bg-gray-400'}`} />
@@ -442,6 +454,9 @@ export function LessonPage({
               >
                 Save
               </button>
+              <span className={`text-[10px] ${saveStatus === 'saved' ? 'text-gray-400' : saveStatus === 'saving' ? 'animate-pulse text-amber-500' : 'text-red-500'}`}>
+                {saveStatus === 'saved' ? 'OK' : saveStatus === 'saving' ? '...' : '!'}
+              </span>
               <button
                 className="rounded px-2 py-1 text-xs text-blue-600 hover:bg-blue-50"
                 onClick={() => setShowInvite(true)}
