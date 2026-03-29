@@ -7,6 +7,7 @@ import { PagePanel } from '../shared/PagePanel'
 import { ShortcutsModal } from '../shared/ShortcutsModal'
 import { WebSocketClient, type WSStatus } from '../board/sync/WebSocketClient'
 import { InviteLinkModal } from '../shared/InviteLinkModal'
+import { showToast } from '../shared/Toast'
 import type { Tool } from '../board/types'
 
 const TOOLBAR_WIDTH = 56
@@ -64,16 +65,21 @@ export function LessonPage({
   const [showInvite, setShowInvite] = useState(false)
   const [wsStatus, setWsStatus] = useState<WSStatus>('disconnected')
 
-  // ── Auto-save to localStorage (debounced 1s) ──
+  // ── Auto-save to localStorage (debounced 2s) ──
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const saveBoard = useCallback(() => {
+    try {
+      localStorage.setItem(`board_${lessonId}`, JSON.stringify(boardState.serialize()))
+    } catch { /* quota exceeded */ }
+  }, [lessonId, boardState])
   useEffect(() => {
     if (saveTimer.current) clearTimeout(saveTimer.current)
-    saveTimer.current = setTimeout(() => {
-      try {
-        localStorage.setItem(`board_${lessonId}`, JSON.stringify(boardState.serialize()))
-      } catch { /* quota exceeded */ }
-    }, 1000)
+    saveTimer.current = setTimeout(saveBoard, 2000)
   })
+  const handleManualSave = useCallback(() => {
+    saveBoard()
+    showToast('Сохранено', 'success')
+  }, [saveBoard])
 
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const scrollPositions = useRef(new Map<string, number>())
@@ -351,6 +357,13 @@ export function LessonPage({
               {zoomLevel}%
             </span>
           )}
+          <button
+            className="rounded px-2 py-1 text-xs text-gray-600 hover:bg-gray-100"
+            onClick={handleManualSave}
+            title="Сохранить (Ctrl+S)"
+          >
+            Save
+          </button>
           <button
             className="rounded px-2 py-1 text-xs text-blue-600 hover:bg-blue-50"
             onClick={() => setShowInvite(true)}
