@@ -1,0 +1,126 @@
+import { useState } from 'react'
+
+export interface LessonPlan {
+  id: string
+  studentName: string
+  topic: string
+  date: string
+  status: 'planned' | 'active' | 'completed'
+  notes: string
+}
+
+const STORAGE_KEY = 'lesson_plans'
+
+function loadPlans(): LessonPlan[] {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]') } catch { return [] }
+}
+function savePlans(plans: LessonPlan[]) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(plans))
+}
+
+export function LessonPlanner({ onBack }: { onBack: () => void }) {
+  const [plans, setPlans] = useState(loadPlans)
+  const [mode, setMode] = useState<'kanban' | 'calendar'>('kanban')
+  const [month, setMonth] = useState(new Date().getMonth())
+  const [year, setYear] = useState(new Date().getFullYear())
+
+  const update = (updated: LessonPlan[]) => { setPlans(updated); savePlans(updated) }
+
+  const addPlan = (status: LessonPlan['status'] = 'planned') => {
+    const topic = prompt('Тема урока:') || ''
+    const student = prompt('Ученик:') || ''
+    const plan: LessonPlan = { id: crypto.randomUUID(), studentName: student, topic, date: new Date().toISOString().slice(0, 10), status, notes: '' }
+    update([...plans, plan])
+  }
+
+  const movePlan = (id: string, status: LessonPlan['status']) => {
+    update(plans.map(p => p.id === id ? { ...p, status } : p))
+  }
+
+  const deletePlan = (id: string) => update(plans.filter(p => p.id !== id))
+
+  const columns: Array<{ status: LessonPlan['status']; title: string }> = [
+    { status: 'planned', title: 'Запланировано' },
+    { status: 'active', title: 'Сегодня' },
+    { status: 'completed', title: 'Завершено' },
+  ]
+
+  return (
+    <div className="min-h-screen bg-gray-100 p-6">
+      <div className="mx-auto max-w-5xl">
+        <div className="mb-6 flex items-center justify-between">
+          <h1 className="text-2xl font-bold text-gray-800">Планировщик</h1>
+          <div className="flex gap-2">
+            <button className={`rounded px-3 py-1 text-sm ${mode === 'kanban' ? 'bg-blue-500 text-white' : 'bg-white text-gray-600'}`} onClick={() => setMode('kanban')}>Kanban</button>
+            <button className={`rounded px-3 py-1 text-sm ${mode === 'calendar' ? 'bg-blue-500 text-white' : 'bg-white text-gray-600'}`} onClick={() => setMode('calendar')}>Календарь</button>
+            <button className="rounded border px-4 py-1 text-sm text-gray-600 hover:bg-gray-50" onClick={onBack}>&larr;</button>
+          </div>
+        </div>
+
+        {mode === 'kanban' ? (
+          <div className="flex gap-4">
+            {columns.map(col => (
+              <div key={col.status} className="min-h-[400px] flex-1 rounded-lg bg-gray-50 p-3"
+                onDragOver={e => e.preventDefault()}
+                onDrop={e => { const id = e.dataTransfer.getData('planId'); if (id) movePlan(id, col.status) }}>
+                <h3 className="mb-3 text-sm font-semibold text-gray-600">{col.title} ({plans.filter(p => p.status === col.status).length})</h3>
+                {plans.filter(p => p.status === col.status).map(p => (
+                  <div key={p.id} draggable onDragStart={e => e.dataTransfer.setData('planId', p.id)}
+                    className="mb-2 cursor-grab rounded-lg border bg-white p-3 shadow-sm active:cursor-grabbing">
+                    <div className="text-sm font-medium text-gray-800">{p.topic || 'Без темы'}</div>
+                    <div className="mt-1 text-xs text-gray-500">{p.date} · {p.studentName || '—'}</div>
+                    <button className="mt-1 text-[10px] text-red-400 hover:text-red-600" onClick={() => deletePlan(p.id)}>Удалить</button>
+                  </div>
+                ))}
+                <button className="mt-2 w-full rounded border border-dashed p-2 text-xs text-gray-400 hover:bg-gray-100" onClick={() => addPlan(col.status)}>+ Добавить</button>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <CalendarView plans={plans} month={month} year={year}
+            onPrevMonth={() => { if (month === 0) { setMonth(11); setYear(y => y - 1) } else setMonth(m => m - 1) }}
+            onNextMonth={() => { if (month === 11) { setMonth(0); setYear(y => y + 1) } else setMonth(m => m + 1) }}
+          />
+        )}
+      </div>
+    </div>
+  )
+}
+
+function CalendarView({ plans, month, year, onPrevMonth, onNextMonth }: {
+  plans: LessonPlan[]; month: number; year: number; onPrevMonth: () => void; onNextMonth: () => void
+}) {
+  const firstDay = (new Date(year, month, 1).getDay() + 6) % 7
+  const daysInMonth = new Date(year, month + 1, 0).getDate()
+  const today = new Date()
+  const isToday = (d: number) => d === today.getDate() && month === today.getMonth() && year === today.getFullYear()
+  const MONTHS = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь']
+
+  const cells: Array<{ day: number | null; lessons: LessonPlan[] }> = []
+  for (let i = 0; i < firstDay; i++) cells.push({ day: null, lessons: [] })
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`
+    cells.push({ day: d, lessons: plans.filter(p => p.date === dateStr) })
+  }
+
+  return (
+    <div>
+      <div className="mb-4 flex items-center justify-center gap-4">
+        <button className="text-gray-500 hover:text-gray-700" onClick={onPrevMonth}>&larr;</button>
+        <span className="text-sm font-semibold text-gray-700">{MONTHS[month]} {year}</span>
+        <button className="text-gray-500 hover:text-gray-700" onClick={onNextMonth}>&rarr;</button>
+      </div>
+      <div className="grid grid-cols-7 gap-1">
+        {['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(d => <div key={d} className="p-2 text-center text-xs font-medium text-gray-400">{d}</div>)}
+        {cells.map((cell, i) => (
+          <div key={i} className={`min-h-[80px] rounded border p-1 ${cell.day && isToday(cell.day) ? 'border-blue-400 bg-blue-50' : 'border-gray-200'} ${!cell.day ? 'bg-gray-50' : ''}`}>
+            {cell.day && <div className="text-xs text-gray-500">{cell.day}</div>}
+            {cell.lessons.map(l => (
+              <div key={l.id} className="mt-0.5 truncate rounded bg-blue-100 px-1 text-[10px] text-blue-700">{l.studentName}: {l.topic || '—'}</div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
