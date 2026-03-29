@@ -8,6 +8,7 @@ export interface Stroke {
   color: string
   width: number
   isHighlighter?: boolean
+  pressurePoints?: number[]
 }
 
 export interface TextObject {
@@ -74,6 +75,24 @@ export interface ImageObject {
   height: number
 }
 
+export interface StickerObject {
+  id: string
+  emoji: string
+  x: number
+  y: number
+  size: number
+}
+
+export interface FrameObject {
+  id: string
+  frameType: 'important' | 'note' | 'tip' | 'warning'
+  x: number
+  y: number
+  width: number
+  height: number
+  text: string
+}
+
 export interface VoiceNote {
   id: string
   x: number
@@ -95,4 +114,6 @@ export interface Page {
   annotations: AnnotationObject[]
   images: ImageObject[]
   voiceNotes: VoiceNote[]
+  stickers: StickerObject[]
+  frames: FrameObject[]
 }

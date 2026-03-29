@@ -30,6 +30,8 @@ export class BoardState {
       annotations: [],
       images: [],
       voiceNotes: [],
+      stickers: [],
+      frames: [],
     }
     this.pages.push(page)
     this.history.set(page.id, { undoStack: [], redoStack: [] })
@@ -104,6 +106,8 @@ export class BoardState {
       annotations: [],
       images: [],
       voiceNotes: [],
+      stickers: [],
+      frames: [],
     }
     this.pages.push(page)
     this.history.set(page.id, { undoStack: [], redoStack: [] })
@@ -240,6 +244,8 @@ export class BoardState {
       annotations: src.annotations.map(a => ({ ...a, id: crypto.randomUUID() })),
       images: src.images.map(i => ({ ...i, id: crypto.randomUUID() })),
       voiceNotes: src.voiceNotes.map(v => ({ ...v, id: crypto.randomUUID() })),
+      stickers: src.stickers.map(s => ({ ...s, id: crypto.randomUUID() })),
+      frames: src.frames.map(f => ({ ...f, id: crypto.randomUUID() })),
     }
     this.pages.push(page)
     this.history.set(page.id, { undoStack: [], redoStack: [] })
@@ -257,6 +263,8 @@ export class BoardState {
     page.annotations = []
     page.images = []
     page.voiceNotes = []
+    page.stickers = []
+    page.frames = []
     this.history.set(pageId, { undoStack: [], redoStack: [] })
   }
 
@@ -282,6 +290,8 @@ export class BoardState {
         annotations: p.annotations,
         images: p.images,
         voiceNotes: p.voiceNotes,
+        stickers: p.stickers,
+        frames: p.frames,
       })),
     }
   }
@@ -299,6 +309,8 @@ export class BoardState {
       annotations: p.annotations ?? [],
       images: p.images ?? [],
       voiceNotes: p.voiceNotes ?? [],
+      stickers: p.stickers ?? [],
+      frames: p.frames ?? [],
     }))
     this.history.clear()
     for (const p of this.pages) {
