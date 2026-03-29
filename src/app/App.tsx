@@ -6,6 +6,7 @@ import { ConspectusPage } from './ConspectusPage'
 import { StudentJoinPage } from './StudentJoinPage'
 import { LandingPage } from './LandingPage'
 import { ReplayPage } from './ReplayPage'
+import { ProfilePage } from './ProfilePage'
 import { ProcessingDialog } from '../shared/ProcessingDialog'
 import { AudioRecorder } from '../audio/AudioRecorder'
 import { processAudioSTT } from '../services/SttService'
@@ -19,7 +20,7 @@ function getUrlParams() {
   }
 }
 
-type View = 'landing' | 'dashboard' | 'lesson' | 'conspectus' | 'replay'
+type View = 'landing' | 'dashboard' | 'lesson' | 'conspectus' | 'replay' | 'profile'
 
 export function App() {
   const urlParams = getUrlParams()
@@ -137,6 +138,7 @@ function TeacherApp({
             setCurrentLessonId(id)
             setView('replay')
           }}
+          onProfile={() => setView('profile')}
         />
       )}
 
@@ -160,6 +162,10 @@ function TeacherApp({
           lessonId={currentLessonId}
           onBack={() => setView('dashboard')}
         />
+      )}
+
+      {view === 'profile' && (
+        <ProfilePage onBack={() => setView('dashboard')} />
       )}
 
       {view === 'conspectus' && currentLesson?.conspectus && (

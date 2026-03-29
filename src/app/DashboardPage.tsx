@@ -17,11 +17,13 @@ export function DashboardPage({
   onOpenLesson,
   onViewConspectus,
   onReplay,
+  onProfile,
 }: {
   lessonManager: LessonManager
   onOpenLesson: (id: string) => void
   onViewConspectus: (id: string) => void
   onReplay?: (id: string) => void
+  onProfile?: () => void
 }) {
   const [, setV] = useState(0)
   const bump = () => setV(v => v + 1)
@@ -44,12 +46,19 @@ export function DashboardPage({
             <h1 className="text-2xl font-bold text-gray-800">Rep Desk</h1>
             <p className="text-sm text-gray-400">Рабочее место репетитора</p>
           </div>
-          <button
-            className="rounded-lg bg-blue-500 px-5 py-2.5 text-sm font-medium text-white shadow hover:bg-blue-600"
-            onClick={handleCreate}
-          >
-            + Новый урок
-          </button>
+          <div className="flex gap-2">
+            {onProfile && (
+              <button className="rounded-lg border px-4 py-2.5 text-sm text-gray-600 hover:bg-gray-50" onClick={onProfile}>
+                Профиль
+              </button>
+            )}
+            <button
+              className="rounded-lg bg-blue-500 px-5 py-2.5 text-sm font-medium text-white shadow hover:bg-blue-600"
+              onClick={handleCreate}
+            >
+              + Новый урок
+            </button>
+          </div>
         </div>
 
         {lessons.length === 0 ? (
