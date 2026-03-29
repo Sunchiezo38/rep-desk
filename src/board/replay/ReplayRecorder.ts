@@ -52,6 +52,23 @@ export class ReplayRecorder {
     } catch { /* quota */ }
   }
 
+  saveSnapshot(lessonId: string, pageNumber: number, dataUrl: string) {
+    try {
+      const key = `snapshots_${lessonId}`
+      const existing = JSON.parse(localStorage.getItem(key) ?? '[]')
+      existing.push({ timestamp: this.getElapsed(), pageNumber, dataUrl })
+      localStorage.setItem(key, JSON.stringify(existing))
+    } catch { /* quota */ }
+  }
+
+  static loadSnapshots(lessonId: string): Array<{ timestamp: number; pageNumber: number; dataUrl: string }> {
+    try {
+      const raw = localStorage.getItem(`snapshots_${lessonId}`)
+      if (raw) return JSON.parse(raw)
+    } catch { /* ignore */ }
+    return []
+  }
+
   static load(lessonId: string): ReplayEvent[] {
     try {
       const raw = localStorage.getItem(`replay_${lessonId}`)

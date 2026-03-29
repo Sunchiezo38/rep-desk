@@ -1,6 +1,12 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import type { Conspectus } from '../services/ConspectusService'
+import { ReplayRecorder } from '../board/replay/ReplayRecorder'
 import katex from 'katex'
+
+function formatTimestamp(ms: number): string {
+  const sec = Math.floor(ms / 1000)
+  return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`
+}
 
 function renderMarkdownSimple(md: string): string {
   let html = md
@@ -49,6 +55,13 @@ export function ConspectusPage({
   const [copied, setCopied] = useState(false)
 
   const renderedHtml = renderMarkdownSimple(conspectus.markdown)
+
+  // Load smart snapshots from localStorage
+  const smartSnapshots = useMemo(
+    () => ReplayRecorder.loadSnapshots(conspectus.lessonId),
+    [conspectus.lessonId],
+  )
+  const allSnapshots = smartSnapshots.length > 0 ? smartSnapshots : pageSnapshots.map((url, i) => ({ timestamp: 0, pageNumber: i + 1, dataUrl: url }))
 
   const handlePrint = () => {
     const w = window.open('', '_blank')
@@ -169,20 +182,22 @@ hr{border:none;border-top:1px solid #eee;margin:24px 0}</style>
             dangerouslySetInnerHTML={{ __html: renderedHtml }}
           />
 
-          {pageSnapshots.length > 0 && (
+          {allSnapshots.length > 0 && (
             <div className="mt-8 border-t pt-6">
               <h2 className="mb-4 text-xl font-bold">Доска</h2>
               <div className="space-y-4">
-                {pageSnapshots.map((url, i) => (
-                  <div key={i}>
-                    <p className="mb-1 text-sm font-medium text-gray-500">
-                      Страница {i + 1}
-                    </p>
+                {allSnapshots.map((snap, i) => (
+                  <div key={i} className="text-center">
                     <img
-                      src={url}
-                      alt={`Page ${i + 1}`}
-                      className="rounded border"
+                      src={snap.dataUrl}
+                      alt={`Page ${snap.pageNumber}`}
+                      className="mx-auto rounded border shadow-sm"
+                      style={{ maxWidth: '100%' }}
                     />
+                    <p className="mt-1 text-xs text-gray-400">
+                      Стр. {snap.pageNumber}
+                      {snap.timestamp > 0 && ` · ${formatTimestamp(snap.timestamp)}`}
+                    </p>
                   </div>
                 ))}
               </div>

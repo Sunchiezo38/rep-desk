@@ -99,6 +99,20 @@ export function LessonPage({
     showToast('Сохранено', 'success')
   }, [saveBoard])
 
+  // ── Periodic snapshot capture (every 60s) ──
+  useEffect(() => {
+    if (readOnly) return
+    const id = setInterval(() => {
+      const stage = stageRef.current
+      if (!stage) return
+      const page = boardState.getPage(currentPageId)
+      if (!page) return
+      const dataUrl = stage.toDataURL({ pixelRatio: 1 })
+      replayRecorder.saveSnapshot(lessonId, page.pageNumber, dataUrl)
+    }, 60_000)
+    return () => clearInterval(id)
+  }, [readOnly, lessonId, boardState, currentPageId, replayRecorder])
+
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const scrollPositions = useRef(new Map<string, number>())
   const isPanning = useRef(false)
