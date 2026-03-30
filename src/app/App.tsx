@@ -9,6 +9,7 @@ import { ReplayPage } from './ReplayPage'
 import { ProfilePage } from './ProfilePage'
 import { OnboardingModal, isOnboardingComplete } from './OnboardingModal'
 import { loadProfile } from './ProfilePage'
+import { isDemoNeeded, saveDemoToLocalStorage } from './DemoData'
 import { ProcessingDialog } from '../shared/ProcessingDialog'
 import { AudioRecorder } from '../audio/AudioRecorder'
 import { processAudioSTT } from '../services/SttService'
@@ -47,7 +48,10 @@ function TeacherApp({
   initialView: View
   initialLessonId: string | null
 }) {
-  const [lessonManager] = useState(() => new LessonManager())
+  const [lessonManager] = useState(() => {
+    if (isDemoNeeded()) saveDemoToLocalStorage()
+    return new LessonManager()
+  })
   const [showOnboarding, setShowOnboarding] = useState(() => !isOnboardingComplete() && !initialLessonId)
   const [view, setView] = useState<View>(initialView)
   const [currentLessonId, setCurrentLessonId] = useState<string | null>(initialLessonId)
