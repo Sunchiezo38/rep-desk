@@ -1,0 +1,43 @@
+services:
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+      - ./dist:/var/www/rep-desk
+      - uploads:/app/uploads
+    depends_on:
+      - backend
+    restart: always
+
+  backend:
+    build: ./backend
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://repdesk:${DB_PASSWORD:-repdesk}@postgres:5432/repdesk
+      REDIS_URL: redis://redis:6379/0
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      - postgres
+      - redis
+    restart: always
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: repdesk
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-repdesk}
+      POSTGRES_DB: repdesk
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: always
+
+  redis:
+    image: redis:7-alpine
+    restart: always
+
+volumes:
+  pgdata:
+  uploads:
