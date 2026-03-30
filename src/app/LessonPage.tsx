@@ -12,6 +12,8 @@ import { showToast } from '../shared/Toast'
 import { NotesPanel } from '../shared/NotesPanel'
 import { TouchHandler } from '../board/input/TouchHandler'
 import { useTheme } from '../shared/ThemeProvider'
+import { ManimLibraryModal } from '../board/manim/ManimLibraryModal'
+import type { AudioRecorder } from '../audio/AudioRecorder'
 import type { Tool } from '../board/types'
 
 const TOOLBAR_WIDTH = 56
@@ -27,8 +29,9 @@ function useBoardWidth(): number {
 }
 
 function computeWidth(vw: number): number {
-  if (vw > 1200) return 800
-  if (vw > 900) return 700
+  if (vw > 1400) return 1000
+  if (vw > 1200) return 900
+  if (vw > 900) return 800
   return vw - TOOLBAR_WIDTH - 20
 }
 
@@ -36,6 +39,7 @@ export function LessonPage({
   lessonId,
   lessonTitle,
   readOnly = false,
+  audioRecorder,
   onBack,
   onEndLesson,
   onViewConspectus,
@@ -43,6 +47,7 @@ export function LessonPage({
   lessonId: string
   lessonTitle?: string
   readOnly?: boolean
+  audioRecorder?: AudioRecorder
   onBack: () => void
   onEndLesson?: (pageSnapshots: string[]) => void
   onViewConspectus?: () => void
@@ -71,12 +76,15 @@ export function LessonPage({
   const [activeWidth, setActiveWidth] = useState(2)
   const [activeFontSize, setActiveFontSize] = useState(20)
   const [activeFontFamily, setActiveFontFamily] = useState('sans-serif')
+  const [activeLineDash, setActiveLineDash] = useState<number[]>([])
   const [isSpaceHeld, setIsSpaceHeld] = useState(false)
   const [zoomLevel, setZoomLevel] = useState(100)
   const [, setVersion] = useState(0)
   const bump = useCallback(() => setVersion(v => v + 1), [])
   const [showShortcuts, setShowShortcuts] = useState(false)
   const [showInvite, setShowInvite] = useState(false)
+  const [showManim, setShowManim] = useState(false)
+  const [isRecording, setIsRecording] = useState(false)
   const [pointerMode, setPointerMode] = useState(false)
   const [showNotes, setShowNotes] = useState(false)
   const pointerTrailRef = useRef<number[]>([])
@@ -144,6 +152,17 @@ export function LessonPage({
     }
     reader.readAsDataURL(file)
   }, [boardState, currentPageId, bump])
+
+  const handleImageImport = useCallback(() => {
+    const input = document.createElement('input')
+    input.type = 'file'
+    input.accept = 'image/*'
+    input.onchange = () => {
+      const file = input.files?.[0]
+      if (file) addImageFromFile(file)
+    }
+    input.click()
+  }, [addImageFromFile])
 
   // Paste image from clipboard
   useEffect(() => {
@@ -485,16 +504,36 @@ export function LessonPage({
         </div>
       )}
       {/* Top bar */}
-      <div className={`fixed ${readOnly ? 'top-8' : 'top-0'} left-14 right-0 h-10 z-50 flex items-center justify-between px-4 border-b border-gray-300 bg-white`}>
+      <div className={`fixed ${readOnly ? 'top-8' : 'top-0'} left-14 right-0 h-10 z-50 flex items-center justify-between px-4`} style={{ borderBottom: '1px solid var(--border)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }}>
         <div className="flex items-center gap-3">
           <span className="text-sm font-semibold text-gray-700">Rep Desk</span>
           {!readOnly && (
             <>
-              <div className="flex items-center gap-1.5">
-                <span className="h-2 w-2 animate-pulse rounded-full bg-red-500" />
-                <span className="text-xs font-medium text-red-600">REC</span>
-                <span className="text-xs tabular-nums text-red-400">{timerStr}</span>
-              </div>
+              {isRecording ? (
+                <div className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-red-500" />
+                  <span className="text-xs font-medium text-red-600">REC</span>
+                  <span className="text-xs tabular-nums text-red-400">{timerStr}</span>
+                </div>
+              ) : (
+                <button
+                  className="flex items-center gap-1 rounded px-1.5 py-0.5 text-xs text-gray-500 hover:bg-gray-100"
+                  onClick={async () => {
+                    if (audioRecorder) {
+                      const ok = await audioRecorder.start()
+                      if (ok) {
+                        setIsRecording(true)
+                        showToast('Запись начата', 'success')
+                      } else {
+                        showToast('Нет доступа к микрофону', 'error')
+                      }
+                    }
+                  }}
+                  title="Начать запись голоса"
+                >
+                  🎤 Записать
+                </button>
+              )}
               <div className="flex items-center gap-1" title={wsStatus === 'connected' ? 'Online' : 'Offline'}>
                 <span className={`h-2 w-2 rounded-full ${wsStatus === 'connected' ? 'bg-green-500' : 'bg-gray-400'}`} />
                 <span className={`text-xs ${wsStatus === 'connected' ? 'text-green-600' : 'text-gray-400'}`}>
@@ -507,17 +546,18 @@ export function LessonPage({
             <button
               className={`rounded px-1.5 py-0.5 text-xs ${pointerMode ? 'bg-red-100 text-red-600' : 'text-gray-400 hover:bg-gray-100'}`}
               onClick={() => { setPointerMode(p => !p); pointerTrailRef.current = []; setPointerTrail([]) }}
-              title="Указка"
+              title="Режим указки"
             >
-              Ptr
+              Указка
             </button>
           )}
           <button
-            className="rounded px-1.5 py-0.5 text-xs text-gray-400 hover:bg-gray-100"
+            className="rounded px-1.5 py-0.5 text-xs hover:bg-gray-100"
+            style={{ color: 'var(--text-secondary)' }}
             onClick={toggleTheme}
-            title={theme === 'light' ? 'Dark mode' : 'Light mode'}
+            title={theme === 'light' ? 'Тёмная тема' : 'Светлая тема'}
           >
-            {theme === 'light' ? 'Dark' : 'Light'}
+            {theme === 'light' ? '\uD83C\uDF19' : '\u2600\uFE0F'}
           </button>
         </div>
         <span className="text-sm text-gray-500">{lessonTitle || 'Без названия'}</span>
@@ -551,8 +591,16 @@ export function LessonPage({
               <button
                 className="rounded px-2 py-1 text-xs text-blue-600 hover:bg-blue-50"
                 onClick={() => setShowInvite(true)}
+                title="Пригласить ученика"
               >
                 Пригласить
+              </button>
+              <button
+                className="rounded px-2 py-1 text-xs text-purple-600 hover:bg-purple-50"
+                onClick={() => setShowManim(true)}
+                title="Manim анимации"
+              >
+                Manim
               </button>
             </>
           )}
@@ -605,6 +653,9 @@ export function LessonPage({
           onUndo={handleUndo}
           onRedo={handleRedo}
           onExport={handleExport}
+          onImageImport={handleImageImport}
+          activeLineDash={activeLineDash}
+          onLineDashChange={setActiveLineDash}
         />
       </div>
 
@@ -631,16 +682,18 @@ export function LessonPage({
 
       <div
         ref={scrollContainerRef}
-        className={`absolute bottom-[72px] left-14 right-0 ${readOnly ? 'top-[72px]' : 'top-10'} overflow-x-hidden overflow-y-auto bg-gradient-to-br from-slate-100 to-slate-200`}
-        style={{ cursor: 'default' }}
+        className={`absolute bottom-[72px] left-14 right-0 ${readOnly ? 'top-[72px]' : 'top-10'} overflow-x-hidden overflow-y-auto`}
+        style={{ background: 'var(--bg-secondary)', cursor: 'default' }}
         onPointerDown={handleContainerPointerDown}
         onPointerMove={handleContainerPointerMove}
         onPointerUp={handleContainerPointerUp}
         onPointerMoveCapture={pointerMode ? (e) => {
-          const rect = e.currentTarget.getBoundingClientRect()
+          const boardEl = e.currentTarget.querySelector('[data-board-container]') as HTMLElement | null
+          if (!boardEl) return
+          const boardRect = boardEl.getBoundingClientRect()
           const scale = zoomLevel / 100
-          const x = (e.clientX - rect.left) / scale
-          const y = (e.clientY - rect.top + e.currentTarget.scrollTop) / scale
+          const x = (e.clientX - boardRect.left) / scale
+          const y = (e.clientY - boardRect.top) / scale
           pointerTrailRef.current.push(x, y)
           if (pointerTrailRef.current.length > 40) pointerTrailRef.current = pointerTrailRef.current.slice(-40)
           setPointerTrail(pointerTrailRef.current.slice())
@@ -659,6 +712,7 @@ export function LessonPage({
             activeTool={effectiveTool}
             activeColor={activeColor}
             activeWidth={activeWidth}
+            activeLineDash={activeLineDash}
             activeFontSize={activeFontSize}
             activeFontFamily={activeFontFamily}
             boardState={boardState}
@@ -707,6 +761,21 @@ export function LessonPage({
 
       {showShortcuts && <ShortcutsModal onClose={() => setShowShortcuts(false)} />}
       {showInvite && <InviteLinkModal lessonId={lessonId} onClose={() => setShowInvite(false)} />}
+      {showManim && (
+        <ManimLibraryModal
+          onInsertGif={(url, width, height) => {
+            boardState.addGif(currentPageId, {
+              id: crypto.randomUUID(),
+              gifUrl: url,
+              x: 100, y: 100,
+              width, height,
+            })
+            bump()
+            setShowManim(false)
+          }}
+          onClose={() => setShowManim(false)}
+        />
+      )}
     </div>
   )
 }
