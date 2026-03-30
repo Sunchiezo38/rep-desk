@@ -552,6 +552,63 @@ export function Board({
     [activeFontSize, activeFontFamily, activeColor, boardState, currentPageId, bump, scale, onToolChange, onBoardEvent],
   )
 
+  // ── Edit existing text (double-click) ──
+  const editTextInput = useCallback(
+    (textObj: { id: string; text: string; x: number; y: number; fontSize: number; color: string; fontFamily: string }) => {
+      const container = document.querySelector('[data-board-container]')
+      if (!container) return
+
+      container.querySelectorAll('.board-text-input').forEach(el => el.remove())
+
+      const ta = document.createElement('textarea')
+      ta.className = 'board-text-input'
+      ta.value = textObj.text
+      ta.style.cssText = `
+        position:absolute;
+        left:${textObj.x * scale}px;
+        top:${textObj.y * scale}px;
+        font-size:${textObj.fontSize * scale}px;
+        color:${textObj.color};
+        background:rgba(255,255,255,0.95);
+        border:2px solid #3b82f6;
+        outline:none;
+        resize:both;
+        font-family:${textObj.fontFamily || 'sans-serif'};
+        line-height:1.4;
+        min-width:${150 * scale}px;
+        min-height:${textObj.fontSize * 2.5 * scale}px;
+        padding:${6 * scale}px ${8 * scale}px;
+        z-index:20;
+        border-radius:4px;
+        box-shadow:0 2px 8px rgba(0,0,0,0.15);
+      `
+      container.appendChild(ta)
+      setTextareaOpen(true)
+      requestAnimationFrame(() => { ta.focus(); ta.select() })
+
+      let done = false
+      const submit = () => {
+        if (done) return
+        done = true
+        setTextareaOpen(false)
+        const value = ta.value.trim()
+        if (value) {
+          boardState.updateTextContent(currentPageId, textObj.id, value)
+          bump()
+        }
+        if (ta.parentNode) ta.remove()
+      }
+
+      ta.addEventListener('keydown', e => {
+        e.stopPropagation()
+        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit() }
+        if (e.key === 'Escape') { done = true; ta.remove(); setTextareaOpen(false) }
+      })
+      ta.addEventListener('blur', () => { if (!done) submit() })
+    },
+    [boardState, currentPageId, bump, scale],
+  )
+
   // ── Erase stroke at position ──
   const eraseAtPos = useCallback(
     (e: Konva.KonvaEventObject<PointerEvent>) => {
@@ -970,6 +1027,9 @@ export function Board({
                     draggable={canDrag}
                     onClick={() => {
                       if (activeTool === 'select') setSelectedId(t.id)
+                    }}
+                    onDblClick={() => {
+                      if (activeTool === 'select') editTextInput(t)
                     }}
                     onDragEnd={e =>
                       boardState.updateTextPosition(

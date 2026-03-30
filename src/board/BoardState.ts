@@ -171,6 +171,11 @@ export class BoardState {
     if (t) { t.x = x; t.y = y }
   }
 
+  updateTextContent(pageId: string, id: string, newText: string): void {
+    const t = this.getPage(pageId)?.texts.find(t => t.id === id)
+    if (t) { t.text = newText }
+  }
+
   // ── LaTeX ──
   addLatex(pageId: string, obj: LatexObject, skipUndo = false): void {
     const page = this.getPage(pageId)
