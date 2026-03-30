@@ -28,6 +28,24 @@ type View = 'landing' | 'dashboard' | 'lesson' | 'conspectus' | 'replay' | 'prof
 export function App() {
   const urlParams = getUrlParams()
 
+  // Mobile fallback for board (landing works on mobile)
+  if (window.innerWidth < 768 && (urlParams.lesson || urlParams.role === 'student')) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-white p-8 text-center">
+        <div className="mb-4 text-5xl">📱</div>
+        <h1 className="mb-3 text-xl font-bold text-gray-800">Rep Desk</h1>
+        <p className="mb-6 text-gray-500">Доска работает на компьютере или планшете. Откройте на устройстве с большим экраном.</p>
+        <div className="rounded-lg bg-blue-50 p-4 text-sm text-blue-700">
+          <p className="mb-1 font-medium">Ваша ссылка:</p>
+          <p className="break-all font-mono text-xs">{window.location.href}</p>
+          <button onClick={() => { navigator.clipboard.writeText(window.location.href) }} className="mt-2 rounded bg-blue-500 px-3 py-1 text-xs text-white">
+            Копировать ссылку
+          </button>
+        </div>
+      </div>
+    )
+  }
+
   // Student join route
   if (urlParams.role === 'student') {
     const lessonId = urlParams.lesson ?? 'demo'
