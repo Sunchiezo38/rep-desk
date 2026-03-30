@@ -36,7 +36,7 @@ const SHAPE_TOOLS: { id: Tool; icon: React.ReactNode; title: string }[] = [
   { id: 'annotate', icon: <CheckCircle2 size={16} />, title: 'Пометка (A)' },
 ]
 
-const COLORS = [
+const PEN_COLORS = [
   '#000000',
   '#E53935',
   '#1E88E5',
@@ -45,6 +45,15 @@ const COLORS = [
   '#757575',
   '#FFFFFF',
   '#8E24AA',
+]
+
+const HIGHLIGHTER_COLORS = [
+  '#FFE066',
+  '#A8E6CF',
+  '#FFB3BA',
+  '#BAE1FF',
+  '#FFDAB9',
+  '#E8D5F5',
 ]
 
 const WIDTHS = [
@@ -160,7 +169,7 @@ export const Toolbar = React.memo(function Toolbar({
       <Divider />
 
       <div className="grid grid-cols-2 gap-1.5">
-        {COLORS.map(color => (
+        {(activeTool === 'highlighter' ? HIGHLIGHTER_COLORS : PEN_COLORS).map(color => (
           <button
             key={color}
             className={`h-5 w-5 rounded-full transition-shadow ${
