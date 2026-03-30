@@ -339,7 +339,8 @@ export class BoardState {
     const shape = this.getPage(pageId)?.shapes.find(s => s.id === id)
     if (!shape) return
     switch (shape.shapeType) {
-      case 'line': {
+      case 'line':
+      case 'arrow': {
         const p = shape.params as import('./types').LineParams
         p.x1 += dx; p.y1 += dy; p.x2 += dx; p.y2 += dy
         break

@@ -7,6 +7,7 @@ import {
   Type,
   FunctionSquare,
   Minus,
+  MoveRight,
   Circle,
   Square,
   Undo2,
@@ -29,6 +30,7 @@ const TOOLS: { id: Tool; icon: React.ReactNode; title: string }[] = [
 
 const SHAPE_TOOLS: { id: Tool; icon: React.ReactNode; title: string }[] = [
   { id: 'line', icon: <Minus size={16} />, title: 'Линия (L)' },
+  { id: 'arrow', icon: <MoveRight size={16} />, title: 'Стрелка (A)' },
   { id: 'circle', icon: <Circle size={16} />, title: 'Круг (C)' },
   { id: 'rect', icon: <Square size={16} />, title: 'Прямоугольник (R)' },
   { id: 'graph', icon: <LineChart size={16} />, title: 'График (G)' },
@@ -125,9 +127,9 @@ export const Toolbar = React.memo(function Toolbar({
   shapeFill,
   onShapeFillChange,
 }: ToolbarProps) {
-  const showThickness = ['pen', 'highlighter', 'line', 'circle', 'rect'].includes(activeTool)
+  const showThickness = ['pen', 'highlighter', 'line', 'arrow', 'circle', 'rect'].includes(activeTool)
   const showFontSize = activeTool === 'text'
-  const showLineDash = ['line', 'circle', 'rect'].includes(activeTool)
+  const showLineDash = ['line', 'arrow', 'circle', 'rect'].includes(activeTool)
   const showEraserSize = activeTool === 'eraser'
 
   return (

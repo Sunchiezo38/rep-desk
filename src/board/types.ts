@@ -1,6 +1,6 @@
-export type Tool = 'select' | 'pen' | 'highlighter' | 'eraser' | 'text' | 'latex' | 'line' | 'circle' | 'rect' | 'graph' | 'image' | 'annotate'
+export type Tool = 'select' | 'pen' | 'highlighter' | 'eraser' | 'text' | 'latex' | 'line' | 'arrow' | 'circle' | 'rect' | 'graph' | 'image' | 'annotate'
 export type GridType = 'grid' | 'blank'
-export type ShapeType = 'line' | 'circle' | 'rect'
+export type ShapeType = 'line' | 'arrow' | 'circle' | 'rect'
 
 export interface Stroke {
   id: string

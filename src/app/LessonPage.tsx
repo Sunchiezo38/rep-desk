@@ -503,7 +503,7 @@ export function LessonPage({
       const toolMap: Record<string, Tool> = {
         v: 'select', b: 'pen', h: 'highlighter', e: 'eraser', t: 'text',
         f: 'latex', l: 'line', c: 'circle', r: 'rect',
-        g: 'graph', i: 'image', a: 'annotate',
+        g: 'graph', i: 'image', a: 'arrow',
       }
       const key = e.key.toLowerCase()
       if (toolMap[key]) { setActiveTool(toolMap[key]); return }

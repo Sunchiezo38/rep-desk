@@ -1,5 +1,5 @@
 import React, { useRef, useState, useCallback, useEffect, useMemo } from 'react'
-import { Stage, Layer, Rect, Line, Circle, Text as KonvaText, Shape, Group } from 'react-konva'
+import { Stage, Layer, Rect, Line, Arrow, Circle, Text as KonvaText, Shape, Group } from 'react-konva'
 import type Konva from 'konva'
 import katex from 'katex'
 import type { BoardState } from './BoardState'
@@ -69,6 +69,7 @@ function getCursorForTool(tool: string, spaceHeld: boolean): string {
     case 'text': return 'default'
     case 'latex': return 'crosshair'
     case 'line': return 'crosshair'
+    case 'arrow': return 'crosshair'
     case 'circle': return 'crosshair'
     case 'rect': return 'crosshair'
     default: return 'default'
@@ -249,6 +250,7 @@ function ShapeNode({
     let dy: number
     switch (shape.shapeType) {
       case 'line':
+      case 'arrow':
         dx = e.target.x()
         dy = e.target.y()
         e.target.position({ x: 0, y: 0 })
@@ -294,6 +296,18 @@ function ShapeNode({
         />
       )
     }
+    case 'arrow': {
+      const p = shape.params as LineParams
+      return (
+        <Arrow
+          points={[p.x1, p.y1, p.x2, p.y2]}
+          fill={shape.color}
+          pointerLength={10}
+          pointerWidth={8}
+          {...common}
+        />
+      )
+    }
     case 'circle': {
       const p = shape.params as CircleParams
       return <Circle x={p.cx} y={p.cy} radius={p.radius} fill={fillColor} {...common} />
@@ -334,6 +348,16 @@ function ShapePreview({
         <Line
           points={[start.x, start.y, end.x, end.y]}
           lineCap="round"
+          {...common}
+        />
+      )
+    case 'arrow':
+      return (
+        <Arrow
+          points={[start.x, start.y, end.x, end.y]}
+          fill={color}
+          pointerLength={10}
+          pointerWidth={8}
           {...common}
         />
       )
@@ -711,6 +735,7 @@ export function Board({
 
     switch (tool) {
       case 'line':
+      case 'arrow':
         params = { x1: s.x, y1: s.y, x2: e.x, y2: e.y }
         break
       case 'circle': {
@@ -739,7 +764,7 @@ export function Board({
 
     const shape = {
       id: crypto.randomUUID(),
-      shapeType: tool as 'line' | 'circle' | 'rect',
+      shapeType: tool as 'line' | 'arrow' | 'circle' | 'rect',
       params,
       color: shapeColor.current,
       width: shapeWidthRef.current,
@@ -833,6 +858,7 @@ export function Board({
           eraseAtPos(e)
           break
         case 'line':
+        case 'arrow':
         case 'circle':
         case 'rect':
           isDrawingShape.current = true
@@ -874,7 +900,7 @@ export function Board({
           const s = shapeStart.current
           const dx = pos.x - s.x
           const dy = pos.y - s.y
-          if (shapeTool.current === 'line') {
+          if (shapeTool.current === 'line' || shapeTool.current === 'arrow') {
             const angle = Math.atan2(dy, dx)
             const snap = Math.round(angle / (Math.PI / 4)) * (Math.PI / 4)
             const dist = Math.hypot(dx, dy)
