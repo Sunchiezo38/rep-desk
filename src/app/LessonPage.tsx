@@ -10,6 +10,7 @@ import { ReplayRecorder } from '../board/replay/ReplayRecorder'
 import { InviteLinkModal } from '../shared/InviteLinkModal'
 import { showToast } from '../shared/Toast'
 import { NotesPanel } from '../shared/NotesPanel'
+import { ContextMenu } from '../shared/ContextMenu'
 import { TouchHandler } from '../board/input/TouchHandler'
 import { useTheme } from '../shared/ThemeProvider'
 import { ManimLibraryModal } from '../board/manim/ManimLibraryModal'
@@ -72,6 +73,7 @@ export function LessonPage({
   const [showInvite, setShowInvite] = useState(false)
   const [showManim, setShowManim] = useState(false)
   const [showNotebookModal, setShowNotebookModal] = useState(false)
+  const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null)
   const [isRecording, setIsRecording] = useState(false)
   const [pointerMode, setPointerMode] = useState(false)
   const [showNotes, setShowNotes] = useState(false)
@@ -700,6 +702,11 @@ export function LessonPage({
           if (pointerTrailRef.current.length > 40) pointerTrailRef.current = pointerTrailRef.current.slice(-40)
           setPointerTrail(pointerTrailRef.current.slice())
         } : undefined}
+        onContextMenu={e => {
+          if (readOnly) return
+          e.preventDefault()
+          setContextMenu({ x: e.clientX, y: e.clientY })
+        }}
         onDragOver={e => e.preventDefault()}
         onDrop={e => {
           e.preventDefault()
@@ -766,6 +773,19 @@ export function LessonPage({
 
       {showShortcuts && <ShortcutsModal onClose={() => setShowShortcuts(false)} />}
       {showInvite && <InviteLinkModal lessonId={lessonId} onClose={() => setShowInvite(false)} />}
+      {contextMenu && (
+        <ContextMenu
+          x={contextMenu.x}
+          y={contextMenu.y}
+          items={[
+            { id: 'text', icon: '📝', label: 'Вставить текст', shortcut: 'T', onClick: () => setActiveTool('text') },
+            { id: 'latex', icon: '∑', label: 'Вставить формулу', shortcut: 'F', onClick: () => setActiveTool('latex') },
+            { id: 'image', icon: '🖼️', label: 'Вставить изображение', shortcut: 'I', onClick: handleImageImport },
+            { id: 'notebook', icon: '📄', label: 'Создать тетрадку', onClick: () => setShowNotebookModal(true) },
+          ]}
+          onClose={() => setContextMenu(null)}
+        />
+      )}
       {showNotebookModal && (
         <NotebookModal
           onInsert={(w, h, bg) => {
