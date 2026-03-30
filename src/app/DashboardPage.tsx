@@ -4,8 +4,8 @@ import { loadMetrics } from '../board/analytics/LessonAnalytics'
 
 const STATUS_STYLES: Record<string, string> = {
   draft: 'bg-gray-100 text-gray-600',
-  active: 'bg-green-100 text-green-700',
-  completed: 'bg-blue-100 text-blue-700',
+  active: 'bg-green-100 text-green-700 animate-pulse',
+  completed: 'bg-emerald-100 text-emerald-700',
 }
 const STATUS_LABELS: Record<string, string> = {
   draft: 'Черновик',
@@ -64,15 +64,16 @@ export function DashboardPage({
 
         {lessons.length === 0 ? (
           <div className="rounded-lg p-16 text-center" style={{ backgroundColor: 'var(--bg-card)', boxShadow: 'var(--shadow)' }}>
-            <p className="text-lg font-medium" style={{ color: 'var(--text-muted)' }}>Нет уроков</p>
+            <div className="mb-4 text-5xl">📝</div>
+            <p className="text-lg font-medium" style={{ color: 'var(--text-primary)' }}>Создайте первый урок</p>
             <p className="mt-2 text-sm" style={{ color: 'var(--text-muted)' }}>
-              Создайте первый урок, чтобы начать!
+              Тетрадная доска, запись, формулы — всё в одном месте
             </p>
             <button
-              className="mt-6 rounded-lg bg-blue-500 px-6 py-2.5 text-sm font-medium text-white hover:bg-blue-600"
+              className="mt-6 rounded-lg bg-blue-500 px-6 py-2.5 text-sm font-medium text-white shadow hover:bg-blue-600"
               onClick={handleCreate}
             >
-              Создать первый урок
+              + Новый урок
             </button>
           </div>
         ) : (
@@ -170,14 +171,13 @@ function LessonCard({
             {lesson.status === 'active' ? 'Продолжить' : 'Начать'}
           </button>
         )}
-        {lesson.status === 'draft' && (
-          <button
-            className="rounded px-3 py-1.5 text-xs text-red-500 hover:bg-red-50"
-            onClick={onDelete}
-          >
-            Удалить
-          </button>
-        )}
+        <button
+          className="rounded px-3 py-1.5 text-xs text-red-500 hover:bg-red-50"
+          onClick={onDelete}
+          title="Удалить урок"
+        >
+          &times;
+        </button>
       </div>
     </div>
   )
