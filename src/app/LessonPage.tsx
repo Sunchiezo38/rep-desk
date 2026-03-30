@@ -560,57 +560,24 @@ export function LessonPage({
             {theme === 'light' ? '\uD83C\uDF19' : '\u2600\uFE0F'}
           </button>
         </div>
-        <span className="text-sm text-gray-500">{lessonTitle || 'Без названия'}</span>
-        <div className="flex items-center gap-2">
-          <button
-            className="rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-500 hover:bg-gray-200"
-            onClick={() => setZoomLevel(100)}
-            title="Сбросить зум"
-          >
-            {zoomLevel}%
-          </button>
+        <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>{lessonTitle || 'Без названия'}</span>
+        <div className="flex items-center gap-1.5">
           {!readOnly && (
             <>
-              <button
-                className="rounded px-2 py-1 text-xs text-gray-600 hover:bg-gray-100"
-                onClick={handleManualSave}
-                title="Сохранить"
-              >
-                Save
+              <button className="rounded px-2 py-1 text-xs hover:bg-gray-100" style={{ color: 'var(--text-secondary)' }} onClick={handleManualSave} title="Сохранить (Ctrl+S)">
+                💾{' '}
+                <span className={`text-[10px] ${saveStatus === 'saved' ? '' : saveStatus === 'saving' ? 'animate-pulse text-amber-500' : 'text-red-500'}`}>
+                  {saveStatus === 'saved' ? '✓' : saveStatus === 'saving' ? '⏳' : '!'}
+                </span>
               </button>
-              <button
-                className={`rounded px-2 py-1 text-xs ${showNotes ? 'bg-amber-100 text-amber-700' : 'text-gray-600 hover:bg-gray-100'}`}
-                onClick={() => setShowNotes(n => !n)}
-                title="Заметки"
-              >
-                Notes
-              </button>
-              <span className={`text-[10px] ${saveStatus === 'saved' ? 'text-gray-400' : saveStatus === 'saving' ? 'animate-pulse text-amber-500' : 'text-red-500'}`}>
-                {saveStatus === 'saved' ? 'OK' : saveStatus === 'saving' ? '...' : '!'}
-              </span>
-              <button
-                className="rounded px-2 py-1 text-xs text-blue-600 hover:bg-blue-50"
-                onClick={() => setShowInvite(true)}
-                title="Пригласить ученика"
-              >
-                Пригласить
-              </button>
-              <button
-                className="rounded px-2 py-1 text-xs text-purple-600 hover:bg-purple-50"
-                onClick={() => setShowManim(true)}
-                title="Manim анимации"
-              >
-                Manim
-              </button>
+              <span className="text-gray-300">|</span>
+              <button className="rounded px-2 py-1 text-xs text-blue-600 hover:bg-blue-50" onClick={() => setShowInvite(true)} title="Пригласить ученика">🔗</button>
+              <button className={`rounded px-2 py-1 text-xs ${showNotes ? 'bg-amber-100 text-amber-700' : ''} hover:bg-gray-100`} style={{ color: showNotes ? undefined : 'var(--text-secondary)' }} onClick={() => setShowNotes(n => !n)} title="Заметки">📝</button>
+              <button className="rounded px-2 py-1 text-xs text-purple-600 hover:bg-purple-50" onClick={() => setShowManim(true)} title="Manim анимации">🎬</button>
+              <span className="text-gray-300">|</span>
             </>
           )}
-          <button
-            className="rounded px-2 py-1 text-xs text-gray-600 hover:bg-gray-100"
-            onClick={handleExport}
-            title="Export PNG"
-          >
-            Export
-          </button>
+          <button className="rounded px-2 py-1 text-xs hover:bg-gray-100" style={{ color: 'var(--text-secondary)' }} onClick={handleExport} title="Экспорт PNG">📥</button>
           {!readOnly && onEndLesson && (
             <button
               className="rounded bg-red-500 px-3 py-1 text-xs font-medium text-white hover:bg-red-600"
