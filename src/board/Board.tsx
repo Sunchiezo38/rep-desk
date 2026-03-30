@@ -795,6 +795,9 @@ export function Board({
     return () => window.removeEventListener('pointerup', handleUp)
   }, [finishPenStroke, finishShape])
 
+  // ── Clipboard for copy/paste ──
+  const clipboard = useRef<{ strokes: typeof strokes; texts: typeof texts; latexObjects: typeof latexObjects; annotations: typeof annotations } | null>(null)
+
   // ── Delete / Escape for selected objects ──
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
@@ -805,6 +808,50 @@ export function Board({
         return
       if (e.key === 'Escape') {
         setSelectedId(null)
+        setSelectedIds([])
+        return
+      }
+      // Copy
+      if ((e.ctrlKey || e.metaKey) && e.key === 'c' && (selectedId || selectedIds.length > 0)) {
+        e.preventDefault()
+        const page = boardState.getPage(currentPageId)
+        if (!page) return
+        const ids = selectedIds.length > 0 ? selectedIds : [selectedId!]
+        clipboard.current = {
+          strokes: page.strokes.filter(s => ids.includes(s.id)),
+          texts: page.texts.filter(t => ids.includes(t.id)),
+          latexObjects: page.latexObjects.filter(o => ids.includes(o.id)),
+          annotations: page.annotations.filter(a => ids.includes(a.id)),
+        }
+        return
+      }
+      // Paste
+      if ((e.ctrlKey || e.metaKey) && e.key === 'v' && clipboard.current) {
+        e.preventDefault()
+        const page = boardState.getPage(currentPageId)
+        if (!page) return
+        const cb = clipboard.current
+        for (const s of cb.strokes) {
+          boardState.addStroke(currentPageId, { ...s, id: crypto.randomUUID(), points: s.points.map((p, i) => p + (i % 2 === 0 ? 20 : 20)) })
+        }
+        for (const t of cb.texts) boardState.addText(currentPageId, { ...t, id: crypto.randomUUID(), x: t.x + 20, y: t.y + 20 })
+        for (const o of cb.latexObjects) boardState.addLatex(currentPageId, { ...o, id: crypto.randomUUID(), x: o.x + 20, y: o.y + 20 })
+        for (const a of cb.annotations) boardState.addAnnotation(currentPageId, { ...a, id: crypto.randomUUID(), x: a.x + 20, y: a.y + 20 })
+        bump()
+        return
+      }
+      // Duplicate
+      if ((e.ctrlKey || e.metaKey) && e.key === 'd' && (selectedId || selectedIds.length > 0)) {
+        e.preventDefault()
+        const page = boardState.getPage(currentPageId)
+        if (!page) return
+        const ids = selectedIds.length > 0 ? selectedIds : [selectedId!]
+        for (const s of page.strokes.filter(s => ids.includes(s.id))) {
+          boardState.addStroke(currentPageId, { ...s, id: crypto.randomUUID(), points: s.points.map((p, i) => p + (i % 2 === 0 ? 20 : 20)) })
+        }
+        for (const t of page.texts.filter(t => ids.includes(t.id))) boardState.addText(currentPageId, { ...t, id: crypto.randomUUID(), x: t.x + 20, y: t.y + 20 })
+        for (const o of page.latexObjects.filter(o => ids.includes(o.id))) boardState.addLatex(currentPageId, { ...o, id: crypto.randomUUID(), x: o.x + 20, y: o.y + 20 })
+        bump()
         return
       }
       // Multi-delete
