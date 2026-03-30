@@ -14,6 +14,49 @@ import type {
 import { LatexModal } from './LatexModal'
 import { GraphModal, evaluateExpression } from './GraphModal'
 
+// ── Douglas-Peucker point simplification ──
+
+function simplifyPoints(points: number[], tolerance = 1.5): number[] {
+  const len = points.length / 2
+  if (len <= 3) return points
+
+  function perpendicularDistance(px: number, py: number, ax: number, ay: number, bx: number, by: number): number {
+    const dx = bx - ax
+    const dy = by - ay
+    const lengthSq = dx * dx + dy * dy
+    if (lengthSq === 0) return Math.hypot(px - ax, py - ay)
+    const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / lengthSq))
+    return Math.hypot(px - (ax + t * dx), py - (ay + t * dy))
+  }
+
+  function simplify(start: number, end: number, result: boolean[]): void {
+    let maxDist = 0
+    let maxIdx = start
+    const ax = points[start * 2], ay = points[start * 2 + 1]
+    const bx = points[end * 2], by = points[end * 2 + 1]
+    for (let i = start + 1; i < end; i++) {
+      const d = perpendicularDistance(points[i * 2], points[i * 2 + 1], ax, ay, bx, by)
+      if (d > maxDist) { maxDist = d; maxIdx = i }
+    }
+    if (maxDist > tolerance) {
+      result[maxIdx] = true
+      simplify(start, maxIdx, result)
+      simplify(maxIdx, end, result)
+    }
+  }
+
+  const keep = new Array(len).fill(false)
+  keep[0] = true
+  keep[len - 1] = true
+  simplify(0, len - 1, keep)
+
+  const out: number[] = []
+  for (let i = 0; i < len; i++) {
+    if (keep[i]) { out.push(points[i * 2], points[i * 2 + 1]) }
+  }
+  return out
+}
+
 // ── Cursor helper (top-level, no re-creation) ──
 
 function getCursorForTool(tool: string, spaceHeld: boolean): string {
@@ -636,9 +679,10 @@ export function Board({
     const pts = penPoints.current
     if (pts.length === 2) pts.push(pts[0] + 0.1, pts[1] + 0.1)
     if (pts.length >= 4) {
+      const simplified = simplifyPoints(pts.slice(), 1.5)
       const stroke = {
         id: crypto.randomUUID(),
-        points: pts.slice(),
+        points: simplified,
         color: penColor.current,
         width: penWidth.current,
         isHighlighter: activeTool === 'highlighter' || undefined,
