@@ -25,6 +25,13 @@ export function LandingPage({ onStart }: { onStart: (lessonId: string) => void }
         </div>
       </header>
 
+      {/* Target audience */}
+      <section className="mx-auto max-w-5xl px-6 mb-12 text-center">
+        <p className="inline-block rounded-full px-5 py-2 text-sm font-medium" style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--accent)' }}>
+          Для репетиторов по математике 5–11 класс, подготовка к ОГЭ и ЕГЭ
+        </p>
+      </section>
+
       {/* Problem → Solution */}
       <section className="mx-auto max-w-5xl px-6 mb-20">
         <div className="grid gap-12 md:grid-cols-2">
@@ -103,9 +110,9 @@ export function LandingPage({ onStart }: { onStart: (lessonId: string) => void }
       </section>
 
       {/* Footer */}
-      <footer className="mx-auto flex max-w-5xl items-center justify-between px-6 py-8 text-sm text-[color:var(--text-muted)]">
+      <footer className="mx-auto flex max-w-5xl items-center justify-between px-6 py-8 text-sm" style={{ color: 'var(--text-muted)' }}>
         <span>Rep Desk &copy; {new Date().getFullYear()}</span>
-        <span>Сделано для репетиторов</span>
+        <span>Обратная связь: repdesk@example.com</span>
       </footer>
     </div>
   )
