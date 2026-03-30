@@ -283,8 +283,28 @@ export function LessonPage({
     const handleWheel = (e: WheelEvent) => {
       if (e.ctrlKey) {
         e.preventDefault()
-        const delta = e.deltaY > 0 ? -10 : 10
-        setZoomLevel(prev => Math.min(200, Math.max(25, prev + delta)))
+        const container = scrollContainerRef.current
+        if (!container) return
+        const rect = container.getBoundingClientRect()
+        const cursorXInContainer = e.clientX - rect.left
+        const cursorYInContainer = e.clientY - rect.top
+
+        setZoomLevel(prev => {
+          const oldScale = prev / 100
+          const delta = e.deltaY > 0 ? -10 : 10
+          const next = Math.min(200, Math.max(25, prev + delta))
+          const newScale = next / 100
+
+          // Keep cursor position stable
+          const boardX = (container.scrollLeft + cursorXInContainer) / oldScale
+          const boardY = (container.scrollTop + cursorYInContainer) / oldScale
+          requestAnimationFrame(() => {
+            container.scrollLeft = boardX * newScale - cursorXInContainer
+            container.scrollTop = boardY * newScale - cursorYInContainer
+          })
+
+          return next
+        })
       }
     }
     document.addEventListener('wheel', handleWheel, { passive: false })
