@@ -77,6 +77,7 @@ export function LessonPage({
   const [activeFontSize, setActiveFontSize] = useState(20)
   const [activeFontFamily, setActiveFontFamily] = useState('sans-serif')
   const [activeLineDash, setActiveLineDash] = useState<number[]>([])
+  const [eraserSize, setEraserSize] = useState(20)
   const [isSpaceHeld, setIsSpaceHeld] = useState(false)
   const [zoomLevel, setZoomLevel] = useState(100)
   const [, setVersion] = useState(0)
@@ -623,6 +624,8 @@ export function LessonPage({
           onImageImport={handleImageImport}
           activeLineDash={activeLineDash}
           onLineDashChange={setActiveLineDash}
+          eraserSize={eraserSize}
+          onEraserSizeChange={setEraserSize}
         />
       </div>
 
@@ -680,6 +683,7 @@ export function LessonPage({
             activeColor={activeColor}
             activeWidth={activeWidth}
             activeLineDash={activeLineDash}
+            eraserSize={eraserSize}
             activeFontSize={activeFontSize}
             activeFontFamily={activeFontFamily}
             boardState={boardState}

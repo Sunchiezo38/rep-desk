@@ -79,6 +79,11 @@ interface ToolbarProps {
   onUndo: () => void
   onRedo: () => void
   onExport: () => void
+  onImageImport?: () => void
+  activeLineDash?: number[]
+  onLineDashChange?: (dash: number[]) => void
+  eraserSize?: number
+  onEraserSizeChange?: (size: number) => void
 }
 
 export const Toolbar = React.memo(function Toolbar({
@@ -97,12 +102,19 @@ export const Toolbar = React.memo(function Toolbar({
   onUndo,
   onRedo,
   onExport,
+  onImageImport,
+  activeLineDash,
+  onLineDashChange,
+  eraserSize,
+  onEraserSizeChange,
 }: ToolbarProps) {
   const showThickness = ['pen', 'highlighter', 'line', 'circle', 'rect'].includes(activeTool)
   const showFontSize = activeTool === 'text'
+  const showLineDash = ['line', 'circle', 'rect'].includes(activeTool)
+  const showEraserSize = activeTool === 'eraser'
 
   return (
-    <div className="flex h-full w-14 flex-col items-center gap-1.5 overflow-y-auto border-r border-gray-300 bg-white py-3">
+    <div className="flex h-full w-14 flex-col items-center gap-1.5 overflow-y-auto py-3" style={{ borderRight: '1px solid var(--border)', backgroundColor: 'var(--bg-toolbar)', color: 'var(--text-primary)' }}>
       {TOOLS.map(t => (
         <ToolBtn
           key={t.id}
@@ -121,7 +133,13 @@ export const Toolbar = React.memo(function Toolbar({
           icon={t.icon}
           title={t.title}
           active={activeTool === t.id}
-          onClick={() => onToolChange(t.id)}
+          onClick={() => {
+            if (t.id === 'image' && onImageImport) {
+              onImageImport()
+            } else {
+              onToolChange(t.id)
+            }
+          }}
         />
       ))}
 
@@ -158,6 +176,43 @@ export const Toolbar = React.memo(function Toolbar({
                 className="rounded-full bg-gray-700"
                 style={{ width: 24, height: w.height }}
               />
+            </button>
+          ))}
+        </div>
+      )}
+
+      {showEraserSize && onEraserSizeChange && (
+        <div className="flex flex-col items-center gap-1">
+          <span className="text-[9px]" style={{ color: 'var(--text-muted)' }}>{eraserSize}px</span>
+          <input
+            type="range"
+            min={5}
+            max={50}
+            value={eraserSize ?? 20}
+            onChange={e => onEraserSizeChange(Number(e.target.value))}
+            className="w-10 accent-blue-500"
+            style={{ writingMode: 'vertical-lr' as never, height: 60 }}
+            title="Размер ластика"
+          />
+        </div>
+      )}
+
+      {showLineDash && onLineDashChange && (
+        <div className="flex flex-col gap-1.5">
+          {([
+            { dash: [] as number[], label: '───' },
+            { dash: [8, 4], label: '- - -' },
+            { dash: [2, 4], label: '· · ·' },
+          ] as const).map(d => (
+            <button
+              key={d.label}
+              className={`flex h-6 w-10 items-center justify-center rounded text-[10px] transition-colors ${
+                JSON.stringify(activeLineDash ?? []) === JSON.stringify(d.dash) ? 'bg-blue-100 text-blue-700' : 'text-gray-500 hover:bg-gray-100'
+              }`}
+              onClick={() => onLineDashChange([...d.dash])}
+              title={d.label}
+            >
+              {d.label}
             </button>
           ))}
         </div>

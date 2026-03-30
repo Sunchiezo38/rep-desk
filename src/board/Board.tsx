@@ -320,6 +320,7 @@ interface BoardProps {
   activeColor: string
   activeWidth: number
   activeLineDash?: number[]
+  eraserSize?: number
   activeFontSize: number
   activeFontFamily: string
   boardState: BoardState
@@ -343,6 +344,7 @@ export function Board({
   activeColor,
   activeWidth,
   activeLineDash,
+  eraserSize = 20,
   activeFontSize,
   activeFontFamily,
   boardState,
@@ -1156,7 +1158,7 @@ export function Board({
               <Circle
                 x={eraserPos.x}
                 y={eraserPos.y}
-                radius={12}
+                radius={eraserSize / 2}
                 stroke="#888"
                 strokeWidth={1}
                 opacity={0.6}
