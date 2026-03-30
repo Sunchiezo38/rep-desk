@@ -63,6 +63,7 @@ export function LessonPage({
   const [activeLineDash, setActiveLineDash] = useState<number[]>([])
   const [eraserSize, setEraserSize] = useState(20)
   const [shapeFill, setShapeFill] = useState(false)
+  const [annotationType, setAnnotationType] = useState<'check' | 'cross' | 'question' | 'star' | 'warning'>('check')
   const [isSpaceHeld, setIsSpaceHeld] = useState(false)
   const [zoomLevel, setZoomLevel] = useState(100)
   const [, setVersion] = useState(0)
@@ -655,6 +656,8 @@ export function LessonPage({
           onAddNotebook={() => setShowNotebookModal(true)}
           shapeFill={shapeFill}
           onShapeFillChange={setShapeFill}
+          annotationType={annotationType}
+          onAnnotationTypeChange={t => setAnnotationType(t as typeof annotationType)}
         />
       </div>
 
@@ -714,6 +717,7 @@ export function LessonPage({
             activeLineDash={activeLineDash}
             eraserSize={eraserSize}
             shapeFill={shapeFill}
+            annotationType={annotationType}
             activeFontSize={activeFontSize}
             activeFontFamily={activeFontFamily}
             boardState={boardState}

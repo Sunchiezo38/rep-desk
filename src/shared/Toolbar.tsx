@@ -100,6 +100,8 @@ interface ToolbarProps {
   onAddNotebook?: () => void
   shapeFill?: boolean
   onShapeFillChange?: (fill: boolean) => void
+  annotationType?: string
+  onAnnotationTypeChange?: (type: string) => void
 }
 
 export const Toolbar = React.memo(function Toolbar({
@@ -126,6 +128,8 @@ export const Toolbar = React.memo(function Toolbar({
   onAddNotebook,
   shapeFill,
   onShapeFillChange,
+  annotationType,
+  onAnnotationTypeChange,
 }: ToolbarProps) {
   const showThickness = ['pen', 'highlighter', 'line', 'arrow', 'circle', 'rect'].includes(activeTool)
   const showFontSize = activeTool === 'text'
@@ -226,6 +230,27 @@ export const Toolbar = React.memo(function Toolbar({
             style={{ writingMode: 'vertical-lr' as never, height: 60 }}
             title="Размер ластика"
           />
+        </div>
+      )}
+
+      {activeTool === 'annotate' && onAnnotationTypeChange && (
+        <div className="flex flex-col gap-1">
+          {([
+            { type: 'check', icon: '✓', title: 'Правильно' },
+            { type: 'cross', icon: '✗', title: 'Ошибка' },
+            { type: 'question', icon: '?', title: 'Подумай' },
+            { type: 'warning', icon: '!', title: 'Важно' },
+            { type: 'star', icon: '⭐', title: 'Отлично' },
+          ] as const).map(a => (
+            <button
+              key={a.type}
+              className={`flex h-7 w-10 items-center justify-center rounded text-sm transition-colors ${annotationType === a.type ? 'bg-blue-100' : 'hover:bg-gray-100'}`}
+              onClick={() => onAnnotationTypeChange(a.type)}
+              title={a.title}
+            >
+              {a.icon}
+            </button>
+          ))}
         </div>
       )}
 

@@ -400,6 +400,7 @@ interface BoardProps {
   onToolChange: (tool: Tool) => void
   onBoardEvent?: (eventType: string, payload: unknown) => void
   replayRecorder?: ReplayRecorder
+  annotationType?: 'check' | 'cross' | 'question' | 'star' | 'warning'
   teacherCursor?: { x: number; y: number } | null
   remoteCursors?: Array<{ role: string; name: string; x: number; y: number }>
   pointerTrail?: number[]
@@ -425,6 +426,7 @@ export function Board({
   onToolChange,
   onBoardEvent,
   replayRecorder,
+  annotationType = 'check',
   teacherCursor,
   remoteCursors,
   pointerTrail,
@@ -1016,10 +1018,10 @@ export function Board({
               const y = (e.clientY - rect.top) / scale
               boardState.addAnnotation(currentPageId, {
                 id: crypto.randomUUID(),
-                type: 'check',
+                type: annotationType,
                 x, y, size: 30,
               })
-              onBoardEvent?.('add_annotation', { x, y, type: 'check' })
+              onBoardEvent?.('add_annotation', { x, y, type: annotationType })
               bump()
             }}
           />
