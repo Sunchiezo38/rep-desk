@@ -1179,29 +1179,20 @@ export function Board({
           />
         ))}
 
-        {/* GIFs (Manim) as HTML overlays */}
+        {/* GIFs (Manim) as draggable HTML overlays */}
         {gifs.map(g => (
-          <div
+          <DraggableImage
             key={g.id}
-            style={{
-              position: 'absolute',
-              left: g.x * scale,
-              top: g.y * scale,
-              width: g.width * scale,
-              height: g.height * scale,
-              zIndex: 2,
-              pointerEvents: canDrag ? 'auto' : 'none',
-              cursor: canDrag ? 'grab' : 'default',
-              borderRadius: 8,
-              overflow: 'hidden',
-              boxShadow: '0 2px 12px rgba(0,0,0,0.1)',
-              border: selectedId === g.id ? '2px solid #3b82f6' : '1px solid #e2e8f0',
-              background: '#000',
+            img={{ id: g.id, dataUrl: g.gifUrl, x: g.x, y: g.y, width: g.width, height: g.height }}
+            scale={scale}
+            canDrag={canDrag}
+            selected={selectedId === g.id}
+            onSelect={() => { if (activeTool === 'select') setSelectedId(g.id) }}
+            onDrop={(x, y) => {
+              boardState.updateGifPosition(currentPageId, g.id, x, y)
+              bump()
             }}
-            onClick={() => { if (activeTool === 'select') setSelectedId(g.id) }}
-          >
-            <img src={g.gifUrl} alt="Animation" style={{ width: '100%', height: '100%', objectFit: 'contain' }} draggable={false} />
-          </div>
+          />
         ))}
       </div>
 
