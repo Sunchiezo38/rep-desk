@@ -130,7 +130,7 @@ export function ReplayPage({
     const pct = (e.clientX - rect.left) / rect.width
     const targetTime = pct * progress.total
     // Reset board state and replay up to target
-    boardState.deserialize({ pages: [{ id: boardState.getPages()[0].id, pageNumber: 1, gridType: 'grid', strokes: [], texts: [], latexObjects: [], shapes: [], graphs: [], annotations: [], images: [], voiceNotes: [], stickers: [], frames: [], gifs: [] }] })
+    boardState.deserialize({ pages: [{ id: boardState.getPages()[0].id, pageNumber: 1, gridType: 'grid', strokes: [], texts: [], latexObjects: [], shapes: [], graphs: [], annotations: [], images: [], voiceNotes: [], stickers: [], frames: [], gifs: [], notebooks: [] }] })
     playerRef.current?.seek(0)
     // Re-apply all events up to target
     for (const evt of events.current) {

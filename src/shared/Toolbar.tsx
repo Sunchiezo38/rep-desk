@@ -86,6 +86,7 @@ interface ToolbarProps {
   onLineDashChange?: (dash: number[]) => void
   eraserSize?: number
   onEraserSizeChange?: (size: number) => void
+  onAddNotebook?: () => void
 }
 
 export const Toolbar = React.memo(function Toolbar({
@@ -109,6 +110,7 @@ export const Toolbar = React.memo(function Toolbar({
   onLineDashChange,
   eraserSize,
   onEraserSizeChange,
+  onAddNotebook,
 }: ToolbarProps) {
   const showThickness = ['pen', 'highlighter', 'line', 'circle', 'rect'].includes(activeTool)
   const showFontSize = activeTool === 'text'
@@ -144,6 +146,16 @@ export const Toolbar = React.memo(function Toolbar({
           }}
         />
       ))}
+
+      {onAddNotebook && (
+        <button
+          className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-200"
+          onClick={onAddNotebook}
+          title="Тетрадка"
+        >
+          📄
+        </button>
+      )}
 
       <Divider />
 

@@ -40,6 +40,7 @@ export interface ShapeObject {
   params: ShapeParams
   color: string
   width: number
+  lineDash?: number[]
 }
 
 export interface GraphObject {
@@ -102,6 +103,15 @@ export interface GifObject {
   height: number
 }
 
+export interface NotebookObject {
+  id: string
+  x: number
+  y: number
+  width: number
+  height: number
+  background: 'grid' | 'lined' | 'blank'
+}
+
 export interface VoiceNote {
   id: string
   x: number
@@ -126,4 +136,5 @@ export interface Page {
   stickers: StickerObject[]
   frames: FrameObject[]
   gifs: GifObject[]
+  notebooks: NotebookObject[]
 }

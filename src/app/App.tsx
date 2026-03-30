@@ -90,7 +90,6 @@ function TeacherApp({
       if (lesson.status === 'draft') lessonManager.startLesson(id)
       setCurrentLessonId(id)
       setView('lesson')
-      audioRecorder.current.start()
     },
     [lessonManager],
   )
@@ -103,7 +102,6 @@ function TeacherApp({
       window.history.pushState({}, '', `/?lesson=${lessonId}`)
       setCurrentLessonId(lessonId)
       setView('lesson')
-      audioRecorder.current.start()
     },
     [lessonManager],
   )
@@ -172,6 +170,7 @@ function TeacherApp({
           lessonId={currentLessonId}
           lessonTitle={currentLesson?.title ?? 'Без названия'}
           readOnly={currentLesson?.status === 'completed'}
+          audioRecorder={audioRecorder.current}
           onBack={() => {
             audioRecorder.current.stop()
             window.history.pushState({}, '', '/')
@@ -217,6 +216,9 @@ function TeacherApp({
               profile.name = name
               localStorage.setItem('teacher_profile', JSON.stringify(profile))
             }
+            // Create demo lesson and open it
+            const demoId = crypto.randomUUID()
+            handleLandingStart(demoId)
           }}
         />
       )}

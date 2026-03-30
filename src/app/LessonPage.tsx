@@ -13,27 +13,11 @@ import { NotesPanel } from '../shared/NotesPanel'
 import { TouchHandler } from '../board/input/TouchHandler'
 import { useTheme } from '../shared/ThemeProvider'
 import { ManimLibraryModal } from '../board/manim/ManimLibraryModal'
+import { NotebookModal } from '../board/NotebookModal'
 import type { AudioRecorder } from '../audio/AudioRecorder'
 import type { Tool } from '../board/types'
 
-const TOOLBAR_WIDTH = 56
-
-function useBoardWidth(): number {
-  const [width, setWidth] = useState(() => computeWidth(window.innerWidth))
-  useEffect(() => {
-    const onResize = () => setWidth(computeWidth(window.innerWidth))
-    window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
-  }, [])
-  return width
-}
-
-function computeWidth(vw: number): number {
-  if (vw > 1400) return 1000
-  if (vw > 1200) return 900
-  if (vw > 900) return 800
-  return vw - TOOLBAR_WIDTH - 20
-}
+const BOARD_SIZE = 3000
 
 export function LessonPage({
   lessonId,
@@ -53,8 +37,8 @@ export function LessonPage({
   onViewConspectus?: () => void
 }) {
   const { theme, toggleTheme } = useTheme()
-  const boardWidth = useBoardWidth()
-  const boardHeight = Math.round(boardWidth * 3.75)
+  const boardWidth = 3000
+  const boardHeight = 3000
   const [boardState] = useState(() => {
     const bs = new BoardState()
     try {
@@ -85,6 +69,7 @@ export function LessonPage({
   const [showShortcuts, setShowShortcuts] = useState(false)
   const [showInvite, setShowInvite] = useState(false)
   const [showManim, setShowManim] = useState(false)
+  const [showNotebookModal, setShowNotebookModal] = useState(false)
   const [isRecording, setIsRecording] = useState(false)
   const [pointerMode, setPointerMode] = useState(false)
   const [showNotes, setShowNotes] = useState(false)
@@ -195,9 +180,9 @@ export function LessonPage({
   }, [readOnly, lessonId, boardState, currentPageId, replayRecorder])
 
   const scrollContainerRef = useRef<HTMLDivElement>(null)
-  const scrollPositions = useRef(new Map<string, number>())
+  const scrollPositions = useRef(new Map<string, { left: number; top: number }>())
   const isPanning = useRef(false)
-  const panStart = useRef({ y: 0, scrollTop: 0 })
+  const panStart = useRef({ x: 0, y: 0, scrollLeft: 0, scrollTop: 0 })
   const stageRef = useRef<Konva.Stage | null>(null)
   const wsRef = useRef<WebSocketClient | null>(null)
   const boardStateRef = useRef(boardState)
@@ -351,7 +336,9 @@ export function LessonPage({
       if (e.button === 1 || (e.button === 0 && isSpaceHeld)) {
         isPanning.current = true
         panStart.current = {
+          x: e.clientX,
           y: e.clientY,
+          scrollLeft: scrollContainerRef.current?.scrollLeft ?? 0,
           scrollTop: scrollContainerRef.current?.scrollTop ?? 0,
         }
         e.preventDefault()
@@ -363,9 +350,10 @@ export function LessonPage({
   const handleContainerPointerMove = useCallback((e: React.PointerEvent) => {
     if (!isPanning.current) return
     const container = scrollContainerRef.current
-    if (container)
-      container.scrollTop =
-        panStart.current.scrollTop - (e.clientY - panStart.current.y)
+    if (container) {
+      container.scrollLeft = panStart.current.scrollLeft - (e.clientX - panStart.current.x)
+      container.scrollTop = panStart.current.scrollTop - (e.clientY - panStart.current.y)
+    }
   }, [])
   const handleContainerPointerUp = useCallback(() => {
     if (isPanning.current) isPanning.current = false
@@ -375,10 +363,10 @@ export function LessonPage({
   const switchPage = useCallback(
     (newPageId: string) => {
       if (scrollContainerRef.current)
-        scrollPositions.current.set(
-          currentPageId,
-          scrollContainerRef.current.scrollTop,
-        )
+        scrollPositions.current.set(currentPageId, {
+          left: scrollContainerRef.current.scrollLeft,
+          top: scrollContainerRef.current.scrollTop,
+        })
       setCurrentPageId(newPageId)
       // Broadcast page switch
       const pages = boardState.getPages()
@@ -388,11 +376,23 @@ export function LessonPage({
     [currentPageId, boardState],
   )
 
+  // Scroll to center on first mount
+  const initialScrollDone = useRef(false)
   useLayoutEffect(() => {
-    if (scrollContainerRef.current)
-      scrollContainerRef.current.scrollTop =
-        scrollPositions.current.get(currentPageId) ?? 0
-  }, [currentPageId])
+    const c = scrollContainerRef.current
+    if (!c) return
+    const saved = scrollPositions.current.get(currentPageId)
+    if (saved) {
+      c.scrollLeft = saved.left
+      c.scrollTop = saved.top
+    } else if (!initialScrollDone.current) {
+      // Center the viewport on the board
+      const scale = zoomLevel / 100
+      c.scrollLeft = (boardWidth * scale - c.clientWidth) / 2
+      c.scrollTop = (boardHeight * scale - c.clientHeight) / 2
+      initialScrollDone.current = true
+    }
+  }, [currentPageId, zoomLevel, boardWidth, boardHeight])
 
   const handleAddPage = useCallback(() => {
     const page = boardState.addPage()
@@ -631,6 +631,7 @@ export function LessonPage({
           onLineDashChange={setActiveLineDash}
           eraserSize={eraserSize}
           onEraserSizeChange={setEraserSize}
+          onAddNotebook={() => setShowNotebookModal(true)}
         />
       </div>
 
@@ -657,7 +658,7 @@ export function LessonPage({
 
       <div
         ref={scrollContainerRef}
-        className={`absolute bottom-[72px] left-14 right-0 ${readOnly ? 'top-[72px]' : 'top-10'} overflow-x-hidden overflow-y-auto`}
+        className={`absolute bottom-[72px] left-14 right-0 ${readOnly ? 'top-[72px]' : 'top-10'} overflow-auto`}
         style={{ background: 'var(--bg-secondary)', cursor: 'default' }}
         onPointerDown={handleContainerPointerDown}
         onPointerMove={handleContainerPointerMove}
@@ -680,7 +681,7 @@ export function LessonPage({
           if (file) addImageFromFile(file, 100, 100)
         }}
       >
-        <div className="flex justify-center py-4">
+        <div>
           <Board
             width={boardWidth}
             height={boardHeight}
@@ -723,8 +724,8 @@ export function LessonPage({
         <button className="px-1 text-xs text-gray-500 hover:text-gray-700" onClick={() => setZoomLevel(100)} title="Reset zoom">{zoomLevel}%</button>
         <button className="flex h-7 w-7 items-center justify-center rounded text-gray-500 hover:bg-gray-100" onClick={() => setZoomLevel(z => Math.min(200, z + 10))} title="Zoom in">+</button>
         <button className="px-1 text-xs text-gray-400 hover:text-gray-600" onClick={() => {
-          const containerWidth = (scrollContainerRef.current?.clientWidth ?? boardWidth) - 40
-          setZoomLevel(Math.round((containerWidth / boardWidth) * 100))
+          const containerWidth = (scrollContainerRef.current?.clientWidth ?? BOARD_SIZE) - 40
+          setZoomLevel(Math.round((containerWidth / BOARD_SIZE) * 100))
         }} title="Fit width">Fit</button>
       </div>
 
@@ -737,6 +738,24 @@ export function LessonPage({
 
       {showShortcuts && <ShortcutsModal onClose={() => setShowShortcuts(false)} />}
       {showInvite && <InviteLinkModal lessonId={lessonId} onClose={() => setShowInvite(false)} />}
+      {showNotebookModal && (
+        <NotebookModal
+          onInsert={(w, h, bg) => {
+            // Place notebook near center of current viewport
+            const c = scrollContainerRef.current
+            const scale = zoomLevel / 100
+            const x = c ? (c.scrollLeft + c.clientWidth / 2) / scale - w / 2 : 1200
+            const y = c ? (c.scrollTop + c.clientHeight / 2) / scale - h / 2 : 1200
+            boardState.addNotebook(currentPageId, {
+              id: crypto.randomUUID(),
+              x, y, width: w, height: h, background: bg,
+            })
+            bump()
+            setShowNotebookModal(false)
+          }}
+          onCancel={() => setShowNotebookModal(false)}
+        />
+      )}
       {showManim && (
         <ManimLibraryModal
           onInsertGif={(url, width, height) => {

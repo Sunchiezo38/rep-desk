@@ -1,5 +1,5 @@
 import React, { useRef, useState, useCallback, useEffect, useMemo } from 'react'
-import { Stage, Layer, Rect, Line, Circle, Text as KonvaText } from 'react-konva'
+import { Stage, Layer, Rect, Line, Circle, Text as KonvaText, Shape, Group } from 'react-konva'
 import type Konva from 'konva'
 import katex from 'katex'
 import type { BoardState } from './BoardState'
@@ -438,39 +438,28 @@ export function Board({
     if (activeTool !== 'eraser') setEraserPos(null)
   }, [activeTool])
 
-  // ── Grid lines (major every 100px, minor every 20px) ──
+  // ── Dot grid (Miro/Figma style) ──
   const isDark = document.documentElement.getAttribute('data-theme') === 'dark'
-  const gridLines = useMemo(() => {
+  const dotGrid = useMemo(() => {
     if (!currentPage || currentPage.gridType === 'blank') return null
     if (width === 0 || height === 0) return null
-    const minorColor = isDark ? '#2a2a4a' : '#e2e8f0'
-    const majorColor = isDark ? '#3a3a5a' : '#cbd5e1'
-    const lines: React.JSX.Element[] = []
-    for (let x = 20; x < width; x += 20) {
-      const isMajor = x % 100 === 0
-      lines.push(
-        <Line
-          key={`gv${x}`}
-          points={[x, 0, x, height]}
-          stroke={isMajor ? majorColor : minorColor}
-          strokeWidth={isMajor ? 1 : 0.5}
-          listening={false}
-        />,
-      )
-    }
-    for (let y = 20; y < height; y += 20) {
-      const isMajor = y % 100 === 0
-      lines.push(
-        <Line
-          key={`gh${y}`}
-          points={[0, y, width, y]}
-          stroke={isMajor ? majorColor : minorColor}
-          strokeWidth={isMajor ? 1 : 0.5}
-          listening={false}
-        />,
-      )
-    }
-    return lines
+    const dotColor = isDark ? '#3a3a5a' : '#d0d0d0'
+    const spacing = 20
+    return (
+      <Shape
+        sceneFunc={(ctx) => {
+          ctx.fillStyle = dotColor
+          for (let x = spacing; x < width; x += spacing) {
+            for (let y = spacing; y < height; y += spacing) {
+              ctx.beginPath()
+              ctx.arc(x, y, 0.8, 0, Math.PI * 2)
+              ctx.fill()
+            }
+          }
+        }}
+        listening={false}
+      />
+    )
   }, [width, height, currentPage?.gridType, isDark])
 
   // ── Text tool: create DOM textarea via HTML overlay click ──
@@ -878,7 +867,7 @@ export function Board({
   if (width === 0 || height === 0 || !currentPage) return null
   if (import.meta.env.DEV) fpsRef.current++
 
-  const { strokes, texts, latexObjects, shapes, graphs, annotations, images, stickers, gifs } = currentPage
+  const { strokes, texts, latexObjects, shapes, graphs, annotations, images, stickers, gifs, notebooks } = currentPage
   const canDrag = activeTool === 'select'
   const cursor = getCursorForTool(activeTool, isSpaceHeld)
 
@@ -981,7 +970,62 @@ export function Board({
               height={height}
               fill={document.documentElement.getAttribute('data-theme') === 'dark' ? '#1e1e2e' : '#ffffff'}
             />
-            {gridLines}
+            {dotGrid}
+          </Layer>
+
+          {/* Notebook objects layer */}
+          <Layer>
+            {notebooks.map(nb => (
+              <Group key={nb.id} x={nb.x} y={nb.y} draggable={canDrag} onDragEnd={e => {
+                boardState.updateNotebookPosition(currentPageId, nb.id, e.target.x(), e.target.y())
+                bump()
+              }}>
+                {/* White paper background */}
+                <Rect
+                  width={nb.width} height={nb.height}
+                  fill={isDark ? '#2a2a3e' : '#ffffff'}
+                  stroke={isDark ? '#4a4a6a' : '#ccc'}
+                  strokeWidth={1}
+                  cornerRadius={4}
+                  shadowColor="rgba(0,0,0,0.12)"
+                  shadowBlur={12}
+                  shadowOffsetY={4}
+                />
+                {/* Grid lines inside notebook */}
+                {nb.background === 'grid' && (
+                  <Shape
+                    sceneFunc={(ctx) => {
+                      ctx.strokeStyle = isDark ? '#3a3a5a' : '#e0e0ee'
+                      ctx.lineWidth = 0.5
+                      for (let x = 20; x < nb.width; x += 20) {
+                        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, nb.height); ctx.stroke()
+                      }
+                      for (let y = 20; y < nb.height; y += 20) {
+                        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(nb.width, y); ctx.stroke()
+                      }
+                    }}
+                    listening={false}
+                  />
+                )}
+                {/* Lined background */}
+                {nb.background === 'lined' && (
+                  <Shape
+                    sceneFunc={(ctx) => {
+                      ctx.strokeStyle = isDark ? '#3a3a5a' : '#c8d8f0'
+                      ctx.lineWidth = 0.5
+                      for (let y = 30; y < nb.height; y += 24) {
+                        ctx.beginPath(); ctx.moveTo(20, y); ctx.lineTo(nb.width - 20, y); ctx.stroke()
+                      }
+                      // Red margin line
+                      ctx.strokeStyle = isDark ? '#5a3a3a' : '#f0c0c0'
+                      ctx.lineWidth = 1
+                      ctx.beginPath(); ctx.moveTo(50, 0); ctx.lineTo(50, nb.height); ctx.stroke()
+                    }}
+                    listening={false}
+                  />
+                )}
+              </Group>
+            ))}
           </Layer>
 
           <Layer>

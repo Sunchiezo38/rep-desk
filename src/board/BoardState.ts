@@ -1,4 +1,4 @@
-import type { Stroke, TextObject, LatexObject, ShapeObject, GraphObject, AnnotationObject, ImageObject, StickerObject, GifObject, Page } from './types'
+import type { Stroke, TextObject, LatexObject, ShapeObject, GraphObject, AnnotationObject, ImageObject, StickerObject, GifObject, NotebookObject, Page } from './types'
 
 interface Action {
   doIt: () => void
@@ -33,6 +33,7 @@ export class BoardState {
       stickers: [],
       frames: [],
       gifs: [],
+      notebooks: [],
     }
     this.pages.push(page)
     this.history.set(page.id, { undoStack: [], redoStack: [] })
@@ -110,6 +111,7 @@ export class BoardState {
       stickers: [],
       frames: [],
       gifs: [],
+      notebooks: [],
     }
     this.pages.push(page)
     this.history.set(page.id, { undoStack: [], redoStack: [] })
@@ -254,6 +256,7 @@ export class BoardState {
       stickers: src.stickers.map(s => ({ ...s, id: crypto.randomUUID() })),
       frames: src.frames.map(f => ({ ...f, id: crypto.randomUUID() })),
       gifs: src.gifs.map(g => ({ ...g, id: crypto.randomUUID() })),
+      notebooks: src.notebooks.map(n => ({ ...n, id: crypto.randomUUID() })),
     }
     this.pages.push(page)
     this.history.set(page.id, { undoStack: [], redoStack: [] })
@@ -274,6 +277,7 @@ export class BoardState {
     page.stickers = []
     page.frames = []
     page.gifs = []
+    page.notebooks = []
     this.history.set(pageId, { undoStack: [], redoStack: [] })
   }
 
@@ -302,6 +306,7 @@ export class BoardState {
         stickers: p.stickers,
         frames: p.frames,
         gifs: p.gifs,
+        notebooks: p.notebooks,
       })),
     }
   }
@@ -322,6 +327,7 @@ export class BoardState {
       stickers: p.stickers ?? [],
       frames: p.frames ?? [],
       gifs: p.gifs ?? [],
+      notebooks: (p as Page).notebooks ?? [],
     }))
     this.history.clear()
     for (const p of this.pages) {
@@ -484,5 +490,35 @@ export class BoardState {
   updateGifPosition(pageId: string, id: string, x: number, y: number): void {
     const g = this.getPage(pageId)?.gifs.find(g => g.id === id)
     if (g) { g.x = x; g.y = y }
+  }
+
+  // ── Notebooks ──
+  addNotebook(pageId: string, nb: NotebookObject, skipUndo = false): void {
+    const page = this.getPage(pageId)
+    if (!page) return
+    page.notebooks.push(nb)
+    if (!skipUndo) {
+      this.pushAction(pageId, {
+        doIt: () => { page.notebooks.push(nb) },
+        undoIt: () => { page.notebooks = page.notebooks.filter(n => n.id !== nb.id) },
+      })
+    }
+  }
+
+  removeNotebook(pageId: string, id: string): void {
+    const page = this.getPage(pageId)
+    if (!page) return
+    const nb = page.notebooks.find(n => n.id === id)
+    if (!nb) return
+    page.notebooks = page.notebooks.filter(n => n.id !== id)
+    this.pushAction(pageId, {
+      doIt: () => { page.notebooks = page.notebooks.filter(n => n.id !== id) },
+      undoIt: () => { page.notebooks.push(nb) },
+    })
+  }
+
+  updateNotebookPosition(pageId: string, id: string, x: number, y: number): void {
+    const n = this.getPage(pageId)?.notebooks.find(n => n.id === id)
+    if (n) { n.x = x; n.y = y }
   }
 }
