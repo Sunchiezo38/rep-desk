@@ -39,24 +39,31 @@ export const PagePanel = React.memo(function PagePanel({
   const page = contextMenu ? pages.find(p => p.id === contextMenu.pageId) : null
 
   return (
-    <div className="relative flex h-18 items-center gap-2 overflow-x-auto border-t border-gray-300 bg-white px-3">
-      {pages.map(p => (
-        <button
-          key={p.id}
-          className={`flex h-11 w-20 shrink-0 items-center justify-center rounded border text-xs transition-colors ${
-            p.id === currentPageId
-              ? 'border-blue-400 bg-blue-50 font-medium text-blue-700'
-              : 'border-gray-300 bg-gray-50 text-gray-500 hover:bg-gray-100'
-          }`}
-          onClick={() => onPageSelect(p.id)}
-          onContextMenu={e => {
-            e.preventDefault()
-            setContextMenu({ pageId: p.id, x: e.clientX, y: e.clientY })
-          }}
-        >
-          {p.pageNumber}
-        </button>
-      ))}
+    <div className="relative flex h-18 items-center gap-2 overflow-x-auto px-3" style={{ borderTop: '1px solid var(--border)', backgroundColor: 'var(--bg-page-panel)' }}>
+      {pages.map(p => {
+        const hasContent = p.strokes.length > 0 || p.texts.length > 0 || p.latexObjects.length > 0 || p.shapes.length > 0 || p.images.length > 0
+        return (
+          <button
+            key={p.id}
+            className={`relative flex h-11 w-20 shrink-0 flex-col items-center justify-center rounded border text-xs transition-colors ${
+              p.id === currentPageId
+                ? 'border-blue-400 bg-blue-50 font-medium text-blue-700'
+                : 'bg-gray-50 hover:bg-gray-100'
+            }`}
+            style={{ borderColor: p.id === currentPageId ? undefined : 'var(--border)', color: p.id === currentPageId ? undefined : 'var(--text-secondary)' }}
+            onClick={() => onPageSelect(p.id)}
+            onContextMenu={e => {
+              e.preventDefault()
+              setContextMenu({ pageId: p.id, x: e.clientX, y: e.clientY })
+            }}
+          >
+            {p.pageNumber}
+            {hasContent && (
+              <span className="absolute bottom-1 h-1.5 w-1.5 rounded-full bg-blue-400" />
+            )}
+          </button>
+        )
+      })}
       {pages.length < 50 && (
         <button
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded border border-dashed border-gray-300 text-lg text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
@@ -69,8 +76,8 @@ export const PagePanel = React.memo(function PagePanel({
       {contextMenu && page && (
         <div
           ref={menuRef}
-          className="fixed z-[200] rounded-lg border border-gray-200 bg-white py-1 shadow-lg"
-          style={{ left: contextMenu.x, top: contextMenu.y - 160 }}
+          className="fixed z-[200] rounded-lg border py-1 shadow-lg"
+          style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-card)', left: contextMenu.x, top: contextMenu.y - 160 }}
         >
           <MenuBtn label="Дублировать" onClick={() => { onDuplicate?.(contextMenu.pageId); setContextMenu(null) }} />
           <MenuBtn label={page.gridType === 'grid' ? 'Без сетки' : 'Сетка'} onClick={() => { onToggleGrid?.(contextMenu.pageId); setContextMenu(null) }} />
