@@ -281,6 +281,8 @@ function ShapeNode({
     onClick,
   }
 
+  const fillColor = shape.fill || undefined
+
   switch (shape.shapeType) {
     case 'line': {
       const p = shape.params as LineParams
@@ -294,11 +296,11 @@ function ShapeNode({
     }
     case 'circle': {
       const p = shape.params as CircleParams
-      return <Circle x={p.cx} y={p.cy} radius={p.radius} {...common} />
+      return <Circle x={p.cx} y={p.cy} radius={p.radius} fill={fillColor} {...common} />
     }
     case 'rect': {
       const p = shape.params as RectParams
-      return <Rect x={p.x} y={p.y} width={p.w} height={p.h} {...common} />
+      return <Rect x={p.x} y={p.y} width={p.w} height={p.h} fill={fillColor} {...common} />
     }
   }
 }
@@ -364,6 +366,7 @@ interface BoardProps {
   activeWidth: number
   activeLineDash?: number[]
   eraserSize?: number
+  shapeFill?: boolean
   activeFontSize: number
   activeFontFamily: string
   boardState: BoardState
@@ -388,6 +391,7 @@ export function Board({
   activeWidth,
   activeLineDash,
   eraserSize = 20,
+  shapeFill,
   activeFontSize,
   activeFontFamily,
   boardState,
@@ -740,6 +744,7 @@ export function Board({
       color: shapeColor.current,
       width: shapeWidthRef.current,
       lineDash: shapeLineDashRef.current.length > 0 ? shapeLineDashRef.current : undefined,
+      fill: shapeFill ? shapeColor.current + '26' : undefined,  // 15% opacity hex
     }
     boardState.addShape(currentPageId, shape)
     onBoardEvent?.('add_shape', shape)

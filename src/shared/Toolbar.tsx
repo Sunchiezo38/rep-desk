@@ -96,6 +96,8 @@ interface ToolbarProps {
   eraserSize?: number
   onEraserSizeChange?: (size: number) => void
   onAddNotebook?: () => void
+  shapeFill?: boolean
+  onShapeFillChange?: (fill: boolean) => void
 }
 
 export const Toolbar = React.memo(function Toolbar({
@@ -120,6 +122,8 @@ export const Toolbar = React.memo(function Toolbar({
   eraserSize,
   onEraserSizeChange,
   onAddNotebook,
+  shapeFill,
+  onShapeFillChange,
 }: ToolbarProps) {
   const showThickness = ['pen', 'highlighter', 'line', 'circle', 'rect'].includes(activeTool)
   const showFontSize = activeTool === 'text'
@@ -242,6 +246,16 @@ export const Toolbar = React.memo(function Toolbar({
             </button>
           ))}
         </div>
+      )}
+
+      {showLineDash && onShapeFillChange && (
+        <button
+          className={`flex h-7 w-10 items-center justify-center rounded text-[10px] transition-colors ${shapeFill ? 'bg-blue-100 text-blue-700' : 'text-gray-500 hover:bg-gray-100'}`}
+          onClick={() => onShapeFillChange(!shapeFill)}
+          title="Заливка"
+        >
+          ■ Fill
+        </button>
       )}
 
       {showFontSize && (

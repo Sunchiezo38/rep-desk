@@ -41,6 +41,7 @@ export interface ShapeObject {
   color: string
   width: number
   lineDash?: number[]
+  fill?: string
 }
 
 export interface GraphObject {

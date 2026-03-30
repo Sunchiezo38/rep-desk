@@ -62,6 +62,7 @@ export function LessonPage({
   const [activeFontFamily, setActiveFontFamily] = useState('sans-serif')
   const [activeLineDash, setActiveLineDash] = useState<number[]>([])
   const [eraserSize, setEraserSize] = useState(20)
+  const [shapeFill, setShapeFill] = useState(false)
   const [isSpaceHeld, setIsSpaceHeld] = useState(false)
   const [zoomLevel, setZoomLevel] = useState(100)
   const [, setVersion] = useState(0)
@@ -652,6 +653,8 @@ export function LessonPage({
           eraserSize={eraserSize}
           onEraserSizeChange={setEraserSize}
           onAddNotebook={() => setShowNotebookModal(true)}
+          shapeFill={shapeFill}
+          onShapeFillChange={setShapeFill}
         />
       </div>
 
@@ -710,6 +713,7 @@ export function LessonPage({
             activeWidth={activeWidth}
             activeLineDash={activeLineDash}
             eraserSize={eraserSize}
+            shapeFill={shapeFill}
             activeFontSize={activeFontSize}
             activeFontFamily={activeFontFamily}
             boardState={boardState}
