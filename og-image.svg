@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#3b82f6"/>
+  <text x="600" y="250" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="72" fill="white">Rep Desk</text>
+  <text x="600" y="340" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="400" font-size="28" fill="rgba(255,255,255,0.85)">Онлайн-доска для репетиторов по математике</text>
+  <text x="600" y="400" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="400" font-size="20" fill="rgba(255,255,255,0.6)">Тетрадная доска + LaTeX + автоматический конспект</text>
+  <rect x="460" y="450" width="280" height="48" rx="24" fill="white"/>
+  <text x="600" y="481" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="600" font-size="18" fill="#3b82f6">Попробовать бесплатно</text>
+</svg>
