@@ -43,6 +43,8 @@ const COLORS = [
   '#43A047',
   '#FB8C00',
   '#757575',
+  '#FFFFFF',
+  '#8E24AA',
 ]
 
 const WIDTHS = [
@@ -154,7 +156,10 @@ export const Toolbar = React.memo(function Toolbar({
                 ? 'ring-2 ring-blue-400 ring-offset-1'
                 : 'hover:ring-1 hover:ring-gray-300 hover:ring-offset-1'
             }`}
-            style={{ backgroundColor: color }}
+            style={{
+              backgroundColor: color,
+              border: color === '#FFFFFF' ? '1px solid #ccc' : undefined,
+            }}
             onClick={() => onColorChange(color)}
           />
         ))}
