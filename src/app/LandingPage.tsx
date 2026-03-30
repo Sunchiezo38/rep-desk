@@ -1,104 +1,112 @@
 export function LandingPage({ onStart }: { onStart: (lessonId: string) => void }) {
-  const handleStart = () => {
-    const id = crypto.randomUUID()
-    onStart(id)
-  }
+  const goDemo = () => onStart(crypto.randomUUID())
 
   return (
     <div className="min-h-screen bg-white">
       {/* Nav */}
-      <nav className="border-b border-gray-100 px-6 py-4">
-        <div className="mx-auto flex max-w-5xl items-center justify-between">
-          <span className="text-lg font-bold text-gray-800">Rep Desk</span>
-          <button
-            className="rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600"
-            onClick={handleStart}
-          >
-            Начать урок
+      <header className="mx-auto max-w-5xl px-6 pt-8 pb-20">
+        <nav className="mb-16 flex items-center justify-between">
+          <span className="text-xl font-bold text-blue-600">Rep Desk</span>
+          <button onClick={goDemo} className="rounded-lg bg-blue-500 px-5 py-2 text-sm font-medium text-white hover:bg-blue-600">
+            Попробовать
           </button>
+        </nav>
+        <div className="text-center">
+          <h1 className="mb-6 text-4xl font-bold leading-tight text-gray-900 md:text-5xl">
+            Онлайн-доска для репетиторов<br />по математике
+          </h1>
+          <p className="mx-auto mb-8 max-w-2xl text-xl text-gray-500">
+            Проводите уроки на тетрадной доске. Записывайте голос. Получайте PDF-конспект автоматически. Бесплатно.
+          </p>
+          <button onClick={goDemo} className="rounded-lg bg-blue-500 px-8 py-3 text-lg font-medium text-white shadow-lg shadow-blue-500/25 transition hover:bg-blue-600">
+            Попробовать бесплатно &rarr;
+          </button>
+          <p className="mt-3 text-sm text-gray-400">Без регистрации. Без оплаты.</p>
         </div>
-      </nav>
+      </header>
 
-      {/* Hero */}
-      <section className="px-6 py-20 text-center">
-        <h1 className="mx-auto max-w-2xl text-4xl font-bold leading-tight text-gray-900">
-          Онлайн-доска для репетиторов по математике
-        </h1>
-        <p className="mx-auto mt-4 max-w-lg text-lg text-gray-500">
-          Проводите уроки, рисуйте формулы на доске, получайте конспект автоматически
-        </p>
-        <button
-          className="mt-8 rounded-lg bg-blue-500 px-8 py-3 text-base font-medium text-white shadow-lg hover:bg-blue-600"
-          onClick={handleStart}
-        >
-          Начать урок
-        </button>
+      {/* Problem → Solution */}
+      <section className="mx-auto max-w-5xl px-6 mb-20">
+        <div className="grid gap-12 md:grid-cols-2">
+          <div>
+            <h2 className="mb-4 text-2xl font-bold text-gray-900">Проблема</h2>
+            <ul className="space-y-3 text-gray-600">
+              <li className="flex gap-3"><span className="text-red-500">&#10007;</span>Конспект вручную = 20 мин после каждого урока</li>
+              <li className="flex gap-3"><span className="text-red-500">&#10007;</span>5 программ: Zoom + Paint + WhatsApp + Календарь</li>
+              <li className="flex gap-3"><span className="text-red-500">&#10007;</span>Результат урока теряется после закрытия Zoom</li>
+              <li className="flex gap-3"><span className="text-red-500">&#10007;</span>Родитель не видит прогресс ребёнка</li>
+            </ul>
+          </div>
+          <div>
+            <h2 className="mb-4 text-2xl font-bold text-gray-900">Решение</h2>
+            <ul className="space-y-3 text-gray-600">
+              <li className="flex gap-3"><span className="text-green-500">&#10003;</span>Конспект генерируется автоматически за 0 минут</li>
+              <li className="flex gap-3"><span className="text-green-500">&#10003;</span>Одна платформа: доска + запись + конспект + аналитика</li>
+              <li className="flex gap-3"><span className="text-green-500">&#10003;</span>Все уроки сохраняются, можно воспроизвести</li>
+              <li className="flex gap-3"><span className="text-green-500">&#10003;</span>Отчёт для родителя в один клик</li>
+            </ul>
+          </div>
+        </div>
       </section>
 
       {/* Features */}
-      <section className="border-t border-gray-100 bg-gray-50 px-6 py-16">
-        <div className="mx-auto max-w-5xl">
-          <h2 className="mb-10 text-center text-2xl font-bold text-gray-800">
-            Возможности
-          </h2>
-          <div className="grid gap-8 md:grid-cols-3">
-            <FeatureCard
-              title="Интерактивная доска"
-              description="Рисование, текст, LaTeX-формулы, фигуры, сетка. Всё как в тетради, но удобнее."
-            />
-            <FeatureCard
-              title="Автоматический конспект"
-              description="Запись урока, расшифровка речи и генерация конспекта с формулами одной кнопкой."
-            />
-            <FeatureCard
-              title="Realtime-синхронизация"
-              description="Учитель и ученик видят одну доску. WebSocket-соединение с мгновенной передачей."
-            />
+      <section className="bg-gray-50 py-16 mb-20">
+        <div className="mx-auto max-w-5xl px-6">
+          <h2 className="mb-12 text-center text-3xl font-bold text-gray-900">Всё для урока математики</h2>
+          <div className="grid gap-6 md:grid-cols-3">
+            {[
+              { icon: '\u270F\uFE0F', title: 'Тетрадная доска', desc: 'Клетка, формулы LaTeX, фигуры, графики. Как в тетради, только удобнее.' },
+              { icon: '\uD83C\uDFA4', title: 'Запись урока', desc: 'Голос записывается автоматически. Ученик может переслушать объяснение.' },
+              { icon: '\uD83D\uDCC4', title: 'Автоконспект', desc: 'AI превращает запись + доску в конспект. Отправьте родителю.' },
+              { icon: '\uD83D\uDCCA', title: 'Аналитика', desc: 'Прогресс ученика в графиках. Слабые и сильные темы.' },
+              { icon: '\uD83C\uDFAC', title: 'Manim анимации', desc: '8 математических анимаций. Производная, Пифагор, интеграл.' },
+              { icon: '\uD83D\uDCC8', title: 'Графики функций', desc: 'Интерактивный построитель с формулами и осями.' },
+              { icon: '\uD83C\uDFAE', title: 'Квизы', desc: 'Создайте опрос на уроке. Ученик отвечает — вы видите результат.' },
+              { icon: '\uD83D\uDD17', title: 'Совместная доска', desc: 'Отправьте ссылку ученику. Он видит доску в реальном времени.' },
+              { icon: '\uD83D\uDCF1', title: 'Работает везде', desc: 'Браузер, планшет, телефон. Без установки.' },
+            ].map((f, i) => (
+              <div key={i} className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
+                <div className="mb-3 text-3xl">{f.icon}</div>
+                <h3 className="mb-2 font-semibold text-gray-900">{f.title}</h3>
+                <p className="text-sm text-gray-500">{f.desc}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
       {/* How it works */}
-      <section className="px-6 py-16">
-        <div className="mx-auto max-w-3xl">
-          <h2 className="mb-10 text-center text-2xl font-bold text-gray-800">
-            Как это работает
-          </h2>
-          <div className="space-y-6">
-            <Step n={1} title="Создайте урок" text="Нажмите 'Начать урок' — откроется доска с записью." />
-            <Step n={2} title="Пригласите ученика" text="Скопируйте ссылку и отправьте ученику. Он присоединится к доске." />
-            <Step n={3} title="Получите конспект" text="Завершите урок — система расшифрует запись и сгенерирует конспект с формулами." />
-          </div>
+      <section className="mx-auto max-w-4xl px-6 mb-20 text-center">
+        <h2 className="mb-12 text-3xl font-bold text-gray-900">Как это работает</h2>
+        <div className="grid gap-8 md:grid-cols-3">
+          {[
+            { step: '1', title: 'Создайте урок', desc: 'Один клик — доска готова. Поделитесь ссылкой.' },
+            { step: '2', title: 'Проведите урок', desc: 'Рисуйте, объясняйте, давайте задания. Всё записывается.' },
+            { step: '3', title: 'Получите конспект', desc: 'AI создаёт конспект. Отправьте ученику и родителю.' },
+          ].map((s, i) => (
+            <div key={i}>
+              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-blue-500 text-xl font-bold text-white">{s.step}</div>
+              <h3 className="mb-2 font-semibold text-gray-900">{s.title}</h3>
+              <p className="text-sm text-gray-500">{s.desc}</p>
+            </div>
+          ))}
         </div>
       </section>
 
+      {/* CTA */}
+      <section className="bg-blue-500 py-16 text-center">
+        <h2 className="mb-4 text-3xl font-bold text-white">Начните прямо сейчас</h2>
+        <p className="mb-8 text-blue-100">Бесплатно. Без регистрации. Без ограничений.</p>
+        <button onClick={goDemo} className="rounded-lg bg-white px-8 py-3 text-lg font-semibold text-blue-600 shadow-lg transition hover:bg-blue-50">
+          Открыть доску &rarr;
+        </button>
+      </section>
+
       {/* Footer */}
-      <footer className="border-t border-gray-100 px-6 py-6 text-center text-sm text-gray-400">
-        Rep Desk &copy; 2026
+      <footer className="mx-auto flex max-w-5xl items-center justify-between px-6 py-8 text-sm text-gray-400">
+        <span>Rep Desk &copy; {new Date().getFullYear()}</span>
+        <span>Сделано для репетиторов</span>
       </footer>
-    </div>
-  )
-}
-
-function FeatureCard({ title, description }: { title: string; description: string }) {
-  return (
-    <div className="rounded-lg border border-gray-200 bg-white p-6">
-      <h3 className="mb-2 text-lg font-semibold text-gray-800">{title}</h3>
-      <p className="text-sm leading-relaxed text-gray-500">{description}</p>
-    </div>
-  )
-}
-
-function Step({ n, title, text }: { n: number; title: string; text: string }) {
-  return (
-    <div className="flex gap-4">
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-500 text-sm font-bold text-white">
-        {n}
-      </div>
-      <div>
-        <h4 className="font-semibold text-gray-800">{title}</h4>
-        <p className="text-sm text-gray-500">{text}</p>
-      </div>
     </div>
   )
 }
