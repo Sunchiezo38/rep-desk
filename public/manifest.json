@@ -1,13 +1,13 @@
 {
   "name": "Rep Desk — Онлайн-доска для репетиторов",
   "short_name": "Rep Desk",
-  "start_url": "/",
+  "start_url": "/rep-desk/",
   "display": "standalone",
   "theme_color": "#3b82f6",
   "background_color": "#ffffff",
   "icons": [
     {
-      "src": "/favicon.svg",
+      "src": "/rep-desk/favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml"
     }
