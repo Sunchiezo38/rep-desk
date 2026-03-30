@@ -445,6 +445,10 @@ export function Board({
   }, [])
   const scale = zoomLevel / 100
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [selectedIds, setSelectedIds] = useState<string[]>([])
+  const isSelecting = useRef(false)
+  const selStart = useRef({ x: 0, y: 0 })
+  const [selBox, setSelBox] = useState<{ x: number; y: number; w: number; h: number } | null>(null)
 
   // ── Pointer position: logical coords (clamped to board bounds, snap if Ctrl) ──
   const getPos = useCallback(
@@ -803,6 +807,21 @@ export function Board({
         setSelectedId(null)
         return
       }
+      // Multi-delete
+      if ((e.key === 'Delete' || e.key === 'Backspace') && selectedIds.length > 0) {
+        e.preventDefault()
+        const page = boardState.getPage(currentPageId)
+        if (!page) return
+        for (const sid of selectedIds) {
+          if (page.strokes.some(s => s.id === sid)) boardState.removeStroke(currentPageId, sid)
+          else if (page.texts.some(t => t.id === sid)) boardState.removeText(currentPageId, sid)
+          else if (page.latexObjects.some(o => o.id === sid)) boardState.removeLatex(currentPageId, sid)
+          else if (page.annotations.some(a => a.id === sid)) boardState.removeAnnotation(currentPageId, sid)
+        }
+        setSelectedIds([])
+        bump()
+        return
+      }
       if ((e.key === 'Delete' || e.key === 'Backspace') && selectedId) {
         e.preventDefault()
         const page = boardState.getPage(currentPageId)
@@ -830,7 +849,7 @@ export function Board({
     }
     window.addEventListener('keydown', handleKey)
     return () => window.removeEventListener('keydown', handleKey)
-  }, [selectedId, boardState, currentPageId, bump])
+  }, [selectedId, selectedIds, boardState, currentPageId, bump])
 
   // ── Stage pointer handlers (pen, eraser, shapes — NOT text/latex) ──
   const handlePointerDown = useCallback(
@@ -844,6 +863,11 @@ export function Board({
           const targetName = e.target?.name?.() ?? ''
           if (targetName === 'background' || targetName === '') {
             setSelectedId(null)
+            setSelectedIds([])
+            // Start selection box
+            isSelecting.current = true
+            selStart.current = { x: pos.x, y: pos.y }
+            setSelBox({ x: pos.x, y: pos.y, w: 0, h: 0 })
           }
           break
         }
@@ -893,6 +917,15 @@ export function Board({
 
       onCursorMove?.(pos.x, pos.y)
 
+      if (isSelecting.current) {
+        const sx = Math.min(selStart.current.x, pos.x)
+        const sy = Math.min(selStart.current.y, pos.y)
+        const sw = Math.abs(pos.x - selStart.current.x)
+        const sh = Math.abs(pos.y - selStart.current.y)
+        setSelBox({ x: sx, y: sy, w: sw, h: sh })
+        return
+      }
+
       if (isDrawing.current) {
         penPoints.current.push(pos.x, pos.y)
         bump()
@@ -927,9 +960,27 @@ export function Board({
 
   const handlePointerUp = useCallback(() => {
     isErasing.current = false
+    if (isSelecting.current && selBox) {
+      isSelecting.current = false
+      // Find all objects inside selection box
+      const box = selBox
+      if (box.w > 5 && box.h > 5 && currentPage) {
+        const ids: string[] = []
+        const inBox = (x: number, y: number) => x >= box.x && x <= box.x + box.w && y >= box.y && y <= box.y + box.h
+        for (const s of currentPage.strokes) {
+          if (s.points.length >= 2 && inBox(s.points[0], s.points[1])) ids.push(s.id)
+        }
+        for (const t of currentPage.texts) { if (inBox(t.x, t.y)) ids.push(t.id) }
+        for (const l of currentPage.latexObjects) { if (inBox(l.x, l.y)) ids.push(l.id) }
+        for (const a of currentPage.annotations) { if (inBox(a.x, a.y)) ids.push(a.id) }
+        setSelectedIds(ids)
+      }
+      setSelBox(null)
+      return
+    }
     if (isDrawing.current) finishPenStroke()
     else if (isDrawingShape.current) finishShape()
-  }, [finishPenStroke, finishShape])
+  }, [finishPenStroke, finishShape, selBox, currentPage])
 
   // ── FPS counter (dev only) ──
   const fpsRef = useRef(0)
@@ -1273,6 +1324,15 @@ export function Board({
                 }}
               />
             ))}
+
+            {/* Selection box */}
+            {selBox && selBox.w > 2 && selBox.h > 2 && (
+              <Rect
+                x={selBox.x} y={selBox.y} width={selBox.w} height={selBox.h}
+                stroke="#3b82f6" strokeWidth={1} dash={[4, 4]}
+                fill="rgba(59,130,246,0.05)" listening={false}
+              />
+            )}
 
             {/* Eraser cursor */}
             {activeTool === 'eraser' && eraserPos && (
