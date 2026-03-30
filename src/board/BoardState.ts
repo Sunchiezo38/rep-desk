@@ -1,4 +1,4 @@
-import type { Stroke, TextObject, LatexObject, ShapeObject, GraphObject, AnnotationObject, ImageObject, Page } from './types'
+import type { Stroke, TextObject, LatexObject, ShapeObject, GraphObject, AnnotationObject, ImageObject, StickerObject, GifObject, Page } from './types'
 
 interface Action {
   doIt: () => void
@@ -426,8 +426,33 @@ export class BoardState {
     if (i) { i.x = x; i.y = y }
   }
 
+  // ── Stickers ──
+  addSticker(pageId: string, sticker: StickerObject, skipUndo = false): void {
+    const page = this.getPage(pageId)
+    if (!page) return
+    page.stickers.push(sticker)
+    if (!skipUndo) {
+      this.pushAction(pageId, {
+        doIt: () => { page.stickers.push(sticker) },
+        undoIt: () => { page.stickers = page.stickers.filter(s => s.id !== sticker.id) },
+      })
+    }
+  }
+
+  removeSticker(pageId: string, id: string): void {
+    const page = this.getPage(pageId)
+    if (!page) return
+    const sticker = page.stickers.find(s => s.id === id)
+    if (!sticker) return
+    page.stickers = page.stickers.filter(s => s.id !== id)
+    this.pushAction(pageId, {
+      doIt: () => { page.stickers = page.stickers.filter(s => s.id !== id) },
+      undoIt: () => { page.stickers.push(sticker) },
+    })
+  }
+
   // ── GIFs (Manim) ──
-  addGif(pageId: string, gif: import('./types').GifObject, skipUndo = false): void {
+  addGif(pageId: string, gif: GifObject, skipUndo = false): void {
     const page = this.getPage(pageId)
     if (!page) return
     page.gifs.push(gif)

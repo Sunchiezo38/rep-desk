@@ -492,6 +492,9 @@ export function Board({
         } else if (name?.startsWith('ann-')) {
           boardState.removeAnnotation(currentPageId, name.slice(4))
           bump()
+        } else if (name?.startsWith('stk-')) {
+          boardState.removeSticker(currentPageId, name.slice(4))
+          bump()
         }
       }
     },
@@ -611,6 +614,10 @@ export function Board({
           boardState.removeAnnotation(currentPageId, selectedId)
         } else if (page.images.some(i => i.id === selectedId)) {
           boardState.removeImage(currentPageId, selectedId)
+        } else if (page.stickers.some(s => s.id === selectedId)) {
+          boardState.removeSticker(currentPageId, selectedId)
+        } else if (page.gifs.some(g => g.id === selectedId)) {
+          boardState.removeGif(currentPageId, selectedId)
         }
         setSelectedId(null)
         bump()
@@ -725,7 +732,7 @@ export function Board({
   if (width === 0 || height === 0 || !currentPage) return null
   if (import.meta.env.DEV) fpsRef.current++
 
-  const { strokes, texts, latexObjects, shapes, annotations } = currentPage
+  const { strokes, texts, latexObjects, shapes, annotations, images, stickers, gifs } = currentPage
   const canDrag = activeTool === 'select'
   const cursor = getCursorForTool(activeTool, isSpaceHeld)
 
@@ -937,6 +944,24 @@ export function Board({
               )
             })}
 
+            {/* Stickers */}
+            {stickers.map(s => (
+              <KonvaText
+                key={s.id}
+                name={`stk-${s.id}`}
+                x={s.x}
+                y={s.y}
+                text={s.emoji}
+                fontSize={s.size}
+                draggable={canDrag}
+                onClick={() => { if (activeTool === 'select') setSelectedId(s.id) }}
+                onDragEnd={e => {
+                  const stk = boardState.getPage(currentPageId)?.stickers.find(x => x.id === s.id)
+                  if (stk) { stk.x = e.target.x(); stk.y = e.target.y() }
+                }}
+              />
+            ))}
+
             {/* Pointer trail */}
             {pointerTrail && pointerTrail.length >= 4 && (
               <Line
@@ -994,6 +1019,54 @@ export function Board({
               bump()
             }}
           />
+        ))}
+
+        {/* Images as HTML overlays */}
+        {images.map(img => (
+          <div
+            key={img.id}
+            style={{
+              position: 'absolute',
+              left: img.x * scale,
+              top: img.y * scale,
+              width: img.width * scale,
+              height: img.height * scale,
+              zIndex: 2,
+              pointerEvents: canDrag ? 'auto' : 'none',
+              cursor: canDrag ? 'grab' : 'default',
+              borderRadius: 4,
+              overflow: 'hidden',
+              border: selectedId === img.id ? '2px solid #3b82f6' : '1px solid transparent',
+            }}
+            onClick={() => { if (activeTool === 'select') setSelectedId(img.id) }}
+          >
+            <img src={img.dataUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} draggable={false} />
+          </div>
+        ))}
+
+        {/* GIFs (Manim) as HTML overlays */}
+        {gifs.map(g => (
+          <div
+            key={g.id}
+            style={{
+              position: 'absolute',
+              left: g.x * scale,
+              top: g.y * scale,
+              width: g.width * scale,
+              height: g.height * scale,
+              zIndex: 2,
+              pointerEvents: canDrag ? 'auto' : 'none',
+              cursor: canDrag ? 'grab' : 'default',
+              borderRadius: 8,
+              overflow: 'hidden',
+              boxShadow: '0 2px 12px rgba(0,0,0,0.1)',
+              border: selectedId === g.id ? '2px solid #3b82f6' : '1px solid #e2e8f0',
+              background: '#000',
+            }}
+            onClick={() => { if (activeTool === 'select') setSelectedId(g.id) }}
+          >
+            <img src={g.gifUrl} alt="Animation" style={{ width: '100%', height: '100%', objectFit: 'contain' }} draggable={false} />
+          </div>
         ))}
       </div>
 
