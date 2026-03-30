@@ -69,3 +69,15 @@ html, body, #root {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Print support */
+@media print {
+  body { background: white !important; }
+  .konvajs-content { width: 100% !important; }
+}
+
+/* Formula slide-in animation */
+@keyframes formulaSlideIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
