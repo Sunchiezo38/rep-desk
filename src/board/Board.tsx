@@ -119,6 +119,73 @@ function DraggableLatex({
   )
 }
 
+// ── Draggable Image overlay ──
+
+function DraggableImage({
+  img,
+  scale,
+  canDrag,
+  selected,
+  onSelect,
+  onDrop,
+}: {
+  img: { id: string; dataUrl: string; x: number; y: number; width: number; height: number }
+  scale: number
+  canDrag: boolean
+  selected: boolean
+  onSelect: () => void
+  onDrop: (x: number, y: number) => void
+}) {
+  const ref = useRef<HTMLDivElement>(null)
+  const dragging = useRef(false)
+  const startPos = useRef({ cx: 0, cy: 0, ox: 0, oy: 0 })
+
+  return (
+    <div
+      ref={ref}
+      style={{
+        position: 'absolute',
+        left: img.x * scale,
+        top: img.y * scale,
+        width: img.width * scale,
+        height: img.height * scale,
+        zIndex: 2,
+        pointerEvents: canDrag ? 'auto' : 'none',
+        cursor: canDrag ? 'grab' : 'default',
+        borderRadius: 4,
+        overflow: 'hidden',
+        border: selected ? '2px solid #3b82f6' : '1px solid transparent',
+        userSelect: 'none',
+      }}
+      onClick={onSelect}
+      onPointerDown={canDrag ? e => {
+        e.stopPropagation()
+        dragging.current = true
+        startPos.current = { cx: e.clientX, cy: e.clientY, ox: img.x, oy: img.y }
+        e.currentTarget.setPointerCapture(e.pointerId)
+      } : undefined}
+      onPointerMove={canDrag ? e => {
+        if (!dragging.current) return
+        const dx = (e.clientX - startPos.current.cx) / scale
+        const dy = (e.clientY - startPos.current.cy) / scale
+        if (ref.current) {
+          ref.current.style.left = `${(startPos.current.ox + dx) * scale}px`
+          ref.current.style.top = `${(startPos.current.oy + dy) * scale}px`
+        }
+      } : undefined}
+      onPointerUp={canDrag ? e => {
+        if (!dragging.current) return
+        dragging.current = false
+        const dx = (e.clientX - startPos.current.cx) / scale
+        const dy = (e.clientY - startPos.current.cy) / scale
+        onDrop(startPos.current.ox + dx, startPos.current.oy + dy)
+      } : undefined}
+    >
+      <img src={img.dataUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} draggable={false} />
+    </div>
+  )
+}
+
 // ── Shape rendering ──
 
 function ShapeNode({
@@ -1096,27 +1163,20 @@ export function Board({
           />
         ))}
 
-        {/* Images as HTML overlays */}
+        {/* Images as draggable HTML overlays */}
         {images.map(img => (
-          <div
+          <DraggableImage
             key={img.id}
-            style={{
-              position: 'absolute',
-              left: img.x * scale,
-              top: img.y * scale,
-              width: img.width * scale,
-              height: img.height * scale,
-              zIndex: 2,
-              pointerEvents: canDrag ? 'auto' : 'none',
-              cursor: canDrag ? 'grab' : 'default',
-              borderRadius: 4,
-              overflow: 'hidden',
-              border: selectedId === img.id ? '2px solid #3b82f6' : '1px solid transparent',
+            img={img}
+            scale={scale}
+            canDrag={canDrag}
+            selected={selectedId === img.id}
+            onSelect={() => { if (activeTool === 'select') setSelectedId(img.id) }}
+            onDrop={(x, y) => {
+              boardState.updateImagePosition(currentPageId, img.id, x, y)
+              bump()
             }}
-            onClick={() => { if (activeTool === 'select') setSelectedId(img.id) }}
-          >
-            <img src={img.dataUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} draggable={false} />
-          </div>
+          />
         ))}
 
         {/* GIFs (Manim) as HTML overlays */}
