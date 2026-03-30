@@ -432,6 +432,11 @@ export function LessonPage({
       )
         return
 
+      if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+        e.preventDefault()
+        handleManualSave()
+        return
+      }
       if ((e.ctrlKey || e.metaKey) && e.key === 'z') {
         e.preventDefault()
         handleUndo()
@@ -485,7 +490,7 @@ export function LessonPage({
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [boardState, currentPageId, switchPage, handleAddPage, handleUndo, handleRedo])
+  }, [boardState, currentPageId, switchPage, handleAddPage, handleUndo, handleRedo, handleManualSave])
 
   const pages = boardState.getPages()
 
