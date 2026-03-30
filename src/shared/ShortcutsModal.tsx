@@ -34,11 +34,12 @@ export function ShortcutsModal({ onClose }: { onClose: () => void }) {
       onClick={onClose}
     >
       <div
-        className="w-96 rounded-lg bg-white p-6 shadow-xl"
+        className="w-96 rounded-lg p-6 shadow-xl"
+        style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}
         onClick={e => e.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-gray-800">Keyboard Shortcuts</h2>
+          <h2 className="text-lg font-semibold">Горячие клавиши</h2>
           <button
             className="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
             onClick={onClose}
@@ -49,8 +50,8 @@ export function ShortcutsModal({ onClose }: { onClose: () => void }) {
         <div className="max-h-80 space-y-1 overflow-y-auto">
           {SHORTCUTS.map(s => (
             <div key={s.key} className="flex items-center justify-between py-1">
-              <span className="text-sm text-gray-600">{s.description}</span>
-              <kbd className="rounded border border-gray-200 bg-gray-50 px-2 py-0.5 text-xs font-mono text-gray-700">
+              <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>{s.description}</span>
+              <kbd className="rounded border px-2 py-0.5 text-xs font-mono" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>
                 {s.key}
               </kbd>
             </div>

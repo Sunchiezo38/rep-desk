@@ -53,11 +53,11 @@ export function OnboardingModal({
 
   return (
     <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50">
-      <div className="w-[420px] rounded-xl bg-white p-8 shadow-2xl">
-        <h2 className="mb-3 text-xl font-bold text-gray-800">{current.title}</h2>
+      <div className="w-[420px] rounded-xl p-8 shadow-2xl" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}>
+        <h2 className="mb-3 text-xl font-bold">{current.title}</h2>
 
         {current.content && (
-          <p className="mb-4 text-sm leading-relaxed text-gray-500">{current.content}</p>
+          <p className="mb-4 text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{current.content}</p>
         )}
 
         {current.features && (
@@ -74,7 +74,8 @@ export function OnboardingModal({
 
         {current.hasInput && (
           <input
-            className="mb-4 w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-blue-400 focus:outline-none"
+            className="mb-4 w-full rounded border px-3 py-2 text-sm focus:border-blue-400 focus:outline-none"
+            style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)' }}
             placeholder="Ваше имя"
             value={name}
             onChange={e => setName(e.target.value)}

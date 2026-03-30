@@ -6,14 +6,45 @@ interface LatexModalProps {
   onCancel: () => void
 }
 
-const TEMPLATES = [
-  { label: '\\frac{}{}', insert: '\\frac{}{}', cursorOffset: 6 },
-  { label: '\\sqrt{}', insert: '\\sqrt{}', cursorOffset: 6 },
-  { label: 'x^{2}', insert: 'x^{2}', cursorOffset: 5 },
-  { label: '\\int_{a}^{b}', insert: '\\int_{a}^{b}', cursorOffset: 12 },
-  { label: '\\sum_{i=1}^{n}', insert: '\\sum_{i=1}^{n}', cursorOffset: 14 },
-  { label: '\\lim_{x \\to \\infty}', insert: '\\lim_{x \\to \\infty}', cursorOffset: 20 },
+interface Template {
+  label: string
+  insert: string
+  category: 'algebra' | 'geometry' | 'advanced'
+}
+
+const TEMPLATES: Template[] = [
+  // Алгебра
+  { label: 'Дробь', insert: '\\frac{a}{b}', category: 'algebra' },
+  { label: 'Степень', insert: 'a^{2}', category: 'algebra' },
+  { label: 'Корень', insert: '\\sqrt{a}', category: 'algebra' },
+  { label: 'Корень n', insert: '\\sqrt[n]{a}', category: 'algebra' },
+  { label: 'Линейное', insert: 'ax+b=0', category: 'algebra' },
+  { label: 'Квадратное', insert: 'ax^2+bx+c=0', category: 'algebra' },
+  { label: 'Дискриминант', insert: 'D=b^2-4ac', category: 'algebra' },
+  { label: 'Корни', insert: 'x_{1,2}=\\frac{-b\\pm\\sqrt{D}}{2a}', category: 'algebra' },
+  { label: '(a+b)²', insert: '(a+b)^2=a^2+2ab+b^2', category: 'algebra' },
+  { label: '(a-b)²', insert: '(a-b)^2=a^2-2ab+b^2', category: 'algebra' },
+  { label: 'a²-b²', insert: 'a^2-b^2=(a-b)(a+b)', category: 'algebra' },
+  { label: 'Пропорция', insert: '\\frac{a}{b}=\\frac{c}{d}', category: 'algebra' },
+  // Геометрия
+  { label: 'S прямоуг.', insert: 'S=ab', category: 'geometry' },
+  { label: 'S треуг.', insert: 'S=\\frac{1}{2}ah', category: 'geometry' },
+  { label: 'S круга', insert: 'S=\\pi r^2', category: 'geometry' },
+  { label: 'P прямоуг.', insert: 'P=2(a+b)', category: 'geometry' },
+  { label: 'Пифагор', insert: 'c^2=a^2+b^2', category: 'geometry' },
+  { label: 'V параллел.', insert: 'V=abc', category: 'geometry' },
+  // Расширенные
+  { label: 'Сумма', insert: '\\sum_{i=1}^{n}', category: 'advanced' },
+  { label: 'Интеграл', insert: '\\int_{a}^{b}', category: 'advanced' },
+  { label: 'Предел', insert: '\\lim_{x\\to\\infty}', category: 'advanced' },
+  { label: 'Матрица', insert: '\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}', category: 'advanced' },
 ]
+
+const CATEGORY_LABELS: Record<string, string> = {
+  algebra: 'Алгебра',
+  geometry: 'Геометрия',
+  advanced: 'Расширенные',
+}
 
 export function LatexModal({ onInsert, onCancel }: LatexModalProps) {
   const [latex, setLatex] = useState('')
@@ -58,10 +89,11 @@ export function LatexModal({ onInsert, onCancel }: LatexModalProps) {
       onKeyDown={e => e.stopPropagation()}
     >
       <div
-        className="w-full max-w-lg rounded-lg bg-white p-4 shadow-xl"
+        className="w-full max-w-lg rounded-lg p-4 shadow-xl"
+        style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}
         onPointerDown={e => e.stopPropagation()}
       >
-        <h3 className="mb-2 text-sm font-medium text-gray-700">
+        <h3 className="mb-2 text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>
           Вставить формулу
         </h3>
         <textarea
@@ -83,16 +115,24 @@ export function LatexModal({ onInsert, onCancel }: LatexModalProps) {
             }
           }}
         />
-        <div className="mb-2 flex flex-wrap gap-1">
-          {TEMPLATES.map(t => (
-            <button
-              key={t.label}
-              type="button"
-              className="rounded border border-gray-300 bg-gray-50 px-2 py-1 font-mono text-xs text-gray-700 hover:bg-gray-100"
-              onClick={() => insertTemplate(t.insert)}
-            >
-              {t.label}
-            </button>
+        <div className="mb-2 max-h-40 overflow-y-auto">
+          {(['algebra', 'geometry', 'advanced'] as const).map(cat => (
+            <div key={cat} className="mb-1.5">
+              <div className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-gray-400">{CATEGORY_LABELS[cat]}</div>
+              <div className="flex flex-wrap gap-1">
+                {TEMPLATES.filter(t => t.category === cat).map(t => (
+                  <button
+                    key={t.label}
+                    type="button"
+                    className="rounded border border-gray-300 bg-gray-50 px-2 py-1 text-xs text-gray-700 hover:bg-gray-100"
+                    onClick={() => insertTemplate(t.insert)}
+                    title={t.insert}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+            </div>
           ))}
         </div>
         <div

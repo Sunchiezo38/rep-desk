@@ -46,18 +46,18 @@ export function ProfilePage({ onBack }: { onBack: () => void }) {
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 p-6">
+    <div className="min-h-screen p-6" style={{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>
       <div className="mx-auto max-w-lg">
         <div className="mb-6 flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-gray-800">Профиль</h1>
-          <button className="rounded border px-4 py-2 text-sm text-gray-600 hover:bg-gray-50" onClick={onBack}>
+          <h1 className="text-2xl font-bold">Профиль</h1>
+          <button className="rounded border px-4 py-2 text-sm" style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }} onClick={onBack}>
             &larr; Назад
           </button>
         </div>
 
-        <div className="space-y-4 rounded-lg bg-white p-6 shadow-sm">
+        <div className="space-y-4 rounded-lg p-6" style={{ backgroundColor: 'var(--bg-card)', boxShadow: 'var(--shadow)' }}>
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Имя преподавателя</label>
+            <label className="mb-1 block text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>Имя преподавателя</label>
             <input
               className="w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-blue-400 focus:outline-none"
               value={profile.name}
@@ -67,7 +67,7 @@ export function ProfilePage({ onBack }: { onBack: () => void }) {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Специализация</label>
+            <label className="mb-1 block text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>Специализация</label>
             <textarea
               className="w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-blue-400 focus:outline-none"
               rows={2}
@@ -78,7 +78,7 @@ export function ProfilePage({ onBack }: { onBack: () => void }) {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Контакт (Telegram / телефон)</label>
+            <label className="mb-1 block text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>Контакт (Telegram / телефон)</label>
             <input
               className="w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-blue-400 focus:outline-none"
               value={profile.contact}
@@ -88,7 +88,7 @@ export function ProfilePage({ onBack }: { onBack: () => void }) {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Цвет бренда</label>
+            <label className="mb-1 block text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>Цвет бренда</label>
             <div className="flex items-center gap-3">
               <input
                 type="color"
@@ -101,7 +101,7 @@ export function ProfilePage({ onBack }: { onBack: () => void }) {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Логотип</label>
+            <label className="mb-1 block text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>Логотип</label>
             <div className="flex items-center gap-3">
               {profile.logoDataUrl && (
                 <img src={profile.logoDataUrl} alt="Logo" className="h-12 w-12 rounded object-contain" />

@@ -122,11 +122,12 @@ export function ConspectusPage({
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-secondary)' }}>
       <div className="mx-auto max-w-[700px] px-6 py-8">
         <div className="mb-6 flex items-center justify-between">
           <button
-            className="rounded border px-4 py-2 text-sm text-gray-600 hover:bg-gray-50"
+            className="rounded border px-4 py-2 text-sm"
+            style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }}
             onClick={onBack}
           >
             &larr; Назад
@@ -163,10 +164,11 @@ export function ConspectusPage({
 
         <div
           id="conspectus-content"
-          className="rounded-lg bg-white p-8 shadow-sm"
+          className="rounded-lg p-8"
+          style={{ backgroundColor: 'var(--bg-card)', boxShadow: 'var(--shadow)', color: 'var(--text-primary)' }}
         >
           {/* Title */}
-          <h1 className="mb-2 text-2xl font-bold text-gray-800">
+          <h1 className="mb-2 text-2xl font-bold">
             Конспект урока{conspectus.topic ? `: ${conspectus.topic}` : ''}
           </h1>
 

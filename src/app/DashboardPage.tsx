@@ -40,16 +40,16 @@ export function DashboardPage({
   const lessons = lessonManager.getLessons()
 
   return (
-    <div className="min-h-screen bg-gray-100 p-6">
+    <div className="min-h-screen p-6" style={{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>
       <div className="mx-auto max-w-4xl">
         <div className="mb-6 flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-gray-800">Rep Desk</h1>
-            <p className="text-sm text-gray-400">Рабочее место репетитора</p>
+            <h1 className="text-2xl font-bold">Rep Desk</h1>
+            <p className="text-sm" style={{ color: 'var(--text-muted)' }}>Рабочее место репетитора</p>
           </div>
           <div className="flex gap-2">
             {onProfile && (
-              <button className="rounded-lg border px-4 py-2.5 text-sm text-gray-600 hover:bg-gray-50" onClick={onProfile}>
+              <button className="rounded-lg border px-4 py-2.5 text-sm" style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }} onClick={onProfile}>
                 Профиль
               </button>
             )}
@@ -63,9 +63,9 @@ export function DashboardPage({
         </div>
 
         {lessons.length === 0 ? (
-          <div className="rounded-lg bg-white p-16 text-center shadow-sm">
-            <p className="text-lg font-medium text-gray-400">Нет уроков</p>
-            <p className="mt-2 text-sm text-gray-300">
+          <div className="rounded-lg p-16 text-center" style={{ backgroundColor: 'var(--bg-card)', boxShadow: 'var(--shadow)' }}>
+            <p className="text-lg font-medium" style={{ color: 'var(--text-muted)' }}>Нет уроков</p>
+            <p className="mt-2 text-sm" style={{ color: 'var(--text-muted)' }}>
               Создайте первый урок, чтобы начать!
             </p>
             <button
@@ -116,9 +116,9 @@ function LessonCard({
   onDelete: () => void
 }) {
   return (
-    <div className="flex flex-col rounded-lg bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
+    <div className="flex flex-col rounded-lg p-5 transition-shadow hover:shadow-md" style={{ backgroundColor: 'var(--bg-card)', boxShadow: 'var(--shadow)' }}>
       <div className="mb-3 flex items-start justify-between">
-        <h3 className="font-medium text-gray-800">
+        <h3 className="font-medium">
           {lesson.title || 'Без темы'}
         </h3>
         <span
@@ -128,7 +128,7 @@ function LessonCard({
         </span>
       </div>
 
-      <div className="mb-4 space-y-1 text-xs text-gray-400">
+      <div className="mb-4 space-y-1 text-xs" style={{ color: 'var(--text-muted)' }}>
         <p>{lesson.createdAt.toLocaleDateString('ru-RU')}</p>
         {studentName && <p>Ученик: {studentName}</p>}
         {lesson.status === 'completed' && (() => {

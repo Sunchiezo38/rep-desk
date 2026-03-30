@@ -24,8 +24,8 @@ export function GraphModal({ onInsert, onCancel }: GraphModalProps) {
       onPointerDown={e => { e.stopPropagation(); if (e.target === e.currentTarget) onCancel() }}
       onKeyDown={e => e.stopPropagation()}
     >
-      <div className="w-[400px] rounded-lg bg-white p-4 shadow-xl" onPointerDown={e => e.stopPropagation()}>
-        <h3 className="mb-2 text-sm font-medium text-gray-700">Построить график</h3>
+      <div className="w-[400px] rounded-lg p-4 shadow-xl" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }} onPointerDown={e => e.stopPropagation()}>
+        <h3 className="mb-2 text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>Построить график</h3>
         <input
           className="mb-2 w-full rounded border border-gray-300 px-3 py-2 font-mono text-sm focus:border-blue-400 focus:outline-none"
           value={expr}

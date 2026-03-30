@@ -24,18 +24,20 @@ export function InviteLinkModal({
       onClick={onClose}
     >
       <div
-        className="w-96 rounded-lg bg-white p-6 shadow-xl"
+        className="w-96 rounded-lg p-6 shadow-xl"
+        style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}
         onClick={e => e.stopPropagation()}
       >
-        <h2 className="mb-3 text-lg font-semibold text-gray-800">
+        <h2 className="mb-3 text-lg font-semibold">
           Пригласить ученика
         </h2>
-        <p className="mb-2 text-sm text-gray-500">
+        <p className="mb-2 text-sm" style={{ color: 'var(--text-secondary)' }}>
           Отправьте ссылку ученику:
         </p>
         <div className="mb-4 flex gap-2">
           <input
-            className="flex-1 rounded border border-gray-300 bg-gray-50 px-3 py-2 text-xs text-gray-700"
+            className="flex-1 rounded border px-3 py-2 text-xs"
+            style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)' }}
             value={url}
             readOnly
             onFocus={e => e.target.select()}
@@ -48,7 +50,8 @@ export function InviteLinkModal({
           </button>
         </div>
         <button
-          className="w-full rounded py-2 text-sm text-gray-500 hover:bg-gray-100"
+          className="w-full rounded py-2 text-sm"
+          style={{ color: 'var(--text-secondary)' }}
           onClick={onClose}
         >
           Закрыть

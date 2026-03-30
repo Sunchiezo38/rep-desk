@@ -12,6 +12,7 @@ import type {
   RectParams,
 } from './types'
 import { LatexModal } from './LatexModal'
+import { GraphModal, evaluateExpression } from './GraphModal'
 
 // ── Cursor helper (top-level, no re-creation) ──
 
@@ -21,7 +22,7 @@ function getCursorForTool(tool: string, spaceHeld: boolean): string {
     case 'select': return 'default'
     case 'pen': return 'crosshair'
     case 'highlighter': return 'crosshair'
-    case 'eraser': return 'crosshair'
+    case 'eraser': return 'none'
     case 'text': return 'default'
     case 'latex': return 'crosshair'
     case 'line': return 'crosshair'
@@ -69,7 +70,7 @@ function DraggableLatex({
         cursor: 'default',
         pointerEvents: canDrag ? 'auto' : 'none',
         userSelect: 'none',
-        background: 'rgba(255,255,255,0.95)',
+        background: 'transparent',
         padding: '2px 6px',
         borderRadius: 3,
         fontSize: 20,
@@ -163,6 +164,7 @@ function ShapeNode({
   const common = {
     stroke: selected ? '#3b82f6' : shape.color,
     strokeWidth: selected ? shape.width + 2 : shape.width,
+    dash: shape.lineDash && shape.lineDash.length > 0 ? shape.lineDash : undefined,
     hitStrokeWidth: 20,
     draggable,
     onDragEnd: handleDragEnd,
@@ -250,6 +252,7 @@ interface BoardProps {
   activeTool: Tool
   activeColor: string
   activeWidth: number
+  activeLineDash?: number[]
   activeFontSize: number
   activeFontFamily: string
   boardState: BoardState
@@ -272,6 +275,7 @@ export function Board({
   activeTool,
   activeColor,
   activeWidth,
+  activeLineDash,
   activeFontSize,
   activeFontFamily,
   boardState,
@@ -330,14 +334,18 @@ export function Board({
   const shapeTool = useRef<Tool>('line')
   const shapeColor = useRef(activeColor)
   const shapeWidthRef = useRef(activeWidth)
+  const shapeLineDashRef = useRef<number[]>(activeLineDash ?? [])
 
   // ── Eraser drag ref ──
   const isErasing = useRef(false)
+  const [eraserPos, setEraserPos] = useState<{ x: number; y: number } | null>(null)
 
   // ── LaTeX modal state ──
   const [latexPos, setLatexPos] = useState<{ x: number; y: number } | null>(
     null,
   )
+  // ── Graph modal state ──
+  const [graphPos, setGraphPos] = useState<{ x: number; y: number } | null>(null)
 
   const currentPage = boardState.getPage(currentPageId)
 
@@ -358,12 +366,16 @@ export function Board({
   // Clear selection on tool switch
   useEffect(() => {
     if (activeTool !== 'select') setSelectedId(null)
+    if (activeTool !== 'eraser') setEraserPos(null)
   }, [activeTool])
 
   // ── Grid lines (major every 100px, minor every 20px) ──
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark'
   const gridLines = useMemo(() => {
     if (!currentPage || currentPage.gridType === 'blank') return null
     if (width === 0 || height === 0) return null
+    const minorColor = isDark ? '#2a2a4a' : '#e2e8f0'
+    const majorColor = isDark ? '#3a3a5a' : '#cbd5e1'
     const lines: React.JSX.Element[] = []
     for (let x = 20; x < width; x += 20) {
       const isMajor = x % 100 === 0
@@ -371,7 +383,7 @@ export function Board({
         <Line
           key={`gv${x}`}
           points={[x, 0, x, height]}
-          stroke={isMajor ? '#cbd5e1' : '#e2e8f0'}
+          stroke={isMajor ? majorColor : minorColor}
           strokeWidth={isMajor ? 1 : 0.5}
           listening={false}
         />,
@@ -383,14 +395,14 @@ export function Board({
         <Line
           key={`gh${y}`}
           points={[0, y, width, y]}
-          stroke={isMajor ? '#cbd5e1' : '#e2e8f0'}
+          stroke={isMajor ? majorColor : minorColor}
           strokeWidth={isMajor ? 1 : 0.5}
           listening={false}
         />,
       )
     }
     return lines
-  }, [width, height, currentPage?.gridType])
+  }, [width, height, currentPage?.gridType, isDark])
 
   // ── Text tool: create DOM textarea via HTML overlay click ──
   const createTextInput = useCallback(
@@ -478,6 +490,7 @@ export function Board({
     (e: Konva.KonvaEventObject<PointerEvent>) => {
       const raw = e.target.getStage()?.getPointerPosition()
       if (!raw) return
+      setEraserPos({ x: raw.x / scale, y: raw.y / scale })
       const stage = e.target.getStage()
       if (!stage) return
       const hit = stage.getIntersection(raw)
@@ -567,6 +580,7 @@ export function Board({
       params,
       color: shapeColor.current,
       width: shapeWidthRef.current,
+      lineDash: shapeLineDashRef.current.length > 0 ? shapeLineDashRef.current : undefined,
     }
     boardState.addShape(currentPageId, shape)
     onBoardEvent?.('add_shape', shape)
@@ -661,6 +675,7 @@ export function Board({
           shapeTool.current = activeTool
           shapeColor.current = activeColor
           shapeWidthRef.current = activeWidth
+          shapeLineDashRef.current = activeLineDash ?? []
           shapeStart.current = { x: pos.x, y: pos.y }
           shapeEnd.current = { x: pos.x, y: pos.y }
           bump()
@@ -672,6 +687,11 @@ export function Board({
 
   const handlePointerMove = useCallback(
     (e: Konva.KonvaEventObject<PointerEvent>) => {
+      // Update eraser cursor position
+      if (activeTool === 'eraser') {
+        const raw = e.target.getStage()?.getPointerPosition()
+        if (raw) setEraserPos({ x: raw.x / scale, y: raw.y / scale })
+      }
       if (isErasing.current) {
         eraseAtPos(e)
         return
@@ -732,7 +752,7 @@ export function Board({
   if (width === 0 || height === 0 || !currentPage) return null
   if (import.meta.env.DEV) fpsRef.current++
 
-  const { strokes, texts, latexObjects, shapes, annotations, images, stickers, gifs } = currentPage
+  const { strokes, texts, latexObjects, shapes, graphs, annotations, images, stickers, gifs } = currentPage
   const canDrag = activeTool === 'select'
   const cursor = getCursorForTool(activeTool, isSpaceHeld)
 
@@ -783,6 +803,19 @@ export function Board({
           />
         )}
 
+        {/* GRAPH TOOL OVERLAY */}
+        {activeTool === 'graph' && !graphPos && (
+          <div
+            style={{ position: 'absolute', inset: 0, zIndex: 5, cursor: 'crosshair' }}
+            onClick={e => {
+              const rect = e.currentTarget.getBoundingClientRect()
+              const x = (e.clientX - rect.left) / scale
+              const y = (e.clientY - rect.top) / scale
+              setGraphPos({ x, y })
+            }}
+          />
+        )}
+
         {/* ANNOTATE TOOL OVERLAY */}
         {activeTool === 'annotate' && (
           <div
@@ -820,7 +853,7 @@ export function Board({
               y={0}
               width={width}
               height={height}
-              fill="#ffffff"
+              fill={document.documentElement.getAttribute('data-theme') === 'dark' ? '#1e1e2e' : '#ffffff'}
             />
             {gridLines}
           </Layer>
@@ -900,6 +933,35 @@ export function Board({
               />
             ))}
 
+            {/* Graphs */}
+            {graphs.map(g => {
+              const points: number[] = []
+              const steps = g.width
+              for (let i = 0; i <= steps; i++) {
+                const t = i / steps
+                const xVal = g.xMin + t * (g.xMax - g.xMin)
+                const yVal = evaluateExpression(g.expression, xVal)
+                if (isNaN(yVal)) continue
+                const px = g.x + (t * g.width)
+                const py = g.y + g.height / 2 - (yVal / (g.yMax - g.yMin)) * g.height
+                points.push(px, py)
+              }
+              return (
+                <React.Fragment key={g.id}>
+                  {/* Axes */}
+                  {g.showAxes && (
+                    <>
+                      <Line points={[g.x, g.y + g.height / 2, g.x + g.width, g.y + g.height / 2]} stroke="#999" strokeWidth={0.5} listening={false} />
+                      <Line points={[g.x + g.width * (-g.xMin / (g.xMax - g.xMin)), g.y, g.x + g.width * (-g.xMin / (g.xMax - g.xMin)), g.y + g.height]} stroke="#999" strokeWidth={0.5} listening={false} />
+                    </>
+                  )}
+                  {points.length >= 4 && (
+                    <Line points={points} stroke={g.color} strokeWidth={2} lineCap="round" lineJoin="round" listening={false} />
+                  )}
+                </React.Fragment>
+              )
+            })}
+
             {isDrawing.current && penPoints.current.length >= 2 && (
               <Line
                 points={penPoints.current.slice()}
@@ -961,6 +1023,19 @@ export function Board({
                 }}
               />
             ))}
+
+            {/* Eraser cursor */}
+            {activeTool === 'eraser' && eraserPos && (
+              <Circle
+                x={eraserPos.x}
+                y={eraserPos.y}
+                radius={12}
+                stroke="#888"
+                strokeWidth={1}
+                opacity={0.6}
+                listening={false}
+              />
+            )}
 
             {/* Pointer trail */}
             {pointerTrail && pointerTrail.length >= 4 && (
@@ -1069,6 +1144,31 @@ export function Board({
           </div>
         ))}
       </div>
+
+      {/* Graph modal */}
+      {graphPos && (
+        <GraphModal
+          onInsert={(expression, color) => {
+            const gw = 300
+            const gh = 200
+            const graphObj = {
+              id: crypto.randomUUID(),
+              expression,
+              xMin: -5, xMax: 5,
+              yMin: -5, yMax: 5,
+              x: graphPos.x, y: graphPos.y,
+              width: gw, height: gh,
+              color,
+              showAxes: true, showGrid: true,
+            }
+            boardState.addGraph(currentPageId, graphObj)
+            bump()
+            setGraphPos(null)
+            onToolChange('select')
+          }}
+          onCancel={() => setGraphPos(null)}
+        />
+      )}
 
       {/* LaTeX modal — outside container */}
       {latexPos && (
