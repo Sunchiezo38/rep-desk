@@ -84,10 +84,14 @@ html, body, #root {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
+/* Smooth theme transition */
+html { transition: background-color 0.2s ease; }
+
 /* Print support */
 @media print {
-  body { background: white !important; }
+  body { background: white !important; color: black !important; }
   .konvajs-content { width: 100% !important; }
+  [data-board-container] { box-shadow: none !important; }
 }
 
 /* Formula slide-in animation */
