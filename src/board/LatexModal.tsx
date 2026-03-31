@@ -48,6 +48,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 
 export function LatexModal({ onInsert, onCancel }: LatexModalProps) {
   const [latex, setLatex] = useState('')
+  const [search, setSearch] = useState('')
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   const insertTemplate = (template: string) => {
@@ -115,25 +116,34 @@ export function LatexModal({ onInsert, onCancel }: LatexModalProps) {
             }
           }}
         />
+        <input
+          className="mb-2 w-full rounded border px-2 py-1.5 text-xs focus:border-blue-400 focus:outline-none"
+          style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)' }}
+          placeholder="Поиск: дискриминант, пифагор, дробь..."
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          onKeyDown={e => e.stopPropagation()}
+        />
         <div className="mb-2 max-h-40 overflow-y-auto">
-          {(['algebra', 'geometry', 'advanced'] as const).map(cat => (
-            <div key={cat} className="mb-1.5">
-              <div className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-gray-400">{CATEGORY_LABELS[cat]}</div>
-              <div className="flex flex-wrap gap-1">
-                {TEMPLATES.filter(t => t.category === cat).map(t => (
-                  <button
-                    key={t.label}
-                    type="button"
-                    className="rounded border border-gray-300 bg-gray-50 px-2 py-1 text-xs text-gray-700 hover:bg-gray-100"
-                    onClick={() => insertTemplate(t.insert)}
-                    title={t.insert}
-                  >
-                    {t.label}
-                  </button>
-                ))}
+          {(['algebra', 'geometry', 'advanced'] as const).map(cat => {
+            const filtered = TEMPLATES.filter(t => t.category === cat && (!search || t.label.toLowerCase().includes(search.toLowerCase()) || t.insert.toLowerCase().includes(search.toLowerCase())))
+            if (filtered.length === 0) return null
+            return (
+              <div key={cat} className="mb-1.5">
+                <div className="mb-1 text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>{CATEGORY_LABELS[cat]}</div>
+                <div className="flex flex-wrap gap-1">
+                  {filtered.map(t => (
+                    <button key={t.label} type="button" className="rounded border px-2 py-1 text-xs hover:bg-gray-100" style={{ borderColor: 'var(--border)', color: 'var(--text-primary)' }} onClick={() => insertTemplate(t.insert)} title={t.insert}>
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
+            )
+          })}
+          {search && TEMPLATES.filter(t => t.label.toLowerCase().includes(search.toLowerCase()) || t.insert.toLowerCase().includes(search.toLowerCase())).length === 0 && (
+            <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Ничего не найдено. Введите формулу вручную ↑</p>
+          )}
         </div>
         <div
           className="mb-3 flex min-h-12 items-center justify-center overflow-auto rounded border border-gray-200 bg-white p-3"
