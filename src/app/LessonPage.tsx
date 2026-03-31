@@ -11,6 +11,7 @@ import { InviteLinkModal } from '../shared/InviteLinkModal'
 import { showToast } from '../shared/Toast'
 import { NotesPanel } from '../shared/NotesPanel'
 import { ContextMenu } from '../shared/ContextMenu'
+import { Minimap } from '../shared/Minimap'
 import { TouchHandler } from '../board/input/TouchHandler'
 import { useTheme } from '../shared/ThemeProvider'
 import { ManimLibraryModal } from '../board/manim/ManimLibraryModal'
@@ -74,6 +75,8 @@ export function LessonPage({
   const [showManim, setShowManim] = useState(false)
   const [showNotebookModal, setShowNotebookModal] = useState(false)
   const [presentationMode, setPresentationMode] = useState(false)
+  const [showMinimap, setShowMinimap] = useState(true)
+  const [scrollPos, setScrollPos] = useState({ left: 0, top: 0, w: 0, h: 0 })
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null)
   const [isRecording, setIsRecording] = useState(false)
   const [pointerMode, setPointerMode] = useState(false)
@@ -712,6 +715,10 @@ export function LessonPage({
         ref={scrollContainerRef}
         className={`absolute bottom-[72px] left-14 right-0 ${readOnly ? 'top-[72px]' : 'top-10'} overflow-auto`}
         style={{ background: 'var(--bg-secondary)', cursor: 'default' }}
+        onScroll={e => {
+          const c = e.currentTarget
+          setScrollPos({ left: c.scrollLeft, top: c.scrollTop, w: c.clientWidth, h: c.clientHeight })
+        }}
         onPointerDown={handleContainerPointerDown}
         onPointerMove={handleContainerPointerMove}
         onPointerUp={handleContainerPointerUp}
@@ -786,6 +793,7 @@ export function LessonPage({
           const containerWidth = (scrollContainerRef.current?.clientWidth ?? BOARD_SIZE) - 40
           setZoomLevel(Math.round((containerWidth / BOARD_SIZE) * 100))
         }} title="Fit width">Fit</button>
+        <button className={`px-1 text-xs ${showMinimap ? 'text-blue-500' : 'text-gray-400'} hover:text-gray-600`} onClick={() => setShowMinimap(m => !m)} title="Миникарта">▪</button>
       </div>
 
       {/* Notes sidebar */}
@@ -797,6 +805,24 @@ export function LessonPage({
 
       {showShortcuts && <ShortcutsModal onClose={() => setShowShortcuts(false)} />}
       {showInvite && <InviteLinkModal lessonId={lessonId} onClose={() => setShowInvite(false)} />}
+      {showMinimap && !presentationMode && (
+        <Minimap
+          boardState={boardState}
+          pageId={currentPageId}
+          pageWidth={boardWidth}
+          pageHeight={boardHeight}
+          scrollLeft={scrollPos.left}
+          scrollTop={scrollPos.top}
+          viewportWidth={scrollPos.w || 800}
+          viewportHeight={scrollPos.h || 600}
+          zoomScale={zoomLevel / 100}
+          onScrollTo={(x, y) => {
+            const c = scrollContainerRef.current
+            if (c) { c.scrollLeft = x; c.scrollTop = y }
+          }}
+        />
+      )}
+
       {presentationMode && (
         <div className="fixed inset-0 z-[300] flex flex-col items-center justify-center bg-black"
           onKeyDown={e => {
