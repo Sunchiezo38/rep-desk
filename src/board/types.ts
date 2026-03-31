@@ -19,6 +19,11 @@ export interface TextObject {
   fontSize: number
   color: string
   fontFamily: string
+  fontWeight?: 'normal' | 'bold'
+  fontStyle?: 'normal' | 'italic'
+  textDecoration?: '' | 'underline'
+  zIndex?: number
+  locked?: boolean
 }
 
 export interface LatexObject {
@@ -26,6 +31,8 @@ export interface LatexObject {
   latex: string
   x: number
   y: number
+  zIndex?: number
+  locked?: boolean
 }
 
 export interface LineParams { x1: number; y1: number; x2: number; y2: number }
@@ -42,6 +49,8 @@ export interface ShapeObject {
   width: number
   lineDash?: number[]
   fill?: string
+  zIndex?: number
+  locked?: boolean
 }
 
 export interface GraphObject {
