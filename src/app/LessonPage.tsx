@@ -771,7 +771,11 @@ export function LessonPage({
           }}
           onToggleGrid={id => {
             const p = boardState.getPage(id)
-            if (p) { boardState.setGridType(id, p.gridType === 'grid' ? 'blank' : 'grid'); bump() }
+            if (!p) return
+            const types: import('../board/types').GridType[] = ['dots', 'grid', 'grid-lg', 'lined', 'millimeter', 'isometric', 'blank']
+            const idx = types.indexOf(p.gridType)
+            boardState.setGridType(id, types[(idx + 1) % types.length])
+            bump()
           }}
         />
       </div>

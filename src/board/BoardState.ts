@@ -21,7 +21,7 @@ export class BoardState {
     const page: Page = {
       id: crypto.randomUUID(),
       pageNumber: 1,
-      gridType: 'grid',
+      gridType: 'dots',
       strokes: [],
       texts: [],
       latexObjects: [],
@@ -102,7 +102,7 @@ export class BoardState {
     const page: Page = {
       id: crypto.randomUUID(),
       pageNumber: this.pages.length + 1,
-      gridType: 'grid',
+      gridType: 'dots',
       strokes: [],
       texts: [],
       latexObjects: [],
@@ -239,7 +239,7 @@ export class BoardState {
     })
   }
 
-  setGridType(pageId: string, gridType: 'grid' | 'blank'): void {
+  setGridType(pageId: string, gridType: import('./types').GridType): void {
     const page = this.getPage(pageId)
     if (page) page.gridType = gridType
   }

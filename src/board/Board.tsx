@@ -518,30 +518,57 @@ export function Board({
     if (activeTool !== 'eraser') setEraserPos(null)
   }, [activeTool])
 
-  // ── Dot grid (Miro/Figma style) — viewport-culled ──
+  // ── Grid renderer (viewport-culled) ──
   const isDark = document.documentElement.getAttribute('data-theme') === 'dark'
   const vp = viewport
-  const dotGrid = useMemo(() => {
+  const gridElement = useMemo(() => {
     if (!currentPage || currentPage.gridType === 'blank') return null
     if (width === 0 || height === 0) return null
-    const dotColor = isDark ? '#3a3a5a' : '#d0d0d0'
-    const spacing = 20
-    // Only render dots in visible area (+ margin)
+    const gt = currentPage.gridType
+    const minor = isDark ? '#2a2a4a' : '#e2e8f0'
+    const major = isDark ? '#3a3a5a' : '#cbd5e1'
+    const dotC = isDark ? '#3a3a5a' : '#d0d0d0'
     const margin = 40
-    const sx = vp ? Math.max(0, Math.floor((vp.left / scale - margin) / spacing) * spacing) : 0
-    const sy = vp ? Math.max(0, Math.floor((vp.top / scale - margin) / spacing) * spacing) : 0
+    const sx = vp ? Math.max(0, Math.floor((vp.left / scale - margin) / 20) * 20) : 0
+    const sy = vp ? Math.max(0, Math.floor((vp.top / scale - margin) / 20) * 20) : 0
     const ex = vp ? Math.min(width, (vp.left + vp.width) / scale + margin) : width
     const ey = vp ? Math.min(height, (vp.top + vp.height) / scale + margin) : height
     return (
       <Shape
         sceneFunc={(ctx) => {
-          ctx.fillStyle = dotColor
-          for (let x = sx || spacing; x < ex; x += spacing) {
-            for (let y = sy || spacing; y < ey; y += spacing) {
-              ctx.beginPath()
-              ctx.arc(x, y, 0.8, 0, Math.PI * 2)
-              ctx.fill()
-            }
+          if (gt === 'dots') {
+            ctx.fillStyle = dotC
+            for (let x = sx || 20; x < ex; x += 20) for (let y = sy || 20; y < ey; y += 20) { ctx.beginPath(); ctx.arc(x, y, 0.8, 0, Math.PI * 2); ctx.fill() }
+          } else if (gt === 'grid') {
+            ctx.strokeStyle = minor; ctx.lineWidth = 0.5
+            for (let x = sx || 20; x < ex; x += 20) { ctx.beginPath(); ctx.moveTo(x, sy); ctx.lineTo(x, ey); ctx.stroke() }
+            for (let y = sy || 20; y < ey; y += 20) { ctx.beginPath(); ctx.moveTo(sx, y); ctx.lineTo(ex, y); ctx.stroke() }
+            ctx.strokeStyle = major; ctx.lineWidth = 1
+            for (let x = Math.ceil((sx || 0) / 100) * 100; x < ex; x += 100) { ctx.beginPath(); ctx.moveTo(x, sy); ctx.lineTo(x, ey); ctx.stroke() }
+            for (let y = Math.ceil((sy || 0) / 100) * 100; y < ey; y += 100) { ctx.beginPath(); ctx.moveTo(sx, y); ctx.lineTo(ex, y); ctx.stroke() }
+          } else if (gt === 'grid-lg') {
+            ctx.strokeStyle = minor; ctx.lineWidth = 0.5
+            for (let x = Math.ceil((sx || 0) / 40) * 40; x < ex; x += 40) { ctx.beginPath(); ctx.moveTo(x, sy); ctx.lineTo(x, ey); ctx.stroke() }
+            for (let y = Math.ceil((sy || 0) / 40) * 40; y < ey; y += 40) { ctx.beginPath(); ctx.moveTo(sx, y); ctx.lineTo(ex, y); ctx.stroke() }
+          } else if (gt === 'lined') {
+            ctx.strokeStyle = isDark ? '#3a3a5a' : '#c8d8f0'; ctx.lineWidth = 0.5
+            for (let y = Math.ceil((sy || 0) / 30) * 30; y < ey; y += 30) { ctx.beginPath(); ctx.moveTo(sx, y); ctx.lineTo(ex, y); ctx.stroke() }
+          } else if (gt === 'millimeter') {
+            ctx.strokeStyle = isDark ? '#252545' : '#eef0f4'; ctx.lineWidth = 0.3
+            for (let x = Math.ceil((sx || 0) / 2) * 2; x < ex; x += 2) { ctx.beginPath(); ctx.moveTo(x, sy); ctx.lineTo(x, ey); ctx.stroke() }
+            for (let y = Math.ceil((sy || 0) / 2) * 2; y < ey; y += 2) { ctx.beginPath(); ctx.moveTo(sx, y); ctx.lineTo(ex, y); ctx.stroke() }
+            ctx.strokeStyle = minor; ctx.lineWidth = 0.5
+            for (let x = Math.ceil((sx || 0) / 10) * 10; x < ex; x += 10) { ctx.beginPath(); ctx.moveTo(x, sy); ctx.lineTo(x, ey); ctx.stroke() }
+            for (let y = Math.ceil((sy || 0) / 10) * 10; y < ey; y += 10) { ctx.beginPath(); ctx.moveTo(sx, y); ctx.lineTo(ex, y); ctx.stroke() }
+            ctx.strokeStyle = major; ctx.lineWidth = 1
+            for (let x = Math.ceil((sx || 0) / 20) * 20; x < ex; x += 20) { ctx.beginPath(); ctx.moveTo(x, sy); ctx.lineTo(x, ey); ctx.stroke() }
+            for (let y = Math.ceil((sy || 0) / 20) * 20; y < ey; y += 20) { ctx.beginPath(); ctx.moveTo(sx, y); ctx.lineTo(ex, y); ctx.stroke() }
+          } else if (gt === 'isometric') {
+            ctx.strokeStyle = minor; ctx.lineWidth = 0.4
+            const step = 20
+            for (let x = sx; x < ex + ey; x += step) { ctx.beginPath(); ctx.moveTo(x, sy); ctx.lineTo(x - (ey - sy), ey); ctx.stroke() }
+            for (let x = sx - (ey - sy); x < ex; x += step) { ctx.beginPath(); ctx.moveTo(x, sy); ctx.lineTo(x + (ey - sy), ey); ctx.stroke() }
+            for (let y = Math.ceil((sy || 0) / step) * step; y < ey; y += step) { ctx.beginPath(); ctx.moveTo(sx, y); ctx.lineTo(ex, y); ctx.stroke() }
           }
         }}
         listening={false}
@@ -1155,7 +1182,7 @@ export function Board({
               height={height}
               fill={document.documentElement.getAttribute('data-theme') === 'dark' ? '#1e1e2e' : '#ffffff'}
             />
-            {dotGrid}
+            {gridElement}
           </Layer>
 
           {/* Notebook objects layer */}

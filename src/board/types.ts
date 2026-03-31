@@ -1,5 +1,5 @@
 export type Tool = 'select' | 'hand' | 'pen' | 'highlighter' | 'eraser' | 'text' | 'latex' | 'line' | 'arrow' | 'circle' | 'rect' | 'graph' | 'image' | 'annotate'
-export type GridType = 'grid' | 'blank'
+export type GridType = 'dots' | 'grid' | 'grid-lg' | 'lined' | 'millimeter' | 'isometric' | 'blank'
 export type ShapeType = 'line' | 'arrow' | 'circle' | 'rect'
 
 export interface Stroke {
