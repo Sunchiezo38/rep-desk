@@ -107,6 +107,12 @@ interface ToolbarProps {
   onShapeFillChange?: (fill: boolean) => void
   annotationType?: string
   onAnnotationTypeChange?: (type: string) => void
+  textBold?: boolean
+  textItalic?: boolean
+  textUnderline?: boolean
+  onTextBoldToggle?: () => void
+  onTextItalicToggle?: () => void
+  onTextUnderlineToggle?: () => void
 }
 
 export const Toolbar = React.memo(function Toolbar({
@@ -138,6 +144,12 @@ export const Toolbar = React.memo(function Toolbar({
   onShapeFillChange,
   annotationType,
   onAnnotationTypeChange,
+  textBold,
+  textItalic,
+  textUnderline,
+  onTextBoldToggle,
+  onTextItalicToggle,
+  onTextUnderlineToggle,
 }: ToolbarProps) {
   const showThickness = ['pen', 'highlighter', 'line', 'arrow', 'circle', 'rect'].includes(activeTool)
   const showFontSize = activeTool === 'text'
@@ -294,6 +306,14 @@ export const Toolbar = React.memo(function Toolbar({
         >
           ■ Fill
         </button>
+      )}
+
+      {showFontSize && onTextBoldToggle && (
+        <div className="flex gap-0.5">
+          <button className={`flex h-7 w-7 items-center justify-center rounded text-xs font-bold transition-colors ${textBold ? 'bg-blue-100 text-blue-700' : 'text-gray-500 hover:bg-gray-100'}`} onClick={onTextBoldToggle} title="Жирный (Ctrl+B)">B</button>
+          <button className={`flex h-7 w-7 items-center justify-center rounded text-xs italic transition-colors ${textItalic ? 'bg-blue-100 text-blue-700' : 'text-gray-500 hover:bg-gray-100'}`} onClick={onTextItalicToggle} title="Курсив (Ctrl+I)">I</button>
+          <button className={`flex h-7 w-7 items-center justify-center rounded text-xs underline transition-colors ${textUnderline ? 'bg-blue-100 text-blue-700' : 'text-gray-500 hover:bg-gray-100'}`} onClick={onTextUnderlineToggle} title="Подчёркнутый (Ctrl+U)">U</button>
+        </div>
       )}
 
       {showFontSize && (

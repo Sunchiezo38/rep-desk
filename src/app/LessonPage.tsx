@@ -73,6 +73,9 @@ export function LessonPage({
   const [activeFontFamily, setActiveFontFamily] = useState('sans-serif')
   const [activeLineDash, setActiveLineDash] = useState<number[]>([])
   const [eraserSize, setEraserSize] = useState(20)
+  const [textBold, setTextBold] = useState(false)
+  const [textItalic, setTextItalic] = useState(false)
+  const [textUnderline, setTextUnderline] = useState(false)
   const [shapeFill, setShapeFill] = useState(false)
   const [annotationType, setAnnotationType] = useState<'check' | 'cross' | 'question' | 'star' | 'warning'>('check')
   const [isSpaceHeld, setIsSpaceHeld] = useState(false)
@@ -752,6 +755,12 @@ export function LessonPage({
           onShapeFillChange={setShapeFill}
           annotationType={annotationType}
           onAnnotationTypeChange={t => setAnnotationType(t as typeof annotationType)}
+          textBold={textBold}
+          textItalic={textItalic}
+          textUnderline={textUnderline}
+          onTextBoldToggle={() => setTextBold(b => !b)}
+          onTextItalicToggle={() => setTextItalic(i => !i)}
+          onTextUnderlineToggle={() => setTextUnderline(u => !u)}
         />
       </div>
 
@@ -824,6 +833,9 @@ export function LessonPage({
             activeLineDash={activeLineDash}
             eraserSize={eraserSize}
             shapeFill={shapeFill}
+            textBold={textBold}
+            textItalic={textItalic}
+            textUnderline={textUnderline}
             annotationType={annotationType}
             activeFontSize={activeFontSize}
             activeFontFamily={activeFontFamily}

@@ -392,6 +392,9 @@ interface BoardProps {
   activeLineDash?: number[]
   eraserSize?: number
   shapeFill?: boolean
+  textBold?: boolean
+  textItalic?: boolean
+  textUnderline?: boolean
   activeFontSize: number
   activeFontFamily: string
   boardState: BoardState
@@ -419,6 +422,9 @@ export function Board({
   activeLineDash,
   eraserSize = 20,
   shapeFill,
+  textBold,
+  textItalic,
+  textUnderline,
   activeFontSize,
   activeFontFamily,
   boardState,
@@ -628,6 +634,9 @@ export function Board({
             fontSize: activeFontSize,
             color: activeColor,
             fontFamily: activeFontFamily,
+            fontWeight: textBold ? 'bold' as const : undefined,
+            fontStyle: textItalic ? 'italic' as const : undefined,
+            textDecoration: textUnderline ? 'underline' as const : undefined,
           }
           boardState.addText(currentPageId, textObj)
           onBoardEvent?.('add_text', textObj)
@@ -1323,9 +1332,11 @@ export function Board({
                     fontSize={t.fontSize}
                     fill={t.color}
                     fontFamily={t.fontFamily || 'sans-serif'}
+                    fontStyle={[t.fontWeight === 'bold' ? 'bold' : '', t.fontStyle === 'italic' ? 'italic' : ''].filter(Boolean).join(' ') || 'normal'}
+                    textDecoration={t.textDecoration || ''}
                     width={600}
                     wrap="word"
-                    draggable={canDrag}
+                    draggable={canDrag && !t.locked}
                     onClick={() => {
                       if (activeTool === 'select') setSelectedId(t.id)
                     }}
