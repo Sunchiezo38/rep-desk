@@ -90,14 +90,29 @@ export function LessonPage({
     if (saved) return Math.floor((Date.now() - Number(saved)) / 1000)
     return 0
   })
+  const [timerPaused, setTimerPaused] = useState(false)
+  const [countdown, setCountdown] = useState<number | null>(null)
   useEffect(() => {
-    if (readOnly) return
+    if (readOnly || timerPaused) return
     if (!localStorage.getItem(`timer_${lessonId}`)) {
       localStorage.setItem(`timer_${lessonId}`, String(Date.now()))
     }
     const id = setInterval(() => setRecSeconds(s => s + 1), 1000)
     return () => clearInterval(id)
-  }, [readOnly, lessonId])
+  }, [readOnly, lessonId, timerPaused])
+
+  // Countdown timer
+  useEffect(() => {
+    if (countdown === null || countdown <= 0) return
+    const id = setInterval(() => {
+      setCountdown(c => {
+        if (c === null) return null
+        if (c <= 1) { showToast('Время вышло!', 'error'); return null }
+        return c - 1
+      })
+    }, 1000)
+    return () => clearInterval(id)
+  }, [countdown])
 
   const timerStr = `${String(Math.floor(recSeconds / 3600)).padStart(2, '0')}:${String(Math.floor((recSeconds % 3600) / 60)).padStart(2, '0')}:${String(recSeconds % 60).padStart(2, '0')}`
 
@@ -590,6 +605,20 @@ export function LessonPage({
                 >
                   🎤 Записать
                 </button>
+              )}
+              <div className="flex items-center gap-1">
+                <span className={`text-xs tabular-nums ${timerPaused ? 'animate-pulse text-amber-500' : ''}`} style={{ color: timerPaused ? undefined : 'var(--text-muted)' }}>{timerStr}</span>
+                <button className="text-[10px] px-1 rounded hover:bg-gray-100" style={{ color: 'var(--text-muted)' }} onClick={() => setTimerPaused(p => !p)} title={timerPaused ? 'Продолжить' : 'Пауза'}>{timerPaused ? '▶' : '⏸'}</button>
+                <button className="text-[10px] px-1 rounded hover:bg-gray-100" style={{ color: 'var(--text-muted)' }} onClick={() => {
+                  const min = prompt('Минут на задачу:', '5')
+                  if (min) setCountdown(parseInt(min) * 60)
+                }} title="Таймер на задачу">⏱</button>
+              </div>
+              {countdown !== null && countdown > 0 && (
+                <div className={`flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-medium ${countdown <= 30 ? 'animate-pulse bg-red-100 text-red-600' : 'bg-amber-100 text-amber-700'}`}>
+                  ⏱ {Math.floor(countdown / 60)}:{String(countdown % 60).padStart(2, '0')}
+                  <button className="text-[10px] ml-1" onClick={() => setCountdown(null)}>✕</button>
+                </div>
               )}
               <div className="flex items-center gap-1" title={wsStatus === 'connected' ? 'Online' : 'Offline'}>
                 <span className={`h-2 w-2 rounded-full ${wsStatus === 'connected' ? 'bg-green-500' : 'bg-gray-400'}`} />
