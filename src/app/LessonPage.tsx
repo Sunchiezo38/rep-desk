@@ -73,6 +73,7 @@ export function LessonPage({
   const [showInvite, setShowInvite] = useState(false)
   const [showManim, setShowManim] = useState(false)
   const [showNotebookModal, setShowNotebookModal] = useState(false)
+  const [presentationMode, setPresentationMode] = useState(false)
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null)
   const [isRecording, setIsRecording] = useState(false)
   const [pointerMode, setPointerMode] = useState(false)
@@ -608,6 +609,7 @@ export function LessonPage({
             </>
           )}
           <button className="rounded px-2 py-1 text-xs hover:bg-gray-100" style={{ color: 'var(--text-secondary)' }} onClick={handleExport} title="Экспорт PNG">📥</button>
+          <button className="rounded px-2 py-1 text-xs hover:bg-gray-100" style={{ color: 'var(--text-secondary)' }} onClick={() => { setPresentationMode(true); document.documentElement.requestFullscreen?.() }} title="Презентация">▶️</button>
           {!readOnly && onEndLesson && (
             <button
               className="rounded bg-red-500 px-3 py-1 text-xs font-medium text-white hover:bg-red-600"
@@ -795,6 +797,50 @@ export function LessonPage({
 
       {showShortcuts && <ShortcutsModal onClose={() => setShowShortcuts(false)} />}
       {showInvite && <InviteLinkModal lessonId={lessonId} onClose={() => setShowInvite(false)} />}
+      {presentationMode && (
+        <div className="fixed inset-0 z-[300] flex flex-col items-center justify-center bg-black"
+          onKeyDown={e => {
+            if (e.key === 'Escape') { setPresentationMode(false); document.exitFullscreen?.() }
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+              const pages = boardState.getPages()
+              const idx = pages.findIndex(p => p.id === currentPageId)
+              if (idx < pages.length - 1) switchPage(pages[idx + 1].id)
+            }
+            if (e.key === 'ArrowLeft') {
+              const pages = boardState.getPages()
+              const idx = pages.findIndex(p => p.id === currentPageId)
+              if (idx > 0) switchPage(pages[idx - 1].id)
+            }
+          }}
+          tabIndex={0}
+          ref={el => el?.focus()}
+        >
+          <div className="relative" style={{ width: '90vw', height: '85vh' }}>
+            <Board
+              width={boardWidth} height={boardHeight}
+              activeTool="select" activeColor="#000" activeWidth={2}
+              activeFontSize={20} activeFontFamily="sans-serif"
+              boardState={boardState} currentPageId={currentPageId}
+              isSpaceHeld={false} zoomLevel={Math.round(90 * window.innerWidth / boardWidth)}
+              onToolChange={() => {}} stageRef={stageRef}
+              pointerTrail={pointerTrail}
+            />
+          </div>
+          <div className="mt-3 flex items-center gap-4 text-white text-sm">
+            <button className="rounded px-3 py-1 hover:bg-white/10" onClick={() => {
+              const pages = boardState.getPages(); const idx = pages.findIndex(p => p.id === currentPageId)
+              if (idx > 0) switchPage(pages[idx - 1].id)
+            }}>←</button>
+            <span>{boardState.getPages().findIndex(p => p.id === currentPageId) + 1} / {boardState.getPages().length}</span>
+            <button className="rounded px-3 py-1 hover:bg-white/10" onClick={() => {
+              const pages = boardState.getPages(); const idx = pages.findIndex(p => p.id === currentPageId)
+              if (idx < pages.length - 1) switchPage(pages[idx + 1].id)
+            }}>→</button>
+            <button className="ml-6 rounded px-3 py-1 text-gray-400 hover:bg-white/10 hover:text-white" onClick={() => { setPresentationMode(false); document.exitFullscreen?.() }}>Esc — выход</button>
+          </div>
+        </div>
+      )}
+
       {contextMenu && (
         <ContextMenu
           x={contextMenu.x}
