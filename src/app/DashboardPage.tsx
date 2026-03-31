@@ -155,6 +155,19 @@ function LessonCard({
             Конспект
           </button>
         )}
+        {lesson.status === 'completed' && (
+          <button
+            className="rounded bg-green-50 px-3 py-1.5 text-xs font-medium text-green-600 hover:bg-green-100"
+            onClick={() => {
+              const text = `📚 Отчёт об уроке\n\n📅 ${lesson.createdAt.toLocaleDateString('ru-RU')}\n📝 Тема: ${lesson.title || 'Урок'}\n\n✏️ Конспект прилагается.\n\nС уважением, преподаватель`
+              navigator.clipboard.writeText(text)
+              alert('Текст для WhatsApp скопирован!')
+            }}
+            title="Скопировать отчёт для WhatsApp"
+          >
+            📨
+          </button>
+        )}
         {lesson.status === 'completed' && onReplay && (
           <button
             className="rounded bg-purple-50 px-3 py-1.5 text-xs font-medium text-purple-600 hover:bg-purple-100"
