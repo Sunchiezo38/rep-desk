@@ -1042,7 +1042,7 @@ export function Board({
   if (width === 0 || height === 0 || !currentPage) return null
   if (import.meta.env.DEV) fpsRef.current++
 
-  const { strokes, texts, latexObjects, shapes, graphs, annotations, images, stickers, gifs, notebooks } = currentPage
+  const { strokes, texts, latexObjects, shapes, graphs, annotations, images, stickers, gifs, notebooks, rulers, stickyNotes, connectors } = currentPage
   const canDrag = activeTool === 'select'
   const cursor = getCursorForTool(activeTool, isSpaceHeld)
 
@@ -1201,6 +1201,49 @@ export function Board({
                 )}
               </Group>
             ))}
+
+            {/* Rulers */}
+            {rulers.map(r => (
+              <Group key={r.id} x={r.x} y={r.y} rotation={r.rotation} draggable={canDrag} onDragEnd={e => {
+                boardState.updateRulerPosition(currentPageId, r.id, e.target.x(), e.target.y())
+                bump()
+              }}
+              onClick={() => { if (activeTool === 'select') setSelectedId(r.id) }}>
+                {r.type === 'ruler' ? (
+                  <>
+                    <Rect width={r.width} height={35} fill="rgba(173,216,230,0.25)" stroke="#4a90d9" strokeWidth={1} cornerRadius={3} />
+                    <Shape sceneFunc={(ctx) => {
+                      ctx.fillStyle = '#4a90d9'
+                      ctx.font = '8px sans-serif'
+                      ctx.textAlign = 'center'
+                      for (let i = 0; i <= r.width; i += 20) {
+                        const h = i % 100 === 0 ? 12 : i % 60 === 0 ? 8 : 5
+                        ctx.beginPath(); ctx.moveTo(i, 35); ctx.lineTo(i, 35 - h); ctx.strokeStyle = '#4a90d9'; ctx.lineWidth = 0.5; ctx.stroke()
+                        if (i % 100 === 0) ctx.fillText(String(i / 20), i, 10)
+                      }
+                    }} listening={false} />
+                  </>
+                ) : (
+                  <>
+                    <Shape sceneFunc={(ctx) => {
+                      const rad = r.width
+                      ctx.fillStyle = 'rgba(173,216,230,0.2)'
+                      ctx.beginPath(); ctx.arc(0, 0, rad, Math.PI, 0); ctx.lineTo(-rad, 0); ctx.fill()
+                      ctx.strokeStyle = '#4a90d9'; ctx.lineWidth = 1; ctx.stroke()
+                      ctx.fillStyle = '#4a90d9'; ctx.font = '7px sans-serif'; ctx.textAlign = 'center'
+                      for (let deg = 0; deg <= 180; deg += 10) {
+                        const a = (Math.PI * deg) / 180
+                        const inner = deg % 30 === 0 ? rad - 15 : rad - 8
+                        const ox = -Math.cos(a) * rad, oy = -Math.sin(a) * rad
+                        const ix = -Math.cos(a) * inner, iy = -Math.sin(a) * inner
+                        ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ix, iy); ctx.strokeStyle = '#4a90d9'; ctx.lineWidth = 0.5; ctx.stroke()
+                        if (deg % 30 === 0) ctx.fillText(String(deg), -Math.cos(a) * (rad - 22), -Math.sin(a) * (rad - 22) + 3)
+                      }
+                    }} listening={false} />
+                  </>
+                )}
+              </Group>
+            ))}
           </Layer>
 
           <Layer>
@@ -1353,6 +1396,35 @@ export function Board({
                 />
               )
             })}
+
+            {/* Connectors */}
+            {connectors.map(c => {
+              // Find positions of connected objects
+              const findPos = (id: string): { x: number; y: number } | null => {
+                const t = texts.find(t => t.id === id); if (t) return { x: t.x + 30, y: t.y + 10 }
+                const l = latexObjects.find(o => o.id === id); if (l) return { x: l.x + 30, y: l.y + 10 }
+                const sn = stickyNotes.find(n => n.id === id); if (sn) return { x: sn.x + sn.width / 2, y: sn.y + sn.height / 2 }
+                const a = annotations.find(a => a.id === id); if (a) return { x: a.x, y: a.y }
+                return null
+              }
+              const from = findPos(c.fromId)
+              const to = findPos(c.toId)
+              if (!from || !to) return null
+              return <Arrow key={c.id} points={[from.x, from.y, to.x, to.y]} stroke={c.color} strokeWidth={c.width} fill={c.color} pointerLength={8} pointerWidth={6} listening={false} />
+            })}
+
+            {/* Sticky Notes */}
+            {stickyNotes.map(sn => (
+              <Group key={sn.id} x={sn.x} y={sn.y} draggable={canDrag} onDragEnd={e => {
+                boardState.updateStickyNotePosition(currentPageId, sn.id, e.target.x(), e.target.y()); bump()
+              }} onClick={() => { if (activeTool === 'select') setSelectedId(sn.id) }}>
+                <Rect width={sn.width} height={sn.height} fill={sn.color} cornerRadius={8}
+                  shadowColor="rgba(0,0,0,0.15)" shadowBlur={8} shadowOffsetY={3}
+                  stroke={selectedId === sn.id ? '#3b82f6' : 'transparent'} strokeWidth={2} />
+                <KonvaText text={sn.text} x={10} y={10} width={sn.width - 20} height={sn.height - 20}
+                  fontSize={14} fontFamily="sans-serif" fill="#333" wrap="word" listening={false} />
+              </Group>
+            ))}
 
             {/* Stickers */}
             {stickers.map(s => (

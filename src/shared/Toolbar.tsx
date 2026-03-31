@@ -98,6 +98,9 @@ interface ToolbarProps {
   eraserSize?: number
   onEraserSizeChange?: (size: number) => void
   onAddNotebook?: () => void
+  onAddRuler?: () => void
+  onAddProtractor?: () => void
+  onAddStickyNote?: () => void
   shapeFill?: boolean
   onShapeFillChange?: (fill: boolean) => void
   annotationType?: string
@@ -126,6 +129,9 @@ export const Toolbar = React.memo(function Toolbar({
   eraserSize,
   onEraserSizeChange,
   onAddNotebook,
+  onAddRuler,
+  onAddProtractor,
+  onAddStickyNote,
   shapeFill,
   onShapeFillChange,
   annotationType,
@@ -167,13 +173,16 @@ export const Toolbar = React.memo(function Toolbar({
       ))}
 
       {onAddNotebook && (
-        <button
-          className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-200"
-          onClick={onAddNotebook}
-          title="Тетрадка"
-        >
-          📄
-        </button>
+        <button className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-200" onClick={onAddNotebook} title="Тетрадка">📄</button>
+      )}
+      {onAddRuler && (
+        <button className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-200" onClick={onAddRuler} title="Линейка">📏</button>
+      )}
+      {onAddProtractor && (
+        <button className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-200" onClick={onAddProtractor} title="Транспортир">📐</button>
+      )}
+      {onAddStickyNote && (
+        <button className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-200" onClick={onAddStickyNote} title="Стикер-заметка">📌</button>
       )}
 
       <Divider />

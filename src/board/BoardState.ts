@@ -1,4 +1,4 @@
-import type { Stroke, TextObject, LatexObject, ShapeObject, GraphObject, AnnotationObject, ImageObject, StickerObject, GifObject, NotebookObject, Page } from './types'
+import type { Stroke, TextObject, LatexObject, ShapeObject, GraphObject, AnnotationObject, ImageObject, StickerObject, GifObject, NotebookObject, RulerObject, StickyNoteObject, ConnectorObject, Page } from './types'
 
 interface Action {
   doIt: () => void
@@ -34,6 +34,9 @@ export class BoardState {
       frames: [],
       gifs: [],
       notebooks: [],
+      rulers: [],
+      stickyNotes: [],
+      connectors: [],
     }
     this.pages.push(page)
     this.history.set(page.id, { undoStack: [], redoStack: [] })
@@ -112,6 +115,9 @@ export class BoardState {
       frames: [],
       gifs: [],
       notebooks: [],
+      rulers: [],
+      stickyNotes: [],
+      connectors: [],
     }
     this.pages.push(page)
     this.history.set(page.id, { undoStack: [], redoStack: [] })
@@ -257,6 +263,9 @@ export class BoardState {
       frames: src.frames.map(f => ({ ...f, id: crypto.randomUUID() })),
       gifs: src.gifs.map(g => ({ ...g, id: crypto.randomUUID() })),
       notebooks: src.notebooks.map(n => ({ ...n, id: crypto.randomUUID() })),
+      rulers: src.rulers.map(r => ({ ...r, id: crypto.randomUUID() })),
+      stickyNotes: src.stickyNotes.map(s => ({ ...s, id: crypto.randomUUID() })),
+      connectors: src.connectors.map(c => ({ ...c, id: crypto.randomUUID() })),
     }
     this.pages.push(page)
     this.history.set(page.id, { undoStack: [], redoStack: [] })
@@ -278,6 +287,9 @@ export class BoardState {
     page.frames = []
     page.gifs = []
     page.notebooks = []
+    page.rulers = []
+    page.stickyNotes = []
+    page.connectors = []
     this.history.set(pageId, { undoStack: [], redoStack: [] })
   }
 
@@ -307,6 +319,9 @@ export class BoardState {
         frames: p.frames,
         gifs: p.gifs,
         notebooks: p.notebooks,
+        rulers: p.rulers,
+        stickyNotes: p.stickyNotes,
+        connectors: p.connectors,
       })),
     }
   }
@@ -328,6 +343,9 @@ export class BoardState {
       frames: p.frames ?? [],
       gifs: p.gifs ?? [],
       notebooks: (p as Page).notebooks ?? [],
+      rulers: (p as Page).rulers ?? [],
+      stickyNotes: (p as Page).stickyNotes ?? [],
+      connectors: (p as Page).connectors ?? [],
     }))
     this.history.clear()
     for (const p of this.pages) {
@@ -521,5 +539,89 @@ export class BoardState {
   updateNotebookPosition(pageId: string, id: string, x: number, y: number): void {
     const n = this.getPage(pageId)?.notebooks.find(n => n.id === id)
     if (n) { n.x = x; n.y = y }
+  }
+
+  // ── Rulers ──
+  addRuler(pageId: string, ruler: RulerObject): void {
+    const page = this.getPage(pageId)
+    if (!page) return
+    page.rulers.push(ruler)
+    this.pushAction(pageId, {
+      doIt: () => { page.rulers.push(ruler) },
+      undoIt: () => { page.rulers = page.rulers.filter(r => r.id !== ruler.id) },
+    })
+  }
+
+  removeRuler(pageId: string, id: string): void {
+    const page = this.getPage(pageId)
+    if (!page) return
+    const r = page.rulers.find(r => r.id === id)
+    if (!r) return
+    page.rulers = page.rulers.filter(r => r.id !== id)
+    this.pushAction(pageId, {
+      doIt: () => { page.rulers = page.rulers.filter(r => r.id !== id) },
+      undoIt: () => { page.rulers.push(r) },
+    })
+  }
+
+  updateRulerPosition(pageId: string, id: string, x: number, y: number, rotation?: number): void {
+    const r = this.getPage(pageId)?.rulers.find(r => r.id === id)
+    if (r) { r.x = x; r.y = y; if (rotation !== undefined) r.rotation = rotation }
+  }
+
+  // ── Sticky Notes ──
+  addStickyNote(pageId: string, note: StickyNoteObject): void {
+    const page = this.getPage(pageId)
+    if (!page) return
+    page.stickyNotes.push(note)
+    this.pushAction(pageId, {
+      doIt: () => { page.stickyNotes.push(note) },
+      undoIt: () => { page.stickyNotes = page.stickyNotes.filter(n => n.id !== note.id) },
+    })
+  }
+
+  removeStickyNote(pageId: string, id: string): void {
+    const page = this.getPage(pageId)
+    if (!page) return
+    const n = page.stickyNotes.find(n => n.id === id)
+    if (!n) return
+    page.stickyNotes = page.stickyNotes.filter(n => n.id !== id)
+    this.pushAction(pageId, {
+      doIt: () => { page.stickyNotes = page.stickyNotes.filter(n => n.id !== id) },
+      undoIt: () => { page.stickyNotes.push(n) },
+    })
+  }
+
+  updateStickyNotePosition(pageId: string, id: string, x: number, y: number): void {
+    const n = this.getPage(pageId)?.stickyNotes.find(n => n.id === id)
+    if (n) { n.x = x; n.y = y }
+  }
+
+  updateStickyNoteText(pageId: string, id: string, text: string): void {
+    const n = this.getPage(pageId)?.stickyNotes.find(n => n.id === id)
+    if (n) { n.text = text }
+  }
+
+  // ── Connectors ──
+  addConnector(pageId: string, conn: ConnectorObject): void {
+    const page = this.getPage(pageId)
+    if (!page) return
+    page.connectors.push(conn)
+    this.pushAction(pageId, {
+      doIt: () => { page.connectors.push(conn) },
+      undoIt: () => { page.connectors = page.connectors.filter(c => c.id !== conn.id) },
+    })
+  }
+
+  removeConnector(pageId: string, id: string): void {
+    const page = this.getPage(pageId)
+    if (!page) return
+    const c = page.connectors.find(c => c.id === id)
+    if (!c) return
+    page.connectors = page.connectors.filter(c => c.id !== id)
+    this.pushAction(pageId, {
+      doIt: () => { page.connectors = page.connectors.filter(c => c.id !== id) },
+      undoIt: () => { page.connectors.push(c) },
+    })
   }
 }

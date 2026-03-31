@@ -113,6 +113,33 @@ export interface NotebookObject {
   background: 'grid' | 'lined' | 'blank'
 }
 
+export interface RulerObject {
+  id: string
+  x: number
+  y: number
+  width: number
+  rotation: number
+  type: 'ruler' | 'protractor'
+}
+
+export interface StickyNoteObject {
+  id: string
+  x: number
+  y: number
+  width: number
+  height: number
+  text: string
+  color: string
+}
+
+export interface ConnectorObject {
+  id: string
+  fromId: string
+  toId: string
+  color: string
+  width: number
+}
+
 export interface VoiceNote {
   id: string
   x: number
@@ -138,4 +165,7 @@ export interface Page {
   frames: FrameObject[]
   gifs: GifObject[]
   notebooks: NotebookObject[]
+  rulers: RulerObject[]
+  stickyNotes: StickyNoteObject[]
+  connectors: ConnectorObject[]
 }

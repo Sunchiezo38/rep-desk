@@ -656,6 +656,28 @@ export function LessonPage({
           eraserSize={eraserSize}
           onEraserSizeChange={setEraserSize}
           onAddNotebook={() => setShowNotebookModal(true)}
+          onAddRuler={() => {
+            const c = scrollContainerRef.current; const scale = zoomLevel / 100
+            const x = c ? (c.scrollLeft + c.clientWidth / 2) / scale - 150 : 1350
+            const y = c ? (c.scrollTop + c.clientHeight / 2) / scale : 1500
+            boardState.addRuler(currentPageId, { id: crypto.randomUUID(), x, y, width: 300, rotation: 0, type: 'ruler' })
+            bump()
+          }}
+          onAddProtractor={() => {
+            const c = scrollContainerRef.current; const scale = zoomLevel / 100
+            const x = c ? (c.scrollLeft + c.clientWidth / 2) / scale : 1500
+            const y = c ? (c.scrollTop + c.clientHeight / 2) / scale : 1500
+            boardState.addRuler(currentPageId, { id: crypto.randomUUID(), x, y, width: 100, rotation: 0, type: 'protractor' })
+            bump()
+          }}
+          onAddStickyNote={() => {
+            const c = scrollContainerRef.current; const scale = zoomLevel / 100
+            const x = c ? (c.scrollLeft + c.clientWidth / 2) / scale - 100 : 1400
+            const y = c ? (c.scrollTop + c.clientHeight / 2) / scale - 75 : 1425
+            const colors = ['#FFF9C4', '#F8BBD0', '#B3E5FC', '#C8E6C9', '#FFE0B2']
+            boardState.addStickyNote(currentPageId, { id: crypto.randomUUID(), x, y, width: 200, height: 150, text: 'Заметка...', color: colors[Math.floor(Math.random() * colors.length)] })
+            bump()
+          }}
           shapeFill={shapeFill}
           onShapeFillChange={setShapeFill}
           annotationType={annotationType}
