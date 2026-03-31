@@ -46,7 +46,16 @@ export function LessonPage({
     try {
       const saved = localStorage.getItem(`board_${lessonId}`)
       if (saved) bs.deserialize(JSON.parse(saved))
-    } catch { /* ignore */ }
+    } catch {
+      // Try backup
+      try {
+        const backup = localStorage.getItem(`board_backup_${lessonId}`)
+        if (backup) {
+          bs.deserialize(JSON.parse(backup))
+          showToast('Восстановлено из резервной копии', 'success')
+        }
+      } catch { /* ignore */ }
+    }
     return bs
   })
   const [replayRecorder] = useState(() => {
@@ -122,7 +131,11 @@ export function LessonPage({
   const saveBoard = useCallback(() => {
     setSaveStatus('saving')
     try {
-      localStorage.setItem(`board_${lessonId}`, JSON.stringify(boardState.serialize()))
+      const data = JSON.stringify(boardState.serialize())
+      // Backup previous version
+      const prev = localStorage.getItem(`board_${lessonId}`)
+      if (prev) localStorage.setItem(`board_backup_${lessonId}`, prev)
+      localStorage.setItem(`board_${lessonId}`, data)
       setSaveStatus('saved')
     } catch {
       setSaveStatus('unsaved')
