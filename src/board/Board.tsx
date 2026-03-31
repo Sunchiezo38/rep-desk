@@ -407,6 +407,7 @@ interface BoardProps {
   pointerTrail?: number[]
   onCursorMove?: (x: number, y: number) => void
   stageRef: React.RefObject<Konva.Stage | null>
+  viewport?: { left: number; top: number; width: number; height: number }
 }
 
 export function Board({
@@ -433,6 +434,7 @@ export function Board({
   pointerTrail,
   onCursorMove,
   stageRef,
+  viewport,
 }: BoardProps) {
   const [, forceRender] = useState(0)
   const pendingRender = useRef(false)
@@ -516,19 +518,26 @@ export function Board({
     if (activeTool !== 'eraser') setEraserPos(null)
   }, [activeTool])
 
-  // ── Dot grid (Miro/Figma style) ──
+  // ── Dot grid (Miro/Figma style) — viewport-culled ──
   const isDark = document.documentElement.getAttribute('data-theme') === 'dark'
+  const vp = viewport
   const dotGrid = useMemo(() => {
     if (!currentPage || currentPage.gridType === 'blank') return null
     if (width === 0 || height === 0) return null
     const dotColor = isDark ? '#3a3a5a' : '#d0d0d0'
     const spacing = 20
+    // Only render dots in visible area (+ margin)
+    const margin = 40
+    const sx = vp ? Math.max(0, Math.floor((vp.left / scale - margin) / spacing) * spacing) : 0
+    const sy = vp ? Math.max(0, Math.floor((vp.top / scale - margin) / spacing) * spacing) : 0
+    const ex = vp ? Math.min(width, (vp.left + vp.width) / scale + margin) : width
+    const ey = vp ? Math.min(height, (vp.top + vp.height) / scale + margin) : height
     return (
       <Shape
         sceneFunc={(ctx) => {
           ctx.fillStyle = dotColor
-          for (let x = spacing; x < width; x += spacing) {
-            for (let y = spacing; y < height; y += spacing) {
+          for (let x = sx || spacing; x < ex; x += spacing) {
+            for (let y = sy || spacing; y < ey; y += spacing) {
               ctx.beginPath()
               ctx.arc(x, y, 0.8, 0, Math.PI * 2)
               ctx.fill()
@@ -538,7 +547,7 @@ export function Board({
         listening={false}
       />
     )
-  }, [width, height, currentPage?.gridType, isDark])
+  }, [width, height, currentPage?.gridType, isDark, vp?.left, vp?.top, vp?.width, vp?.height, scale])
 
   // ── Text tool: create DOM textarea via HTML overlay click ──
   const createTextInput = useCallback(

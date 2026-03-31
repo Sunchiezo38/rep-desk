@@ -791,6 +791,7 @@ export function LessonPage({
             pointerTrail={pointerMode ? pointerTrail : undefined}
             onCursorMove={readOnly ? undefined : handleCursorMove}
             stageRef={stageRef}
+            viewport={{ left: scrollPos.left, top: scrollPos.top, width: scrollPos.w || 800, height: scrollPos.h || 600 }}
           />
         </div>
       </div>
