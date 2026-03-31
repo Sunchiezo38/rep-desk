@@ -251,25 +251,32 @@ function StudentBoard({
   return (
     <div className="h-screen w-screen">
       {/* Top bar */}
-      <div className="fixed top-0 left-14 right-0 h-10 z-50 flex items-center justify-between px-4 border-b border-gray-300 bg-white">
+      <div className="fixed top-0 left-14 right-0 h-10 z-50 flex items-center justify-between px-4" style={{ borderBottom: '1px solid var(--border)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }}>
         <div className="flex items-center gap-3">
-          <span className="text-sm font-semibold text-gray-700">Rep Desk</span>
-          <span className="rounded bg-purple-100 px-2 py-0.5 text-xs font-medium text-purple-700">Student</span>
+          <span className="text-sm font-semibold">Rep Desk</span>
+          <span className="rounded bg-purple-100 px-2 py-0.5 text-xs font-medium text-purple-700">Ученик</span>
           <div className="flex items-center gap-1">
             <span className={`h-2 w-2 rounded-full ${wsStatus === 'connected' ? 'bg-green-500' : 'bg-gray-400'}`} />
-            <span className={`text-xs ${wsStatus === 'connected' ? 'text-green-600' : 'text-gray-400'}`}>
-              {wsStatus === 'connected' ? 'Online' : 'Offline'}
+            <span className={`text-xs ${wsStatus === 'connected' ? 'text-green-600' : ''}`} style={{ color: wsStatus === 'connected' ? undefined : 'var(--text-muted)' }}>
+              {wsStatus === 'connected' ? 'Подключён' : 'Оффлайн'}
             </span>
           </div>
         </div>
-        <span className="text-sm text-gray-500">{studentName}</span>
+        <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>{studentName}</span>
       </div>
 
+      {wsStatus === 'disconnected' && (
+        <div className="fixed top-10 left-14 right-0 z-40 flex items-center justify-center py-1 text-xs font-medium" style={{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text-muted)' }}>
+          Ожидание преподавателя...
+        </div>
+      )}
+
       {/* Student mini-toolbar */}
-      <div className="fixed bottom-0 left-0 top-0 z-50 flex w-14 flex-col items-center gap-1.5 border-r border-gray-300 bg-white py-3">
+      <div className="fixed bottom-0 left-0 top-0 z-50 flex w-14 flex-col items-center gap-1.5 py-3" style={{ borderRight: '1px solid var(--border)', backgroundColor: 'var(--bg-toolbar)' }}>
         {([
-          { id: 'pen' as Tool, label: 'P', title: 'Pen (B)' },
-          { id: 'eraser' as Tool, label: 'E', title: 'Eraser (E)' },
+          { id: 'pen' as Tool, label: '✏', title: 'Карандаш (B)' },
+          { id: 'text' as Tool, label: 'T', title: 'Текст (T)' },
+          { id: 'eraser' as Tool, label: '🧹', title: 'Ластик (E)' },
         ]).map(t => (
           <button
             key={t.id}

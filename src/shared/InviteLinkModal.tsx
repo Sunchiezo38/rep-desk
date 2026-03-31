@@ -49,6 +49,20 @@ export function InviteLinkModal({
             {copied ? 'Скопировано!' : 'Копировать'}
           </button>
         </div>
+        <div className="mb-3 flex gap-2">
+          <button
+            className="flex-1 rounded bg-green-500 py-2 text-xs font-medium text-white hover:bg-green-600"
+            onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(`Привет! Подключайся к уроку: ${url}`)}`)}
+          >
+            📱 WhatsApp
+          </button>
+          <button
+            className="flex-1 rounded bg-blue-400 py-2 text-xs font-medium text-white hover:bg-blue-500"
+            onClick={() => window.open(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent('Подключайся к уроку')}`)}
+          >
+            ✈️ Telegram
+          </button>
+        </div>
         <button
           className="w-full rounded py-2 text-sm"
           style={{ color: 'var(--text-secondary)' }}
