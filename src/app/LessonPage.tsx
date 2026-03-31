@@ -444,9 +444,32 @@ export function LessonPage({
     const stage = stageRef.current
     if (!stage) return
     const page = boardState.getPage(currentPageId)
-    const dataUrl = stage.toDataURL({ pixelRatio: 2 })
+    if (!page) return
+
+    // Calculate content bounding box
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity
+    const expand = (x: number, y: number, w = 0, h = 0) => {
+      minX = Math.min(minX, x); minY = Math.min(minY, y)
+      maxX = Math.max(maxX, x + w); maxY = Math.max(maxY, y + h)
+    }
+    for (const s of page.strokes) {
+      for (let i = 0; i < s.points.length; i += 2) expand(s.points[i], s.points[i + 1])
+    }
+    for (const t of page.texts) expand(t.x, t.y, 200, t.fontSize * 2)
+    for (const l of page.latexObjects) expand(l.x, l.y, 100, 40)
+    for (const nb of page.notebooks) expand(nb.x, nb.y, nb.width, nb.height)
+    for (const sn of page.stickyNotes) expand(sn.x, sn.y, sn.width, sn.height)
+
+    if (minX === Infinity) { minX = 0; minY = 0; maxX = 800; maxY = 600 }
+    const pad = 40
+    const x = Math.max(0, minX - pad)
+    const y = Math.max(0, minY - pad)
+    const w = maxX - minX + pad * 2
+    const h = maxY - minY + pad * 2
+
+    const dataUrl = stage.toDataURL({ x, y, width: w, height: h, pixelRatio: 2 })
     const link = document.createElement('a')
-    link.download = `page_${page?.pageNumber ?? 1}.png`
+    link.download = `page_${page.pageNumber}.png`
     link.href = dataUrl
     link.click()
   }, [boardState, currentPageId])
