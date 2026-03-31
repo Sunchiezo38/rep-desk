@@ -189,20 +189,54 @@ export function LessonPage({
     input.click()
   }, [addImageFromFile])
 
-  // Paste image from clipboard
+  // Smart paste: image, latex, or text
   useEffect(() => {
     if (readOnly) return
     const handlePaste = (e: ClipboardEvent) => {
-      const item = e.clipboardData?.items[0]
-      if (item?.type.startsWith('image/')) {
-        e.preventDefault()
-        const file = item.getAsFile()
-        if (file) addImageFromFile(file)
+      // Skip if focus is in an input
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
+
+      const items = e.clipboardData?.items
+      if (!items) return
+
+      // Check for image first
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          e.preventDefault()
+          const file = item.getAsFile()
+          if (file) addImageFromFile(file)
+          return
+        }
+      }
+
+      // Check for text
+      const textItem = Array.from(items).find(i => i.type === 'text/plain')
+      if (textItem) {
+        textItem.getAsString(text => {
+          if (!text.trim()) return
+          e.preventDefault()
+          const c = scrollContainerRef.current
+          const scale = zoomLevel / 100
+          const x = c ? (c.scrollLeft + c.clientWidth / 2) / scale : 1500
+          const y = c ? (c.scrollTop + c.clientHeight / 2) / scale : 1500
+
+          // Detect LaTeX
+          if (text.includes('\\frac') || text.includes('\\sqrt') || text.includes('\\int') || /\$[^$]+\$/.test(text)) {
+            const latex = text.replace(/^\$|\$$/g, '')
+            boardState.addLatex(currentPageId, { id: crypto.randomUUID(), latex, x, y })
+            showToast('Формула вставлена', 'success')
+            bump()
+          } else {
+            boardState.addText(currentPageId, { id: crypto.randomUUID(), text, x, y, fontSize: 20, color: '#000000', fontFamily: 'sans-serif' })
+            showToast('Текст вставлен', 'success')
+            bump()
+          }
+        })
       }
     }
     document.addEventListener('paste', handlePaste)
     return () => document.removeEventListener('paste', handlePaste)
-  }, [readOnly, addImageFromFile])
+  }, [readOnly, addImageFromFile, boardState, currentPageId, bump, zoomLevel])
 
   // ── Periodic snapshot capture (every 60s) ──
   useEffect(() => {
