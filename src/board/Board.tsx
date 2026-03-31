@@ -63,6 +63,7 @@ function getCursorForTool(tool: string, spaceHeld: boolean): string {
   if (spaceHeld) return 'grab'
   switch (tool) {
     case 'select': return 'default'
+    case 'hand': return 'grab'
     case 'pen': return 'crosshair'
     case 'highlighter': return 'crosshair'
     case 'eraser': return 'none'

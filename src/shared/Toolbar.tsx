@@ -1,6 +1,7 @@
 import React from 'react'
 import {
   MousePointer2,
+  Hand,
   Pencil,
   Highlighter,
   Eraser,
@@ -21,6 +22,7 @@ import type { Tool } from '../board/types'
 
 const TOOLS: { id: Tool; icon: React.ReactNode; title: string }[] = [
   { id: 'select', icon: <MousePointer2 size={16} />, title: 'Указатель (V)' },
+  { id: 'hand', icon: <Hand size={16} />, title: 'Рука (Space)' },
   { id: 'pen', icon: <Pencil size={16} />, title: 'Карандаш (B)' },
   { id: 'highlighter', icon: <Highlighter size={16} />, title: 'Маркер (H)' },
   { id: 'eraser', icon: <Eraser size={16} />, title: 'Ластик (E)' },

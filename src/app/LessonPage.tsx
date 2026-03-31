@@ -357,7 +357,7 @@ export function LessonPage({
   // ── Pan ──
   const handleContainerPointerDown = useCallback(
     (e: React.PointerEvent) => {
-      if (e.button === 1 || (e.button === 0 && isSpaceHeld)) {
+      if (e.button === 1 || (e.button === 0 && isSpaceHeld) || (e.button === 0 && activeTool === 'hand')) {
         isPanning.current = true
         panStart.current = {
           x: e.clientX,
