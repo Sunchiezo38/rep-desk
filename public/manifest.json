@@ -1,13 +1,14 @@
 {
   "name": "Rep Desk — Онлайн-доска для репетиторов",
-  "short_name": "Rep Desk",
-  "start_url": "/rep-desk/",
+  "short_name": "RepDesk",
+  "description": "Онлайн-доска для репетиторов по математике. LaTeX формулы, автоконспект, генератор задач.",
+  "start_url": "/",
   "display": "standalone",
   "theme_color": "#3b82f6",
   "background_color": "#ffffff",
   "icons": [
     {
-      "src": "/rep-desk/favicon.svg",
+      "src": "/favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml"
     }
