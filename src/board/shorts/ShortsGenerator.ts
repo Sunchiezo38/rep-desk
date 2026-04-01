@@ -7,6 +7,10 @@ export interface ShortCandidate {
   type: string
 }
 
+const ANNOTATION_TYPES = new Set([
+  'text_add', 'text_edit', 'latex_add', 'shape_add', 'hint_shown',
+])
+
 export function analyzeForShorts(events: ReplayEvent[]): ShortCandidate[] {
   if (events.length === 0) return []
   const totalMs = events[events.length - 1].timestamp
@@ -17,12 +21,34 @@ export function analyzeForShorts(events: ReplayEvent[]): ShortCandidate[] {
       const end = start + dur
       if (end > totalMs) continue
       const windowEvents = events.filter(e => e.timestamp >= start && e.timestamp <= end)
-      const activity = Math.min(windowEvents.length / (dur / 1000 * 3), 1)
-      const hasFormula = windowEvents.some(e => e.type === 'latex_add')
-      const variety = new Set(windowEvents.map(e => e.type)).size / 5
-      const score = activity * 0.4 + (hasFormula ? 0.3 : 0) + variety * 0.3
+      if (windowEvents.length === 0) continue
+
+      const durSec = dur / 1000
+
+      // Activity density: events per second, capped at 1
+      const activityDensity = Math.min(windowEvents.length / (durSec * 3), 1)
+
+      // Formula presence (+0.3)
+      const hasFormula = windowEvents.some(e => e.type === 'latex_add') ? 0.3 : 0
+
+      // Annotation events (+0.25) — proportion of events that are annotation-like, capped at 0.25
+      const annotationCount = windowEvents.filter(e => ANNOTATION_TYPES.has(e.type)).length
+      const annotationScore = Math.min((annotationCount / windowEvents.length) * 0.5, 0.25)
+
+      // Event variety (+0.15) — unique types / 8, capped at 0.15
+      const uniqueTypes = new Set(windowEvents.map(e => e.type)).size
+      const varietyScore = Math.min((uniqueTypes / 8) * 0.15, 0.15)
+
+      // Combined score
+      const score = activityDensity * 0.3 + hasFormula + annotationScore + varietyScore
+
+      // Determine type label
+      let type = 'drawing'
+      if (hasFormula > 0) type = 'formula'
+      else if (annotationCount > windowEvents.length * 0.3) type = 'annotation'
+
       if (score > 0.3) {
-        candidates.push({ startMs: start, endMs: end, score, type: hasFormula ? 'formula' : 'drawing' })
+        candidates.push({ startMs: start, endMs: end, score, type })
       }
     }
   }

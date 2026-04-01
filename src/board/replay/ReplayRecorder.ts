@@ -1,28 +1,54 @@
 export interface ReplayEvent {
   timestamp: number
-  type: 'stroke_start' | 'stroke_point' | 'stroke_end' | 'text_add' | 'latex_add' | 'shape_add' | 'shape_end' | 'page_switch' | 'erase'
+  type: string
   data: unknown
+  pageNumber?: number
 }
 
 export class ReplayRecorder {
   private events: ReplayEvent[] = []
   private startTime = 0
-  private saveTimer: ReturnType<typeof setTimeout> | null = null
+  private autoSaveTimer: ReturnType<typeof setInterval> | null = null
   private lastPointTime = 0
+  private currentPageNumber = 1
+  private lessonId: string | null = null
 
-  start() {
+  start(lessonId?: string) {
     this.startTime = Date.now()
     this.events = []
+    if (lessonId) {
+      this.lessonId = lessonId
+      this.startAutoSave(lessonId)
+    }
   }
 
-  record(type: ReplayEvent['type'], data: unknown) {
+  stop() {
+    if (this.autoSaveTimer) {
+      clearInterval(this.autoSaveTimer)
+      this.autoSaveTimer = null
+    }
+    if (this.lessonId) {
+      this.saveNow(this.lessonId)
+    }
+  }
+
+  setPageNumber(pageNumber: number) {
+    this.currentPageNumber = pageNumber
+  }
+
+  record(type: string, data: unknown, pageNumber?: number) {
     // Throttle stroke_point to every 30ms
     if (type === 'stroke_point') {
       const now = Date.now()
       if (now - this.lastPointTime < 30) return
       this.lastPointTime = now
     }
-    this.events.push({ timestamp: Date.now() - this.startTime, type, data })
+    this.events.push({
+      timestamp: Date.now() - this.startTime,
+      type,
+      data,
+      pageNumber: pageNumber ?? this.currentPageNumber,
+    })
   }
 
   getEvents(): ReplayEvent[] {
@@ -37,13 +63,16 @@ export class ReplayRecorder {
     return JSON.stringify(this.events)
   }
 
+  private startAutoSave(lessonId: string) {
+    if (this.autoSaveTimer) clearInterval(this.autoSaveTimer)
+    this.autoSaveTimer = setInterval(() => {
+      this.saveNow(lessonId)
+    }, 30_000)
+  }
+
+  /** @deprecated Use start(lessonId) for auto-save. Kept for manual trigger. */
   save(lessonId: string) {
-    if (this.saveTimer) clearTimeout(this.saveTimer)
-    this.saveTimer = setTimeout(() => {
-      try {
-        localStorage.setItem(`replay_${lessonId}`, this.serialize())
-      } catch { /* quota */ }
-    }, 10_000)
+    this.saveNow(lessonId)
   }
 
   saveNow(lessonId: string) {
