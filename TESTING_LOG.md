@@ -1,12 +1,12 @@
 # Rep Desk — Полная инвентаризация проекта
 
-**Дата:** 2026-04-02  
-**Файлов:** 149 (111 TS/TSX + 38 Python)  
-**Строк кода:** 14 346 (13 036 frontend + 1 209 backend + 101 CSS)  
-**Тестов:** 99 (6 тест-файлов)  
-**Build:** ✅ pass (5.26s)  
+**Дата:** 2026-04-02 (обновлено)  
+**Файлов:** 160 (122 TS/TSX + 38 Python)  
+**Строк кода:** 17 438 (16 128 frontend + 1 209 backend + 101 CSS)  
+**Тестов:** 127 (7 тест-файлов)  
+**Build:** ✅ pass  
 **TSC:** ✅ pass (0 errors)  
-**Vitest:** ✅ 99/99 pass (3.45s)  
+**Vitest:** ✅ 127/127 pass  
 
 ---
 
@@ -151,6 +151,11 @@
 | 16 | TableCreatorModal | `board/tools/TableTool.tsx` | — | ❌ | ✅ | Создание таблиц — НЕ подключён к UI |
 | 17 | QuizCreatorModal | `board/tools/QuickQuiz.tsx` | — | ❌ | ✅ | Создание викторин — НЕ подключён к UI |
 | 18 | ProcessingDialog | `shared/ProcessingDialog.tsx` | Авто при завершении урока | ✅ | ✅ | Спиннер загрузки |
+| 19 | GeometryCalcModal | `board/ai/GeometryCalcModal.tsx` | — | ⚠️ | ✅ | Калькулятор 10 фигур с KaTeX |
+| 20 | UnitConverterModal | `board/ai/UnitConverterModal.tsx` | — | ⚠️ | ✅ | Конвертер единиц (6 категорий) |
+| 21 | MathReferenceModal | `board/ai/MathReferenceModal.tsx` | — | ⚠️ | ✅ | Справочник 30 тем с поиском |
+| 22 | HomeworkCheckerModal | `board/ai/HomeworkCheckerModal.tsx` | — | ⚠️ | ✅ | Upload фото → фон доски |
+| 23 | LessonTemplateModal | `board/templates/LessonTemplateModal.tsx` | — | ⚠️ | ✅ | Выбор шаблона урока (5 + custom) |
 
 ---
 
@@ -367,6 +372,13 @@ FastAPI backend в `backend/app/`. Требует: PostgreSQL, Redis, OpenAI API
 | 14 | Animation Engine | `animations/AnimationEngine.ts` | ✅ | Нет | 8 мат.анимаций на canvas (парабола, синус, единичный круг...) |
 | 15 | Geometry Engine | `tools/geometry/GeometryEngine.ts` | ✅ | Нет | Точки, отрезки, окружности, перпендикуляры, описанная окружность |
 | 16 | Manim Rendering | `services/ManimService.ts` | ❌ | Backend + Manim | 8 сцен + custom LaTeX → GIF/MP4 |
+| 17 | System of Equations Solver | `ai/EquationSolver.ts` | ✅ | Нет | Решение систем 2 линейных уравнений методом Крамера |
+| 18 | Geometry Calculator | `ai/GeometryCalculator.ts` | ✅ | Нет | 10 фигур: прямоугольник, треугольник, круг, куб, шар, цилиндр, конус... |
+| 19 | Unit Converter | `ai/UnitConverter.ts` | ✅ | Нет | 6 категорий: длина, площадь, объём, масса, скорость, углы |
+| 20 | Math Reference (30 тем) | `ai/MathReference.ts` | ✅ | Нет | Полный школьный справочник: формулы, советы, примеры |
+| 21 | Homework Checker | `ai/HomeworkCheckerModal.tsx` | ⚠️ | Нет | Upload фото → фон доски → аннотирование поверх |
+| 22 | Lesson Templates | `templates/LessonTemplates.ts` | ⚠️ | Нет | 5 шаблонов уроков + сохранение custom |
+| 23 | Student Progress Cards | `shared/StudentCards.tsx` | ⚠️ | Нет | Карточки учеников с агрегацией данных |
 
 ---
 
@@ -380,8 +392,9 @@ FastAPI backend в `backend/app/`. Требует: PostgreSQL, Redis, OpenAI API
 | 4 | `ProblemGenerators.test.ts` | 70 | ✅ | 14 тем × 5 уровней, проверка structure каждой задачи |
 | 5 | `ShapeRecognizer.test.ts` | 4 | ✅ | Распознавание линии, круга, прямоугольника, edge-cases |
 | 6 | `ShortsGenerator.test.ts` | 4 | ✅ | Пустые данные, поиск кандидатов, лимит 5 |
+| 7 | `Templates.test.ts` | 16 | ✅ | 10 advanced templates + 5 lesson templates + meta |
 
-**Итого: 99 тестов, все проходят.**
+**Итого: 127 тестов, все проходят.**
 
 ---
 
