@@ -611,7 +611,7 @@ export function Board({
         top:${y * scale}px;
         font-size:${activeFontSize * scale}px;
         color:${activeColor};
-        background:rgba(255,255,255,0.95);
+        background:var(--bg-input, rgba(255,255,255,0.95));
         border:2px solid #3b82f6;
         outline:none;
         resize:both;
@@ -692,7 +692,7 @@ export function Board({
         top:${textObj.y * scale}px;
         font-size:${textObj.fontSize * scale}px;
         color:${textObj.color};
-        background:rgba(255,255,255,0.95);
+        background:var(--bg-input, rgba(255,255,255,0.95));
         border:2px solid #3b82f6;
         outline:none;
         resize:both;

@@ -187,16 +187,16 @@ export const Toolbar = React.memo(function Toolbar({
       ))}
 
       {onAddNotebook && (
-        <button className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-200" onClick={onAddNotebook} title="Тетрадка">📄</button>
+        <button className="flex h-9 w-9 items-center justify-center rounded-lg transition-colors hover:opacity-80" style={{ color: 'var(--text-secondary)' }} onClick={onAddNotebook} title="Тетрадка">📄</button>
       )}
       {onAddRuler && (
-        <button className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-200" onClick={onAddRuler} title="Линейка">📏</button>
+        <button className="flex h-9 w-9 items-center justify-center rounded-lg transition-colors hover:opacity-80" style={{ color: 'var(--text-secondary)' }} onClick={onAddRuler} title="Линейка">📏</button>
       )}
       {onAddProtractor && (
-        <button className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-200" onClick={onAddProtractor} title="Транспортир">📐</button>
+        <button className="flex h-9 w-9 items-center justify-center rounded-lg transition-colors hover:opacity-80" style={{ color: 'var(--text-secondary)' }} onClick={onAddProtractor} title="Транспортир">📐</button>
       )}
       {onAddStickyNote && (
-        <button className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-200" onClick={onAddStickyNote} title="Стикер-заметка">📌</button>
+        <button className="flex h-9 w-9 items-center justify-center rounded-lg transition-colors hover:opacity-80" style={{ color: 'var(--text-secondary)' }} onClick={onAddStickyNote} title="Стикер-заметка">📌</button>
       )}
 
       <Divider />
@@ -208,7 +208,7 @@ export const Toolbar = React.memo(function Toolbar({
             className={`h-5 w-5 rounded-full transition-shadow ${
               activeColor === color
                 ? 'ring-2 ring-blue-400 ring-offset-1'
-                : 'hover:ring-1 hover:ring-gray-300 hover:ring-offset-1'
+                : 'hover:ring-1 hover:ring-offset-1'
             }`}
             style={{
               backgroundColor: color,
@@ -227,13 +227,13 @@ export const Toolbar = React.memo(function Toolbar({
             <button
               key={w.value}
               className={`flex h-6 w-10 items-center justify-center rounded transition-colors ${
-                activeWidth === w.value ? 'bg-blue-100' : 'hover:bg-gray-100'
+                activeWidth === w.value ? 'bg-blue-100' : 'hover:opacity-80'
               }`}
               onClick={() => onWidthChange(w.value)}
             >
               <div
-                className="rounded-full bg-gray-700"
-                style={{ width: 24, height: w.height }}
+                className="rounded-full"
+                style={{ width: 24, height: w.height, backgroundColor: 'var(--text-primary)' }}
               />
             </button>
           ))}
@@ -267,7 +267,7 @@ export const Toolbar = React.memo(function Toolbar({
           ] as const).map(a => (
             <button
               key={a.type}
-              className={`flex h-7 w-10 items-center justify-center rounded text-sm transition-colors ${annotationType === a.type ? 'bg-blue-100' : 'hover:bg-gray-100'}`}
+              className={`flex h-7 w-10 items-center justify-center rounded text-sm transition-colors ${annotationType === a.type ? 'bg-blue-100' : 'hover:opacity-80'}`}
               onClick={() => onAnnotationTypeChange(a.type)}
               title={a.title}
             >
@@ -287,8 +287,9 @@ export const Toolbar = React.memo(function Toolbar({
             <button
               key={d.label}
               className={`flex h-6 w-10 items-center justify-center rounded text-[10px] transition-colors ${
-                JSON.stringify(activeLineDash ?? []) === JSON.stringify(d.dash) ? 'bg-blue-100 text-blue-700' : 'text-gray-500 hover:bg-gray-100'
+                JSON.stringify(activeLineDash ?? []) === JSON.stringify(d.dash) ? 'bg-blue-100 text-blue-700' : 'hover:opacity-80'
               }`}
+              style={JSON.stringify(activeLineDash ?? []) === JSON.stringify(d.dash) ? undefined : { color: 'var(--text-secondary)' }}
               onClick={() => onLineDashChange([...d.dash])}
               title={d.label}
             >
@@ -300,7 +301,8 @@ export const Toolbar = React.memo(function Toolbar({
 
       {showLineDash && onShapeFillChange && (
         <button
-          className={`flex h-7 w-10 items-center justify-center rounded text-[10px] transition-colors ${shapeFill ? 'bg-blue-100 text-blue-700' : 'text-gray-500 hover:bg-gray-100'}`}
+          className={`flex h-7 w-10 items-center justify-center rounded text-[10px] transition-colors ${shapeFill ? 'bg-blue-100 text-blue-700' : 'hover:opacity-80'}`}
+          style={shapeFill ? undefined : { color: 'var(--text-secondary)' }}
           onClick={() => onShapeFillChange(!shapeFill)}
           title="Заливка"
         >
@@ -310,9 +312,9 @@ export const Toolbar = React.memo(function Toolbar({
 
       {showFontSize && onTextBoldToggle && (
         <div className="flex gap-0.5">
-          <button className={`flex h-7 w-7 items-center justify-center rounded text-xs font-bold transition-colors ${textBold ? 'bg-blue-100 text-blue-700' : 'text-gray-500 hover:bg-gray-100'}`} onClick={onTextBoldToggle} title="Жирный (Ctrl+B)">B</button>
-          <button className={`flex h-7 w-7 items-center justify-center rounded text-xs italic transition-colors ${textItalic ? 'bg-blue-100 text-blue-700' : 'text-gray-500 hover:bg-gray-100'}`} onClick={onTextItalicToggle} title="Курсив (Ctrl+I)">I</button>
-          <button className={`flex h-7 w-7 items-center justify-center rounded text-xs underline transition-colors ${textUnderline ? 'bg-blue-100 text-blue-700' : 'text-gray-500 hover:bg-gray-100'}`} onClick={onTextUnderlineToggle} title="Подчёркнутый (Ctrl+U)">U</button>
+          <button className={`flex h-7 w-7 items-center justify-center rounded text-xs font-bold transition-colors ${textBold ? 'bg-blue-100 text-blue-700' : 'hover:opacity-80'}`} style={textBold ? undefined : { color: 'var(--text-secondary)' }} onClick={onTextBoldToggle} title="Жирный (Ctrl+B)">B</button>
+          <button className={`flex h-7 w-7 items-center justify-center rounded text-xs italic transition-colors ${textItalic ? 'bg-blue-100 text-blue-700' : 'hover:opacity-80'}`} style={textItalic ? undefined : { color: 'var(--text-secondary)' }} onClick={onTextItalicToggle} title="Курсив (Ctrl+I)">I</button>
+          <button className={`flex h-7 w-7 items-center justify-center rounded text-xs underline transition-colors ${textUnderline ? 'bg-blue-100 text-blue-700' : 'hover:opacity-80'}`} style={textUnderline ? undefined : { color: 'var(--text-secondary)' }} onClick={onTextUnderlineToggle} title="Подчёркнутый (Ctrl+U)">U</button>
         </div>
       )}
 
@@ -324,8 +326,9 @@ export const Toolbar = React.memo(function Toolbar({
               className={`flex h-6 w-10 items-center justify-center rounded text-xs transition-colors ${
                 activeFontSize === fs.value
                   ? 'bg-blue-100 font-medium text-blue-700'
-                  : 'text-gray-500 hover:bg-gray-100'
+                  : 'hover:opacity-80'
               }`}
+              style={activeFontSize === fs.value ? undefined : { color: 'var(--text-secondary)' }}
               onClick={() => onFontSizeChange(fs.value)}
             >
               {fs.label}
@@ -342,9 +345,9 @@ export const Toolbar = React.memo(function Toolbar({
               className={`flex h-6 w-10 items-center justify-center rounded text-xs transition-colors ${
                 activeFontFamily === ff.value
                   ? 'bg-blue-100 font-medium text-blue-700'
-                  : 'text-gray-500 hover:bg-gray-100'
+                  : 'hover:opacity-80'
               }`}
-              style={{ fontFamily: ff.value }}
+              style={{ fontFamily: ff.value, ...(activeFontFamily === ff.value ? {} : { color: 'var(--text-secondary)' }) }}
               onClick={() => onFontFamilyChange(ff.value)}
             >
               {ff.label}
@@ -360,7 +363,8 @@ export const Toolbar = React.memo(function Toolbar({
       <Divider />
       <div className="flex gap-1">
         <button
-          className="flex h-8 w-8 items-center justify-center rounded text-gray-500 transition-colors hover:bg-gray-100 disabled:opacity-30"
+          className="flex h-8 w-8 items-center justify-center rounded transition-colors hover:opacity-80 disabled:opacity-30"
+          style={{ color: 'var(--text-secondary)' }}
           disabled={!canUndo}
           onClick={onUndo}
           title="Отменить (Ctrl+Z)"
@@ -368,7 +372,8 @@ export const Toolbar = React.memo(function Toolbar({
           <Undo2 size={16} />
         </button>
         <button
-          className="flex h-8 w-8 items-center justify-center rounded text-gray-500 transition-colors hover:bg-gray-100 disabled:opacity-30"
+          className="flex h-8 w-8 items-center justify-center rounded transition-colors hover:opacity-80 disabled:opacity-30"
+          style={{ color: 'var(--text-secondary)' }}
           disabled={!canRedo}
           onClick={onRedo}
           title="Повторить (Ctrl+Y)"
@@ -377,7 +382,8 @@ export const Toolbar = React.memo(function Toolbar({
         </button>
       </div>
       <button
-        className="flex h-8 w-10 items-center justify-center rounded text-gray-500 transition-colors hover:bg-gray-100"
+        className="flex h-8 w-10 items-center justify-center rounded transition-colors hover:opacity-80"
+        style={{ color: 'var(--text-secondary)' }}
         onClick={onExport}
         title="Экспорт PNG"
       >
@@ -403,8 +409,9 @@ function ToolBtn({
       className={`flex h-9 w-9 items-center justify-center rounded-lg transition-colors ${
         active
           ? 'bg-blue-100 text-blue-700'
-          : 'text-gray-500 hover:bg-gray-200'
+          : 'hover:opacity-80'
       }`}
+      style={active ? undefined : { color: 'var(--text-secondary)' }}
       onClick={onClick}
       title={title}
     >
@@ -414,5 +421,5 @@ function ToolBtn({
 }
 
 function Divider() {
-  return <div className="my-1 w-8 border-t border-gray-200" />
+  return <div className="my-1 w-8 border-t" style={{ borderColor: 'var(--border)' }} />
 }
