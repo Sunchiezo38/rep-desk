@@ -1,12 +1,12 @@
 # Rep Desk — Полная инвентаризация проекта
 
-**Дата:** 2026-04-02 (обновлено)  
-**Файлов:** 160 (122 TS/TSX + 38 Python)  
-**Строк кода:** 17 438 (16 128 frontend + 1 209 backend + 101 CSS)  
-**Тестов:** 127 (7 тест-файлов)  
+**Дата:** 2026-04-02 (финальное обновление)  
+**Файлов:** 173 (135 TS/TSX + 38 Python)  
+**Строк кода:** 20 486 (19 176 frontend + 1 209 backend + 101 CSS)  
+**Тестов:** 149 (8 тест-файлов)  
 **Build:** ✅ pass  
 **TSC:** ✅ pass (0 errors)  
-**Vitest:** ✅ 127/127 pass  
+**Vitest:** ✅ 149/149 pass  
 
 ---
 
@@ -379,6 +379,22 @@ FastAPI backend в `backend/app/`. Требует: PostgreSQL, Redis, OpenAI API
 | 21 | Homework Checker | `ai/HomeworkCheckerModal.tsx` | ⚠️ | Нет | Upload фото → фон доски → аннотирование поверх |
 | 22 | Lesson Templates | `templates/LessonTemplates.ts` | ⚠️ | Нет | 5 шаблонов уроков + сохранение custom |
 | 23 | Student Progress Cards | `shared/StudentCards.tsx` | ⚠️ | Нет | Карточки учеников с агрегацией данных |
+| 24 | Voice Chat (WebRTC) | `voice/VoiceChat.ts` | ⚠️ | Backend WS | P2P аудио через STUN, offer/answer/candidate |
+| 25 | Screen Share/Record | `voice/ScreenShare.ts` | ⚠️ | Нет | getDisplayMedia → запись WebM |
+| 26 | Live Quiz (3 типа) | `quiz/LiveQuiz.ts` | ✅ | Нет | Числовой, выбор, да/нет — с проверкой и статистикой |
+| 27 | AI Hint System | `ai/HintSystem.ts` | ✅ | Нет | Подсказки для 8 мат.тем + generic по difficulty |
+| 28 | Interactive Exercises (5) | `exercises/InteractiveExercises.tsx` | ⚠️ | Нет | fill-blank, multiple-choice, match, sort, true/false |
+| 29 | Replay v2 | `replay/ReplayRecorder.ts` | ✅ | Нет | Все типы событий, auto-save 30s, pageNumber |
+| 30 | Video Export | `replay/VideoExporter.ts` | ⚠️ | Нет | Replay → WebM с canvas rendering |
+| 31 | AI Shorts (enhanced) | `shorts/ShortsGenerator.ts` | ✅ | Нет | Scoring: activity + formula + annotation + variety |
+| 32 | Achievements v2 (15) | `shared/Achievements.ts` | ✅ | Нет | 15 бейджей + DOM confetti |
+| 33 | Teacher Insights | `app/InsightsPage.tsx` | ⚠️ | Нет | 5 SVG графиков + рекомендации |
+| 34 | Parent Report v2 | `services/ParentReportV2.ts` | ✅ | Нет | HTML + WhatsApp + Telegram форматы |
+| 35 | Export Archive | `services/ExportArchiveV2.ts` | ⚠️ | Нет | JSON архив: board + replay + notes |
+| 36 | Formula Collector | `shared/FormulaCollector.ts` | ✅ | Нет | Сбор LaTeX → markdown/source |
+| 37 | Student Practice | `app/PracticeMode.tsx` | ⚠️ | Нет | Самостоятельная работа с генератором задач |
+| 38 | Spaced Repetition (SM-2) | `ai/SpacedRepetition.ts` | ✅ | Нет | Интервальное повторение формул |
+| 39 | Calendar Widget | `app/CalendarWidget.tsx` | ⚠️ | Нет | Месячный вид с индикаторами уроков |
 
 ---
 
@@ -393,8 +409,9 @@ FastAPI backend в `backend/app/`. Требует: PostgreSQL, Redis, OpenAI API
 | 5 | `ShapeRecognizer.test.ts` | 4 | ✅ | Распознавание линии, круга, прямоугольника, edge-cases |
 | 6 | `ShortsGenerator.test.ts` | 4 | ✅ | Пустые данные, поиск кандидатов, лимит 5 |
 | 7 | `Templates.test.ts` | 16 | ✅ | 10 advanced templates + 5 lesson templates + meta |
+| 8 | `NewModules.test.ts` | 22 | ✅ | Quiz, hints, spaced rep, voice, screen, video, formulas, achievements |
 
-**Итого: 127 тестов, все проходят.**
+**Итого: 149 тестов, все проходят.**
 
 ---
 
