@@ -1,4 +1,4 @@
-import type { Stroke, TextObject, LatexObject, ShapeObject, GraphObject, AnnotationObject, ImageObject, StickerObject, GifObject, NotebookObject, RulerObject, StickyNoteObject, ConnectorObject, Page } from './types'
+import type { Stroke, TextObject, LatexObject, ShapeObject, GraphObject, AnnotationObject, ImageObject, StickerObject, GifObject, NotebookObject, RulerObject, StickyNoteObject, ConnectorObject, FlowchartBlock, Page } from './types'
 
 interface Action {
   doIt: () => void
@@ -37,6 +37,7 @@ export class BoardState {
       rulers: [],
       stickyNotes: [],
       connectors: [],
+      flowchartBlocks: [],
       backgroundImage: undefined,
     }
     this.pages.push(page)
@@ -119,6 +120,7 @@ export class BoardState {
       rulers: [],
       stickyNotes: [],
       connectors: [],
+      flowchartBlocks: [],
       backgroundImage: undefined,
     }
     this.pages.push(page)
@@ -274,6 +276,7 @@ export class BoardState {
       rulers: src.rulers.map(r => ({ ...r, id: crypto.randomUUID() })),
       stickyNotes: src.stickyNotes.map(s => ({ ...s, id: crypto.randomUUID() })),
       connectors: src.connectors.map(c => ({ ...c, id: crypto.randomUUID() })),
+      flowchartBlocks: src.flowchartBlocks.map(b => ({ ...b, id: crypto.randomUUID() })),
       backgroundImage: src.backgroundImage,
     }
     this.pages.push(page)
@@ -299,6 +302,7 @@ export class BoardState {
     page.rulers = []
     page.stickyNotes = []
     page.connectors = []
+    page.flowchartBlocks = []
     page.backgroundImage = undefined
     this.history.set(pageId, { undoStack: [], redoStack: [] })
   }
@@ -332,6 +336,7 @@ export class BoardState {
         rulers: p.rulers,
         stickyNotes: p.stickyNotes,
         connectors: p.connectors,
+        flowchartBlocks: p.flowchartBlocks,
         backgroundImage: p.backgroundImage,
       })),
     }
@@ -357,6 +362,7 @@ export class BoardState {
       rulers: (p as Page).rulers ?? [],
       stickyNotes: (p as Page).stickyNotes ?? [],
       connectors: (p as Page).connectors ?? [],
+      flowchartBlocks: (p as Page).flowchartBlocks ?? [],
       backgroundImage: (p as Page).backgroundImage,
     }))
     this.history.clear()
@@ -635,5 +641,33 @@ export class BoardState {
       doIt: () => { page.connectors = page.connectors.filter(c => c.id !== id) },
       undoIt: () => { page.connectors.push(c) },
     })
+  }
+
+  // ── Flowchart Blocks ──
+  addFlowchartBlock(pageId: string, block: FlowchartBlock): void {
+    const page = this.getPage(pageId)
+    if (!page) return
+    page.flowchartBlocks.push(block)
+    this.pushAction(pageId, {
+      doIt: () => { page.flowchartBlocks.push(block) },
+      undoIt: () => { page.flowchartBlocks = page.flowchartBlocks.filter(b => b.id !== block.id) },
+    })
+  }
+
+  removeFlowchartBlock(pageId: string, id: string): void {
+    const page = this.getPage(pageId)
+    if (!page) return
+    const block = page.flowchartBlocks.find(b => b.id === id)
+    if (!block) return
+    page.flowchartBlocks = page.flowchartBlocks.filter(b => b.id !== id)
+    this.pushAction(pageId, {
+      doIt: () => { page.flowchartBlocks = page.flowchartBlocks.filter(b => b.id !== id) },
+      undoIt: () => { page.flowchartBlocks.push(block) },
+    })
+  }
+
+  updateFlowchartBlockPosition(pageId: string, id: string, x: number, y: number): void {
+    const b = this.getPage(pageId)?.flowchartBlocks.find(b => b.id === id)
+    if (b) { b.x = x; b.y = y }
   }
 }
