@@ -147,6 +147,22 @@ export interface ConnectorObject {
   toId: string
   color: string
   width: number
+  label?: string
+  style?: 'solid' | 'dashed' | 'dotted'
+  arrowHead?: boolean
+}
+
+export type FlowchartBlockType = 'process' | 'condition' | 'terminal' | 'io' | 'comment'
+
+export interface FlowchartBlock {
+  id: string
+  blockType: FlowchartBlockType
+  text: string
+  x: number
+  y: number
+  width: number
+  height: number
+  color: string
 }
 
 export interface VoiceNote {
@@ -177,5 +193,6 @@ export interface Page {
   rulers: RulerObject[]
   stickyNotes: StickyNoteObject[]
   connectors: ConnectorObject[]
+  flowchartBlocks: FlowchartBlock[]
   backgroundImage?: string
 }

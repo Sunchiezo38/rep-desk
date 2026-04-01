@@ -1469,12 +1469,43 @@ export function Board({
                 const l = latexObjects.find(o => o.id === id); if (l) return { x: l.x + 30, y: l.y + 10 }
                 const sn = stickyNotes.find(n => n.id === id); if (sn) return { x: sn.x + sn.width / 2, y: sn.y + sn.height / 2 }
                 const a = annotations.find(a => a.id === id); if (a) return { x: a.x, y: a.y }
+                for (const s of shapes) {
+                  if (s.id !== id) continue
+                  switch (s.shapeType) {
+                    case 'circle': { const p = s.params as CircleParams; return { x: p.cx, y: p.cy } }
+                    case 'rect': { const p = s.params as RectParams; return { x: p.x + p.w / 2, y: p.y + p.h / 2 } }
+                    case 'line': case 'arrow': { const p = s.params as LineParams; return { x: (p.x1 + p.x2) / 2, y: (p.y1 + p.y2) / 2 } }
+                  }
+                }
+                const nb = notebooks.find(n => n.id === id); if (nb) return { x: nb.x + nb.width / 2, y: nb.y + nb.height / 2 }
+                const stk = stickers.find(s => s.id === id); if (stk) return { x: stk.x + stk.size / 2, y: stk.y + stk.size / 2 }
+                const img = images.find(i => i.id === id); if (img) return { x: img.x + img.width / 2, y: img.y + img.height / 2 }
+                const gif = gifs.find(g => g.id === id); if (gif) return { x: gif.x + gif.width / 2, y: gif.y + gif.height / 2 }
                 return null
               }
               const from = findPos(c.fromId)
               const to = findPos(c.toId)
               if (!from || !to) return null
-              return <Arrow key={c.id} points={[from.x, from.y, to.x, to.y]} stroke={c.color} strokeWidth={c.width} fill={c.color} pointerLength={8} pointerWidth={6} listening={false} />
+              const dash = c.style === 'dashed' ? [8, 4] : c.style === 'dotted' ? [2, 4] : undefined
+              const pts = [from.x, from.y, to.x, to.y]
+              return (
+                <React.Fragment key={c.id}>
+                  {c.arrowHead === false
+                    ? <Line points={pts} stroke={c.color} strokeWidth={c.width} dash={dash} listening={false} />
+                    : <Arrow points={pts} stroke={c.color} strokeWidth={c.width} fill={c.color} pointerLength={8} pointerWidth={6} dash={dash} listening={false} />
+                  }
+                  {c.label && (
+                    <KonvaText
+                      x={(from.x + to.x) / 2 - 20}
+                      y={(from.y + to.y) / 2 - 8}
+                      text={c.label}
+                      fontSize={11}
+                      fill={c.color}
+                      listening={false}
+                    />
+                  )}
+                </React.Fragment>
+              )
             })}
 
             {/* Sticky Notes */}
