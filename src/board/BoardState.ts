@@ -37,6 +37,7 @@ export class BoardState {
       rulers: [],
       stickyNotes: [],
       connectors: [],
+      backgroundImage: undefined,
     }
     this.pages.push(page)
     this.history.set(page.id, { undoStack: [], redoStack: [] })
@@ -118,10 +119,17 @@ export class BoardState {
       rulers: [],
       stickyNotes: [],
       connectors: [],
+      backgroundImage: undefined,
     }
     this.pages.push(page)
     this.history.set(page.id, { undoStack: [], redoStack: [] })
     return page
+  }
+
+  // ── Background Image (homework checker) ──
+  setBackgroundImage(pageId: string, dataUrl: string | undefined): void {
+    const page = this.getPage(pageId)
+    if (page) page.backgroundImage = dataUrl
   }
 
   // ── Strokes ──
@@ -266,6 +274,7 @@ export class BoardState {
       rulers: src.rulers.map(r => ({ ...r, id: crypto.randomUUID() })),
       stickyNotes: src.stickyNotes.map(s => ({ ...s, id: crypto.randomUUID() })),
       connectors: src.connectors.map(c => ({ ...c, id: crypto.randomUUID() })),
+      backgroundImage: src.backgroundImage,
     }
     this.pages.push(page)
     this.history.set(page.id, { undoStack: [], redoStack: [] })
@@ -290,6 +299,7 @@ export class BoardState {
     page.rulers = []
     page.stickyNotes = []
     page.connectors = []
+    page.backgroundImage = undefined
     this.history.set(pageId, { undoStack: [], redoStack: [] })
   }
 
@@ -322,6 +332,7 @@ export class BoardState {
         rulers: p.rulers,
         stickyNotes: p.stickyNotes,
         connectors: p.connectors,
+        backgroundImage: p.backgroundImage,
       })),
     }
   }
@@ -346,6 +357,7 @@ export class BoardState {
       rulers: (p as Page).rulers ?? [],
       stickyNotes: (p as Page).stickyNotes ?? [],
       connectors: (p as Page).connectors ?? [],
+      backgroundImage: (p as Page).backgroundImage,
     }))
     this.history.clear()
     for (const p of this.pages) {

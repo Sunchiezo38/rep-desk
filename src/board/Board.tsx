@@ -1,5 +1,5 @@
 import React, { useRef, useState, useCallback, useEffect, useMemo } from 'react'
-import { Stage, Layer, Rect, Line, Arrow, Circle, Text as KonvaText, Shape, Group } from 'react-konva'
+import { Stage, Layer, Rect, Line, Arrow, Circle, Text as KonvaText, Shape, Group, Image as KonvaImage } from 'react-konva'
 import type Konva from 'konva'
 import katex from 'katex'
 import type { BoardState } from './BoardState'
@@ -503,6 +503,15 @@ export function Board({
   const [graphPos, setGraphPos] = useState<{ x: number; y: number } | null>(null)
 
   const currentPage = boardState.getPage(currentPageId)
+
+  // ── Background image for homework checker ──
+  const [bgImage, setBgImage] = useState<HTMLImageElement | null>(null)
+  useEffect(() => {
+    if (!currentPage?.backgroundImage) { setBgImage(null); return }
+    const img = new window.Image()
+    img.src = currentPage.backgroundImage
+    img.onload = () => setBgImage(img)
+  }, [currentPage?.backgroundImage])
 
   // Cancel everything on page switch
   useEffect(() => {
@@ -1193,6 +1202,13 @@ export function Board({
             />
             {gridElement}
           </Layer>
+
+          {/* Background image (homework checker) */}
+          {bgImage && (
+            <Layer listening={false}>
+              <KonvaImage image={bgImage} x={0} y={0} width={width} height={height} opacity={0.85} />
+            </Layer>
+          )}
 
           {/* Notebook objects layer */}
           <Layer>

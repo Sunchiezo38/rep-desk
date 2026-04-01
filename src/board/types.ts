@@ -177,4 +177,5 @@ export interface Page {
   rulers: RulerObject[]
   stickyNotes: StickyNoteObject[]
   connectors: ConnectorObject[]
+  backgroundImage?: string
 }
