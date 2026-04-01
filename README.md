@@ -1,86 +1,151 @@
-# Rep Desk
+# Rep Desk — Онлайн-доска для репетиторов по математике
 
-Онлайн-доска для репетиторов по математике с автоматической генерацией конспектов.
-
-## Quick Start
+## Быстрый старт
 
 ```bash
-# Frontend only (no backend needed)
-npm install && npm run dev
-# → http://localhost:5173
-
-# Full stack (Docker)
-cp .env.production .env
-docker compose -f docker-compose.prod.yml up
-# → http://localhost
-
-# With Manim animations
-pip install manim
-cd backend && uvicorn app.main:app --reload
+npm install
+npm run dev
+# Открой http://localhost:5173
 ```
 
-## Features
+## Деплой
 
-| Category | Features |
-|----------|----------|
-| Board | Pen, highlighter, eraser, text, LaTeX (KaTeX), shapes (line/circle/rect), snap to grid |
-| Math | Graph plotter, equation solver, 14-topic problem generator, math keyboard, formula sheet |
-| Templates | 40+ math templates: coordinate plane, triangles, cube, unit circle, grids |
-| Recording | Audio recording, replay engine, video export, AI shorts generator |
-| Conspectus | Auto-generated markdown + KaTeX, board snapshots, professional HTML export |
-| Collaboration | WebSocket sync, invite link, student follow mode, remote cursors, quick quiz |
-| Analytics | SVG charts (bar/line/pie), lesson metrics, student progress, teacher insights, parent report |
-| Animations | 8 canvas math scenes + Manim backend (8 Python scenes) |
-| UI | Dark mode, command palette (Ctrl+K), notifications, onboarding, shortcuts overlay |
-| Data | Auto-save (localStorage + IndexedDB), crash recovery, full archive export |
-| Deploy | Docker Compose, Nginx, GitHub Actions CI |
+```bash
+npm run build
+# Перетащи папку dist/ на https://app.netlify.com/drop
+# Или: npx gh-pages -d dist
+```
 
-## Hotkeys
+## Что работает
 
-| Key | Action | Key | Action |
-|-----|--------|-----|--------|
-| V | Select | Ctrl+Z | Undo |
-| B | Pen | Ctrl+Y | Redo |
-| H | Highlighter | Ctrl+0 | Reset zoom |
-| E | Eraser | Ctrl+K | Command palette |
-| T | Text | Space+Drag | Pan |
-| F | LaTeX | Ctrl+Scroll | Zoom |
-| L/C/R | Line/Circle/Rect | Shift | Constrain |
-| G | Graph | Delete | Delete selected |
-| N | New page | ? | Shortcuts |
+### Доска
+- Карандаш (сглаживание Douglas-Peucker) / Маркер (пастельные цвета) / Ластик (размер 5-50px)
+- Текст (B/I/U стили, 3 шрифта, 3 размера) / Double-click редактирование
+- LaTeX формулы (KaTeX, 50+ шаблонов по категориям, поиск)
+- Фигуры: линия, стрелка, окружность, прямоугольник (заливка, стиль линии, Shift=snap)
+- Тетрадный лист (A4/A3, клетка/линейка/чистый) / Линейка / Транспортир / Стикеры
+- Пометки учителя: правильно, ошибка, подумай, важно, отлично
+- Изображения (drag-drop, paste из буфера, макс 2MB)
+- Графики функций (пресеты + custom f(x))
+- Фоновое изображение (для проверки ДЗ)
+
+### Действия
+- Undo/Redo (все типы объектов, макс 50 шагов)
+- Copy/Paste/Duplicate (Ctrl+C/V/D) со смещением
+- Multi-select (рамкой) + bulk Delete
+- Smart Paste: автоопределение LaTeX / текст / изображение из буфера
+- 7 типов фона: точки, клетка, крупная клетка, линейка, миллиметровка, изометрическая, чистый
+- Context menu (ПКМ)
+- Z-order / Lock для объектов
+
+### Навигация
+- Бесконечная доска 3000x3000 с прокруткой
+- Zoom 25%-200% (Ctrl+Scroll с центрированием на курсоре)
+- Pan: Space+Drag / Hand tool / Middle mouse
+- Страницы: до 50 штук, переключение, дублирование, удаление, смена сетки
+- Minimap с click-to-navigate
+- Режим презентации (fullscreen, ArrowKeys навигация)
+
+### AI / Smart
+- Board Analyzer: автоопределение 15 тем, сложности и уровня класса
+- Smart Conspectus: автоконспект из содержимого доски (markdown + KaTeX)
+- Генератор задач: 14 тем x 5 уровней сложности (70 комбинаций)
+- Решатель уравнений: линейные, квадратные, системы (Крамер)
+- Геометрический калькулятор: 10 фигур с формулами
+- Конвертер единиц: 6 категорий (длина, площадь, объём, масса, скорость, углы)
+- Справочник: 30 школьных тем, 100+ формул, советы, примеры
+- Генератор ДЗ: автоматически по темам урока (HTML/Markdown)
+- Hint System: пошаговые подсказки для 8 тем
+- Spaced Repetition (SM-2): интервальное повторение формул
+
+### Урок
+- Таймер с паузой + countdown на задачу (мигание при <30с)
+- Аудиозапись урока (MediaRecorder)
+- Invite: ссылка для ученика (WhatsApp/Telegram кнопки)
+- Student view: мини-тулбар + WebSocket sync
+- Шаблоны уроков: 5 готовых (квадратные уравнения, Пифагор, тригонометрия, производная) + custom
+- Завершение урока: STT → конспект (fallback: локальный из доски)
+- Replay: воспроизведение записи с timeline, скоростью, seek
+
+### UI
+- Dark mode (полная поддержка CSS variables)
+- 30+ горячих клавиш
+- Command Palette (Ctrl+K, 41 команда, fuzzy search)
+- Notification Center (10 типов, звук)
+- Settings Page (тема, сетка, экспорт/импорт данных)
+- Onboarding Tour (7-step spotlight)
+- Printable Shortcut Cheat Sheet
+
+### Экспорт
+- PNG (smart bounding box)
+- Конспект: Markdown / HTML
+- Отчёт для родителя: HTML / WhatsApp / Telegram
+- Archive: JSON (board + replay + notes)
+- Homework: HTML (print-friendly)
+
+### Аналитика
+- Teacher Insights: 5 SVG графиков + рекомендации
+- Dashboard Charts: weekly bars, activity heatmap, top topics
+- Student Cards: прогресс по ученикам
+- Achievements: 15 бейджей с confetti
+- Calendar Widget: месячный вид
 
 ## Tech Stack
 
 - **Frontend:** React 18, TypeScript, Vite 6, Konva.js, KaTeX, Tailwind CSS 4, Lucide
-- **Backend:** Python 3.12, FastAPI, SQLAlchemy, PostgreSQL, Redis, Manim
-- **Realtime:** WebSocket
-- **AI:** Deepgram Nova-2 (STT), GPT-4o-mini (conspectus)
-- **Tests:** Vitest (99 tests)
-- **Deploy:** Docker Compose, Nginx, GitHub Actions
+- **Backend (опционально):** FastAPI, PostgreSQL, Redis, Manim, Deepgram STT, GPT-4o-mini
+- **Tests:** Vitest — 185 тестов, 10 тест-файлов
+- **CI:** GitHub Actions (tsc + build + vitest)
 
-## Project Structure
+## Горячие клавиши
+
+| Клавиша | Действие | Клавиша | Действие |
+|---------|----------|---------|----------|
+| V | Указатель | Ctrl+Z | Отменить |
+| B | Карандаш | Ctrl+Y | Повторить |
+| H | Маркер | Ctrl+S | Сохранить |
+| E | Ластик | Ctrl+C/V/D | Копировать/Вставить/Дублировать |
+| T | Текст | Ctrl+0 | Сброс масштаба |
+| F | Формула | Ctrl+K | Палитра команд |
+| L/A/C/R | Линия/Стрелка/Круг/Прямоугольник | Ctrl+Scroll | Зум к курсору |
+| G | График | Space+Drag | Pan доски |
+| N | Новая страница | Shift | Snap 45° / квадрат |
+| ←/→ | Переключить страницу | Delete | Удалить выбранное |
+| ? | Горячие клавиши | Escape | Снять выделение |
+
+## Тесты
+
+```bash
+npx vitest run    # 185 тестов
+npx tsc --noEmit  # 0 ошибок
+npm run build     # production build
+```
+
+## Структура
 
 ```
 src/
-  app/           Pages: Landing, Dashboard, Lesson, Conspectus, Replay, Student, Profile, Analytics
-  board/         Board canvas (Konva), BoardState, tools, templates, exercises
-  board/ai/      Shape recognizer, equation solver, problem generator (14 topics)
-  board/animations/ Canvas math animations (8 scenes)
-  board/manim/   Manim library modal
-  board/replay/  ReplayRecorder, ReplayPlayer, VideoExporter, HighlightDetector
-  shared/        Toolbar, PagePanel, modals, Toast, charts, notifications
-  services/      STT, Conspectus, Manim, ParentReport, ExportArchive
-  i18n/          Translations (ru/en)
+  app/           Страницы: Landing, Dashboard, Lesson, Conspectus, Replay, Profile, Settings...
+  board/         Board canvas (Konva), BoardState, types
+  board/ai/      BoardAnalyzer, EquationSolver, GeometryCalc, UnitConverter, MathReference, Hints
+  board/ai/problems/  14 генераторов задач
+  board/templates/    Шаблоны уроков и фигур
+  board/exercises/    5 типов интерактивных упражнений
+  board/replay/       ReplayRecorder, ReplayPlayer, VideoExporter
+  board/voice/        VoiceChat (WebRTC), ScreenShare
+  board/quiz/         Live Quiz (3 типа)
+  shared/        Toolbar, PagePanel, модалы, Achievements, Notifications, Charts
+  services/      STT, Conspectus, ParentReport, CloudExport, Archive
 
 backend/
   app/auth/      JWT authentication
   app/board/     WebSocket manager
   app/lessons/   Lesson CRUD
-  app/transcript/ STT (Deepgram)
-  app/conspectus/ Conspectus (GPT-4o-mini)
-  app/manim_renderer/ 8 Manim scenes + custom LaTeX renderer
+  app/transcript/ Deepgram STT
+  app/conspectus/ GPT-4o-mini
+  app/manim_renderer/ 8 Manim сцен
 ```
 
-## License
+## Лицензия
 
 MIT
