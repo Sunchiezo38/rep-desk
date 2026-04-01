@@ -28,7 +28,7 @@ const TOPIC_TO_GENERATOR: Record<string, string> = {
 
 /** Detect topics from formulas present on the board */
 function detectTopics(analysis: BoardAnalysis): string[] {
-  const formulas = analysis.allFormulas.join(' ')
+  const formulas = (analysis.formulas ?? []).join(' ')
   const detected: string[] = []
 
   if (/x\^2|x\^{2}|ax\^2/.test(formulas)) detected.push('Квадратные уравнения')

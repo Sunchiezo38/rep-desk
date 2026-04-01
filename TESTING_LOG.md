@@ -1,12 +1,12 @@
 # Rep Desk — Полная инвентаризация проекта
 
-**Дата:** 2026-04-02 (финальное обновление)  
-**Файлов:** 173 (135 TS/TSX + 38 Python)  
-**Строк кода:** 20 486 (19 176 frontend + 1 209 backend + 101 CSS)  
-**Тестов:** 149 (8 тест-файлов)  
+**Дата:** 2026-04-02 (сессия 3)  
+**Файлов:** 182 (144 TS/TSX + 38 Python)  
+**Строк кода:** 21 926 (20 616 frontend + 1 209 backend + 101 CSS)  
+**Тестов:** 172 (9 тест-файлов)  
 **Build:** ✅ pass  
 **TSC:** ✅ pass (0 errors)  
-**Vitest:** ✅ 149/149 pass  
+**Vitest:** ✅ 172/172 pass  
 
 ---
 
@@ -395,6 +395,17 @@ FastAPI backend в `backend/app/`. Требует: PostgreSQL, Redis, OpenAI API
 | 37 | Student Practice | `app/PracticeMode.tsx` | ⚠️ | Нет | Самостоятельная работа с генератором задач |
 | 38 | Spaced Repetition (SM-2) | `ai/SpacedRepetition.ts` | ✅ | Нет | Интервальное повторение формул |
 | 39 | Calendar Widget | `app/CalendarWidget.tsx` | ⚠️ | Нет | Месячный вид с индикаторами уроков |
+| 40 | Board Analyzer (v2) | `ai/BoardAnalyzer.ts` | ✅ | Нет | Auto-detect 15 тем, complexity, grade level |
+| 41 | Smart Conspectus v3 | `ai/BoardAnalyzer.ts` | ✅ | Нет | Структурированный markdown с темами и уровнем |
+| 42 | Homework Generator | `ai/HomeworkGenerator.ts` | ✅ | Нет | Авто-ДЗ из тем урока, HTML/Markdown экспорт |
+| 43 | Dashboard Charts | `app/DashboardCharts.tsx` | ⚠️ | Нет | Weekly bars + Activity heatmap + Top topics |
+| 44 | Lesson Search | `app/LessonSearch.tsx` | ⚠️ | Нет | Fulltext поиск по урокам с подсветкой |
+| 45 | Cloud Export | `services/CloudExport.ts` | ⚠️ | Нет | Local download + Google Drive/Yandex (placeholders) |
+| 46 | Notification System | `shared/NotificationSystem.ts` | ✅ | Нет | 10 типов, звук, badge, 50 записей |
+| 47 | Command Palette v2 | `shared/CommandPaletteV2.tsx` | ⚠️ | Нет | 41 команда с fuzzy search + categories |
+| 48 | Settings Page | `app/SettingsPage.tsx` | ⚠️ | Нет | Тема, сетка, данные, экспорт/импорт |
+| 49 | Shortcut Cheat Sheet | `shared/ShortcutCheatSheet.ts` | ✅ | Нет | Printable HTML с горячими клавишами |
+| 50 | Onboarding Tour | `app/OnboardingTour.tsx` | ⚠️ | Нет | 7-step spotlight тур по доске |
 
 ---
 
@@ -410,8 +421,9 @@ FastAPI backend в `backend/app/`. Требует: PostgreSQL, Redis, OpenAI API
 | 6 | `ShortsGenerator.test.ts` | 4 | ✅ | Пустые данные, поиск кандидатов, лимит 5 |
 | 7 | `Templates.test.ts` | 16 | ✅ | 10 advanced templates + 5 lesson templates + meta |
 | 8 | `NewModules.test.ts` | 22 | ✅ | Quiz, hints, spaced rep, voice, screen, video, formulas, achievements |
+| 9 | `SmartBoard.test.ts` | 16 | ✅ | BoardAnalyzer, SmartConspectus, HomeworkGenerator, NotificationSystem |
 
-**Итого: 149 тестов, все проходят.**
+**Итого: 172 теста, все проходят.**
 
 ---
 
