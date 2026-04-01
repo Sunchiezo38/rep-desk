@@ -204,8 +204,8 @@ describe('Achievements v2', () => {
   it('checks achievements based on stats', () => {
     const unlocked = checkAchievements({
       totalLessons: 1, totalStrokes: 10, totalTexts: 5, totalFormulas: 2,
-      totalShapes: 0, toolsUsed: 3, maxPagesInLesson: 2, longestLessonMin: 20,
-      consecutiveDays: 1, totalQuizCorrect: 0, consecutiveQuizCorrect: 0,
+      totalQuizCorrect: 0, totalQuizTotal: 0, toolsUsed: 3, pagesInLesson: 2,
+      maxLessonMinutes: 20, consecutiveLessons: 1, consecutiveQuizCorrect: 0,
       totalGeneratedTasks: 0, shapesInLesson: 0, colorsInLesson: 3,
     })
     expect(unlocked.some(a => a.id === 'first_lesson')).toBe(true)

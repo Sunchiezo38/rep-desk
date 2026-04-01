@@ -132,7 +132,7 @@ export class VideoExporter {
       ctx.strokeStyle = s.color
       ctx.lineWidth = s.width
       ctx.beginPath()
-      const p = s.params as Record<string, number>
+      const p = s.params as unknown as Record<string, number>
       switch (s.shapeType) {
         case 'line':
         case 'arrow':

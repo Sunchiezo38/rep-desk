@@ -13,7 +13,7 @@ export async function exportLessonArchive(
   lessonId: string,
   boardState: BoardState,
   title: string,
-  stageRef?: { toDataURL: (opts?: { pixelRatio?: number }) => string } | null
+  _stageRef?: { toDataURL: (opts?: { pixelRatio?: number }) => string } | null
 ): Promise<void> {
   const manifest: ArchiveManifest = {
     lessonId,
