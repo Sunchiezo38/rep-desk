@@ -72,7 +72,7 @@ function heatColor(count: number): string {
 }
 
 function ActivityHeatmap({ lessons }: { lessons: ChartLesson[] }) {
-  const { grid, dateLabels } = useMemo(() => {
+  const { grid } = useMemo(() => {
     const today = new Date()
     today.setHours(0, 0, 0, 0)
     const dayMs = 24 * 60 * 60 * 1000

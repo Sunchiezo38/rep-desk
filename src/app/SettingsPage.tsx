@@ -1,7 +1,6 @@
 import { useState, useMemo } from 'react'
 import type { GridType } from '../board/types'
 import { useTheme } from '../shared/ThemeProvider'
-import { loadProfile, type TeacherProfile } from './ProfilePage'
 import { showToast } from '../shared/Toast'
 
 interface AppSettings {
