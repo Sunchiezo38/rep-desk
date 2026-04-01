@@ -72,6 +72,45 @@ describe('GeometryCalculator', () => {
     expect(r.results.find(x => x.name.includes('Объём'))!.value).toBe(64)
     expect(r.results.find(x => x.name.includes('Площадь'))!.value).toBe(96)
   })
+
+  it('calculates right triangle', () => {
+    const r = calculateGeometry('right_triangle', { a: 3, b: 4 })
+    expect(r.results.find(x => x.name.includes('Гипотенуза'))!.value).toBe(5)
+    expect(r.results.find(x => x.name.includes('Площадь'))!.value).toBe(6)
+  })
+
+  it('calculates triangle (Heron)', () => {
+    const r = calculateGeometry('triangle', { a: 3, b: 4, c: 5 })
+    expect(r.results.find(x => x.name.includes('Площадь'))!.value).toBe(6)
+    expect(r.results.find(x => x.name.includes('Периметр'))!.value).toBe(12)
+  })
+
+  it('calculates trapezoid', () => {
+    const r = calculateGeometry('trapezoid', { a: 5, b: 3, h: 4 })
+    expect(r.results.find(x => x.name.includes('Площадь'))!.value).toBe(16)
+  })
+
+  it('calculates parallelogram', () => {
+    const r = calculateGeometry('parallelogram', { a: 6, h: 3 })
+    expect(r.results.find(x => x.name.includes('Площадь'))!.value).toBe(18)
+  })
+
+  it('calculates sphere', () => {
+    const r = calculateGeometry('sphere', { r: 3 })
+    expect(r.results.find(x => x.name.includes('Объём'))!.value).toBeCloseTo(4 * Math.PI * 27 / 3, 2)
+    expect(r.results.find(x => x.name.includes('Площадь'))!.value).toBeCloseTo(4 * Math.PI * 9, 2)
+  })
+
+  it('calculates cylinder', () => {
+    const r = calculateGeometry('cylinder', { r: 5, h: 10 })
+    expect(r.results.find(x => x.name.includes('Объём'))!.value).toBeCloseTo(Math.PI * 25 * 10, 1)
+  })
+
+  it('calculates cone', () => {
+    const r = calculateGeometry('cone', { r: 3, h: 4 })
+    expect(r.results.find(x => x.name.includes('Объём'))!.value).toBeCloseTo(Math.PI * 9 * 4 / 3, 1)
+    expect(r.results.find(x => x.name.includes('Образующая'))!.value).toBe(5)
+  })
 })
 
 describe('UnitConverter', () => {
