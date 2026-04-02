@@ -1418,7 +1418,9 @@ export function Board({
             ))}
 
             {/* Rulers */}
-            {rulers.map(r => (
+            {rulers.map(r => {
+              const isRulerSelected = selectedId === r.id && activeTool === 'select'
+              return (
               <Group key={r.id} x={r.x} y={r.y} rotation={r.rotation} draggable={canDrag} onDragEnd={e => {
                 boardState.updateRulerPosition(currentPageId, r.id, e.target.x(), e.target.y())
                 bump()
@@ -1437,6 +1439,22 @@ export function Board({
                         if (i % 100 === 0) ctx.fillText(String(i / 20), i, 10)
                       }
                     }} listening={false} />
+                    {isRulerSelected && (
+                      <Circle x={r.width + 15} y={17} radius={6} fill="#fff" stroke="#3b82f6" strokeWidth={1.5}
+                        draggable hitStrokeWidth={12}
+                        onMouseEnter={e => { e.target.getStage()!.container().style.cursor = 'grab' }}
+                        onMouseLeave={e => { e.target.getStage()!.container().style.cursor = 'default' }}
+                        onDragEnd={e => {
+                          const dx = e.target.x() - (r.width + 15)
+                          const dy = e.target.y() - 17
+                          let angle = r.rotation + Math.atan2(dy, dx) * 180 / Math.PI
+                          if (e.evt.shiftKey) angle = Math.round(angle / 45) * 45
+                          boardState.updateRulerPosition(currentPageId, r.id, r.x, r.y, angle)
+                          e.target.position({ x: r.width + 15, y: 17 })
+                          bump()
+                        }}
+                      />
+                    )}
                   </>
                 ) : (
                   <>
@@ -1455,10 +1473,27 @@ export function Board({
                         if (deg % 30 === 0) ctx.fillText(String(deg), -Math.cos(a) * (rad - 22), -Math.sin(a) * (rad - 22) + 3)
                       }
                     }} listening={false} />
+                    {isRulerSelected && (
+                      <Circle x={r.width + 10} y={0} radius={6} fill="#fff" stroke="#3b82f6" strokeWidth={1.5}
+                        draggable hitStrokeWidth={12}
+                        onMouseEnter={e => { e.target.getStage()!.container().style.cursor = 'grab' }}
+                        onMouseLeave={e => { e.target.getStage()!.container().style.cursor = 'default' }}
+                        onDragEnd={e => {
+                          const dx = e.target.x()
+                          const dy = e.target.y()
+                          let angle = r.rotation + Math.atan2(dy, dx) * 180 / Math.PI
+                          if (e.evt.shiftKey) angle = Math.round(angle / 45) * 45
+                          boardState.updateRulerPosition(currentPageId, r.id, r.x, r.y, angle)
+                          e.target.position({ x: r.width + 10, y: 0 })
+                          bump()
+                        }}
+                      />
+                    )}
                   </>
                 )}
               </Group>
-            ))}
+              )
+            })}
           </Layer>
 
           <Layer>
