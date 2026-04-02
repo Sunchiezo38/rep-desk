@@ -11,6 +11,7 @@ import { OnboardingModal, isOnboardingComplete } from './OnboardingModal'
 import { loadProfile } from './ProfilePage'
 import { isDemoNeeded, saveDemoToLocalStorage } from './DemoData'
 import { ProcessingDialog } from '../shared/ProcessingDialog'
+import { LoadingSpinner } from '../shared/LoadingSpinner'
 import { AudioRecorder } from '../audio/AudioRecorder'
 import { processAudioSTT } from '../services/SttService'
 import { generateConspectus } from '../services/ConspectusService'
@@ -31,10 +32,10 @@ export function App() {
   // Mobile fallback for board (landing works on mobile)
   if (window.innerWidth < 768 && (urlParams.lesson || urlParams.role === 'student')) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-white p-8 text-center">
+      <div className="flex min-h-screen flex-col items-center justify-center p-8 text-center" style={{ backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }}>
         <div className="mb-4 text-5xl">📱</div>
-        <h1 className="mb-3 text-xl font-bold text-gray-800">Rep Desk</h1>
-        <p className="mb-6 text-gray-500">Доска работает на компьютере или планшете. Откройте на устройстве с большим экраном.</p>
+        <h1 className="mb-3 text-xl font-bold" style={{ color: 'var(--text-primary)' }}>Rep Desk</h1>
+        <p className="mb-6" style={{ color: 'var(--text-muted)' }}>Доска работает на компьютере или планшете. Откройте на устройстве с большим экраном.</p>
         <div className="rounded-lg bg-blue-50 p-4 text-sm text-blue-700">
           <p className="mb-1 font-medium">Ваша ссылка:</p>
           <p className="break-all font-mono text-xs">{window.location.href}</p>
@@ -75,6 +76,7 @@ function TeacherApp({
   const [currentLessonId, setCurrentLessonId] = useState<string | null>(initialLessonId)
   const [processingMsg, setProcessingMsg] = useState<string | null>(null)
   const [, setV] = useState(0)
+  const [viewLoading, setViewLoading] = useState(false)
   const audioRecorder = useRef(new AudioRecorder())
 
   // Ensure lesson exists when opened via URL
@@ -83,15 +85,23 @@ function TeacherApp({
     lessonManager.startLesson(initialLessonId)
   }
 
+  const switchView = useCallback((v: View, lessonId?: string) => {
+    setViewLoading(true)
+    if (lessonId !== undefined) setCurrentLessonId(lessonId)
+    requestAnimationFrame(() => {
+      setView(v)
+      setViewLoading(false)
+    })
+  }, [])
+
   const openLesson = useCallback(
     (id: string) => {
       const lesson = lessonManager.getLesson(id)
       if (!lesson) return
       if (lesson.status === 'draft') lessonManager.startLesson(id)
-      setCurrentLessonId(id)
-      setView('lesson')
+      switchView('lesson', id)
     },
-    [lessonManager],
+    [lessonManager, switchView],
   )
 
   const handleLandingStart = useCallback(
@@ -226,6 +236,12 @@ function TeacherApp({
           pageSnapshots={currentLesson.pageSnapshots ?? []}
           onBack={() => setView('dashboard')}
         />
+      )}
+
+      {viewLoading && (
+        <div className="fixed inset-0 z-[90] flex items-center justify-center" style={{ backgroundColor: 'var(--bg-secondary)' }}>
+          <LoadingSpinner message="Загрузка..." />
+        </div>
       )}
 
       {processingMsg && (
