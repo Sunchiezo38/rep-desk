@@ -133,7 +133,7 @@ describe('UnitConverter', () => {
 
 describe('MathReference', () => {
   it('has 30 topics', () => {
-    expect(MATH_TOPICS.length).toBe(30)
+    expect(MATH_TOPICS.length).toBe(40)
   })
 
   it('each topic has required fields', () => {

@@ -86,7 +86,7 @@ describe('Smoke: Final Integration', () => {
   })
 
   it('Math reference has 30 complete topics', () => {
-    expect(MATH_TOPICS.length).toBe(30)
+    expect(MATH_TOPICS.length).toBe(40)
     for (const t of MATH_TOPICS) {
       expect(t.formulas.length).toBeGreaterThanOrEqual(2)
       expect(t.tips.length).toBeGreaterThanOrEqual(2)
@@ -132,6 +132,6 @@ describe('Smoke: Final Integration', () => {
   })
 
   it('Achievements system has 15 entries', () => {
-    expect(ACHIEVEMENTS.length).toBe(15)
+    expect(ACHIEVEMENTS.length).toBe(20)
   })
 })

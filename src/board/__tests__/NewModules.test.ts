@@ -198,7 +198,7 @@ describe('FormulaCollector', () => {
 // ── Achievements ──
 describe('Achievements v2', () => {
   it('has 15 achievements', () => {
-    expect(ACHIEVEMENTS.length).toBe(15)
+    expect(ACHIEVEMENTS.length).toBe(20)
   })
 
   it('checks achievements based on stats', () => {
@@ -207,6 +207,7 @@ describe('Achievements v2', () => {
       totalQuizCorrect: 0, totalQuizTotal: 0, toolsUsed: 3, pagesInLesson: 2,
       maxLessonMinutes: 20, consecutiveLessons: 1, consecutiveQuizCorrect: 0,
       totalGeneratedTasks: 0, shapesInLesson: 0, colorsInLesson: 3,
+      lateNightLessons: 0, earlyMorningLessons: 0, insightsOpened: 0, darkThemeDays: 0, languageSwitched: false,
     })
     expect(unlocked.some(a => a.id === 'first_lesson')).toBe(true)
   })
