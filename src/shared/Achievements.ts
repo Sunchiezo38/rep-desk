@@ -21,6 +21,11 @@ export interface AchievementStats {
   totalGeneratedTasks: number
   shapesInLesson: number
   colorsInLesson: number
+  lateNightLessons: number
+  earlyMorningLessons: number
+  insightsOpened: number
+  darkThemeDays: number
+  languageSwitched: boolean
 }
 
 export const ACHIEVEMENTS: Achievement[] = [
@@ -39,6 +44,11 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'geometer', name: 'Геометр', description: '20 фигур за урок', icon: '📐', condition: s => s.shapesInLesson >= 20 },
   { id: 'colorist', name: 'Колорист', description: '8+ цветов за урок', icon: '🎨', condition: s => s.colorsInLesson >= 8 },
   { id: 'legend', name: 'Легенда', description: '50 уроков', icon: '🏅', condition: s => s.totalLessons >= 50 },
+  { id: 'owl', name: 'Сова', description: 'Урок начат после 21:00', icon: '🌙', condition: s => s.lateNightLessons >= 1 },
+  { id: 'early_bird', name: 'Ранняя пташка', description: 'Урок начат до 9:00', icon: '🌅', condition: s => s.earlyMorningLessons >= 1 },
+  { id: 'analyst', name: 'Аналитик', description: 'Открыть аналитику 5+ раз', icon: '📊', condition: s => s.insightsOpened >= 5 },
+  { id: 'designer', name: 'Дизайнер', description: 'Тёмная тема 7+ дней', icon: '🎨', condition: s => s.darkThemeDays >= 7 },
+  { id: 'polyglot', name: 'Полиглот', description: 'Сменить язык', icon: '🌍', condition: s => s.languageSwitched === true },
 ]
 
 const STORAGE_KEY = 'achievements_unlocked'

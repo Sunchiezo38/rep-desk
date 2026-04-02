@@ -150,6 +150,60 @@ export function generateSmartConspectus(boardState: BoardState, lessonTitle: str
   return md
 }
 
+// ── Lesson Quality Assessment ──
+
+export interface LessonQuality {
+  score: number          // 0-100
+  completeness: number   // 0-33 (theory + examples + practice)
+  structure: number      // 0-33 (titles + formulas + explanations)
+  engagement: number     // 0-34 (annotations + exercises + quiz)
+  recommendations: string[]
+}
+
+export function assessLessonQuality(boardState: BoardState): LessonQuality {
+  const pages = boardState.getPages()
+  let completeness = 0
+  let structure = 0
+  let engagement = 0
+  const recommendations: string[] = []
+
+  // Completeness: theory (large text), examples (formulas), practice (empty pages with title)
+  const hasTheory = pages.some(p => p.texts.some(t => t.fontSize >= 24))
+  const hasExamples = pages.some(p => p.latexObjects.length >= 2)
+  const hasPractice = pages.length >= 3
+  if (hasTheory) completeness += 11
+  if (hasExamples) completeness += 11
+  if (hasPractice) completeness += 11
+  if (!hasTheory) recommendations.push('Добавьте заголовок темы (крупный текст)')
+  if (!hasExamples) recommendations.push('Добавьте примеры с формулами')
+  if (!hasPractice) recommendations.push('Добавьте страницу для самостоятельной работы')
+
+  // Structure: headings, formulas, body text
+  const totalTexts = pages.reduce((s, p) => s + p.texts.length, 0)
+  const totalFormulas = pages.reduce((s, p) => s + p.latexObjects.length, 0)
+  const hasHeadings = pages.some(p => p.texts.some(t => t.fontSize >= 24))
+  if (hasHeadings) structure += 11
+  if (totalTexts >= 3) structure += 11
+  if (totalFormulas >= 2) structure += 11
+  if (totalTexts < 3) recommendations.push('Добавьте больше текстовых пояснений')
+  if (totalFormulas < 2) recommendations.push('Используйте LaTeX для ключевых формул')
+
+  // Engagement: annotations, shapes (for visual), variety
+  const totalAnnotations = pages.reduce((s, p) => s + p.annotations.length, 0)
+  const totalShapes = pages.reduce((s, p) => s + p.shapes.length, 0)
+  const totalStrokes = pages.reduce((s, p) => s + p.strokes.length, 0)
+  if (totalAnnotations >= 1) engagement += 11
+  if (totalShapes >= 2) engagement += 11
+  if (totalStrokes >= 5) engagement += 12
+  if (totalAnnotations === 0) recommendations.push('Используйте пометки (\u2713\u2717) для обратной связи')
+  if (totalShapes < 2) recommendations.push('Добавьте фигуры для визуализации')
+
+  const score = completeness + structure + engagement
+  if (score >= 80) recommendations.unshift('Отличный урок!')
+
+  return { score, completeness, structure, engagement, recommendations }
+}
+
 // Keep backward compatibility
 export function analyzeBoard(boardState: BoardState): BoardAnalysis {
   return new BoardAnalyzer().analyze(boardState)

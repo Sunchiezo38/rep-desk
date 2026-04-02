@@ -54,6 +54,12 @@ export function PracticeMode({ topic, onBack }: { topic?: string; onBack: () => 
   const [elapsedSeconds, setElapsedSeconds] = useState(0)
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
+  // Adaptive difficulty state
+  const [streak, setStreak] = useState(0)
+  const [adaptiveDifficulty, setAdaptiveDifficulty] = useState(difficulty)
+  const [wrongStreak, setWrongStreak] = useState(0)
+  const [difficultyMessage, setDifficultyMessage] = useState<string | null>(null)
+
   // Timer tick
   useEffect(() => {
     if (session && checked === null) {
@@ -86,6 +92,10 @@ export function PracticeMode({ topic, onBack }: { topic?: string; onBack: () => 
     setUserAnswer('')
     setChecked(null)
     setShowSolution(false)
+    setStreak(0)
+    setWrongStreak(0)
+    setAdaptiveDifficulty(difficulty)
+    setDifficultyMessage(null)
   }, [selectedTopic, difficulty])
 
   const handleCheck = useCallback(() => {
@@ -105,7 +115,59 @@ export function PracticeMode({ topic, onBack }: { topic?: string; onBack: () => 
         answers: [...prev.answers, { correct: isCorrect, timeMs }],
       }
     })
-  }, [session, userAnswer, problemStartTime])
+
+    // Adaptive difficulty logic
+    if (isCorrect) {
+      const newStreak = streak + 1
+      setStreak(newStreak)
+      setWrongStreak(0)
+
+      // 3 correct in a row → increase difficulty
+      if (newStreak >= 3 && newStreak % 3 === 0 && adaptiveDifficulty < 5) {
+        const newDiff = adaptiveDifficulty + 1
+        setAdaptiveDifficulty(newDiff)
+        setDifficultyMessage('\u{1F525} Отлично! Сложность повышена')
+
+        // Regenerate remaining problems at new difficulty
+        const topicDef = PROBLEM_TOPICS.find(t => t.id === session.topic)!
+        setSession(prev => {
+          if (!prev) return prev
+          const newProblems = [...prev.problems]
+          for (let i = prev.currentIndex + 1; i < prev.problems.length; i++) {
+            newProblems[i] = topicDef.generate(newDiff)
+          }
+          return { ...prev, problems: newProblems }
+        })
+      } else {
+        setDifficultyMessage(null)
+      }
+    } else {
+      const newWrongStreak = wrongStreak + 1
+      setWrongStreak(newWrongStreak)
+      setStreak(0)
+
+      // 2 wrong in a row → decrease difficulty
+      if (newWrongStreak >= 2 && adaptiveDifficulty > 1) {
+        const newDiff = adaptiveDifficulty - 1
+        setAdaptiveDifficulty(newDiff)
+        setDifficultyMessage('Сложность снижена')
+
+        // Regenerate remaining problems at new difficulty
+        const topicDef = PROBLEM_TOPICS.find(t => t.id === session.topic)!
+        setSession(prev => {
+          if (!prev) return prev
+          const newProblems = [...prev.problems]
+          for (let i = prev.currentIndex + 1; i < prev.problems.length; i++) {
+            newProblems[i] = topicDef.generate(newDiff)
+          }
+          return { ...prev, problems: newProblems }
+        })
+        setWrongStreak(0)
+      } else {
+        setDifficultyMessage(null)
+      }
+    }
+  }, [session, userAnswer, problemStartTime, streak, wrongStreak, adaptiveDifficulty])
 
   const handleNext = useCallback(() => {
     if (!session) return
@@ -131,6 +193,7 @@ export function PracticeMode({ topic, onBack }: { topic?: string; onBack: () => 
     setShowSolution(false)
     setProblemStartTime(Date.now())
     setElapsedSeconds(0)
+    setDifficultyMessage(null)
   }, [session])
 
   const sessionComplete = session && session.answers.length >= session.problems.length
@@ -239,9 +302,28 @@ export function PracticeMode({ topic, onBack }: { topic?: string; onBack: () => 
           style={{ width: `${progressPct}%` }}
         />
       </div>
-      <p className="text-sm text-[var(--color-text-secondary)] mb-6 text-center">
+      <p className="text-sm text-[var(--color-text-secondary)] mb-2 text-center">
         {solvedCount}/{session.problems.length} решено
       </p>
+
+      {/* Adaptive difficulty indicator */}
+      <div className="flex items-center justify-center gap-4 mb-2">
+        <span className="text-xs text-[var(--color-text-secondary)]">
+          Сложность: {'★'.repeat(adaptiveDifficulty)}{'☆'.repeat(5 - adaptiveDifficulty)}
+        </span>
+        {streak >= 3 && (
+          <span className="text-sm font-semibold text-orange-400 animate-pulse">
+            {streak >= 10 ? '\u{1F525}\u{1F525}\u{1F525}' : streak >= 5 ? '\u{1F525}\u{1F525}' : '\u{1F525}'} {streak} подряд!
+          </span>
+        )}
+      </div>
+
+      {/* Difficulty change message */}
+      {difficultyMessage && (
+        <p className="text-sm font-semibold text-center mb-4 text-yellow-400 animate-pulse">
+          {difficultyMessage}
+        </p>
+      )}
 
       {/* Problem display */}
       <div className="flex-1 flex flex-col items-center justify-center max-w-2xl mx-auto w-full">
