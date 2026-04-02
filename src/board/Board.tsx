@@ -83,16 +83,24 @@ function DraggableLatex({
   obj,
   scale,
   canDrag,
+  selected,
   onDrop,
+  onSelect,
+  onScaleChange,
 }: {
-  obj: { id: string; latex: string; x: number; y: number }
+  obj: { id: string; latex: string; x: number; y: number; scale?: number }
   scale: number
   canDrag: boolean
+  selected?: boolean
   onDrop: (x: number, y: number) => void
+  onSelect?: () => void
+  onScaleChange?: (s: number) => void
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const dragging = useRef(false)
-  const startPos = useRef({ cx: 0, cy: 0, ox: 0, oy: 0 })
+  const resizing = useRef(false)
+  const startPos = useRef({ cx: 0, cy: 0, ox: 0, oy: 0, origScale: 1 })
+  const objScale = obj.scale || 1
 
   let html = ''
   try {
@@ -119,8 +127,11 @@ function DraggableLatex({
         padding: '2px 6px',
         borderRadius: 3,
         fontSize: 20,
+        transform: `scale(${objScale})`,
+        transformOrigin: 'top left',
+        border: selected ? '2px solid #3b82f6' : '2px solid transparent',
       }}
-      dangerouslySetInnerHTML={{ __html: html }}
+      onClick={onSelect}
       onPointerDown={
         canDrag
           ? e => {
@@ -131,6 +142,7 @@ function DraggableLatex({
                 cy: e.clientY,
                 ox: obj.x,
                 oy: obj.y,
+                origScale: objScale,
               }
               e.currentTarget.setPointerCapture(e.pointerId)
             }
@@ -160,7 +172,36 @@ function DraggableLatex({
             }
           : undefined
       }
-    />
+    >
+      <span dangerouslySetInnerHTML={{ __html: html }} />
+      {selected && onScaleChange && (
+        <div
+          style={{
+            position: 'absolute', right: -6, bottom: -6, width: 10, height: 10,
+            background: '#fff', border: '1.5px solid #3b82f6', cursor: 'nwse-resize', borderRadius: 1,
+          }}
+          onPointerDown={e => {
+            e.stopPropagation()
+            resizing.current = true
+            startPos.current = { cx: e.clientX, cy: e.clientY, ox: obj.x, oy: obj.y, origScale: objScale }
+            e.currentTarget.setPointerCapture(e.pointerId)
+          }}
+          onPointerMove={e => {
+            if (!resizing.current) return
+            const dy = e.clientY - startPos.current.cy
+            const newScale = Math.max(0.3, startPos.current.origScale + dy / 100)
+            if (ref.current) ref.current.style.transform = `scale(${newScale})`
+          }}
+          onPointerUp={e => {
+            if (!resizing.current) return
+            resizing.current = false
+            const dy = e.clientY - startPos.current.cy
+            const newScale = Math.max(0.3, startPos.current.origScale + dy / 100)
+            onScaleChange(Math.round(newScale * 100) / 100)
+          }}
+        />
+      )}
+    </div>
   )
 }
 
@@ -1700,8 +1741,14 @@ export function Board({
             obj={obj}
             scale={scale}
             canDrag={canDrag}
+            selected={selectedId === obj.id}
+            onSelect={() => { if (activeTool === 'select') setSelectedId(obj.id) }}
             onDrop={(x, y) => {
               boardState.updateLatexPosition(currentPageId, obj.id, x, y)
+              bump()
+            }}
+            onScaleChange={(s) => {
+              boardState.updateLatexScale(currentPageId, obj.id, s)
               bump()
             }}
           />

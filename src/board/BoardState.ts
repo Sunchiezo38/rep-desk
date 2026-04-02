@@ -231,6 +231,11 @@ export class BoardState {
     if (o) { o.x = x; o.y = y }
   }
 
+  updateLatexScale(pageId: string, id: string, scale: number): void {
+    const o = this.getPage(pageId)?.latexObjects.find(o => o.id === id)
+    if (o) { o.scale = scale }
+  }
+
   // ── Shapes ──
   addShape(pageId: string, shape: ShapeObject, skipUndo = false): void {
     const page = this.getPage(pageId)
