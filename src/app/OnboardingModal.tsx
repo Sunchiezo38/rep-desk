@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 const STEPS = [
   {
@@ -50,6 +50,13 @@ export function OnboardingModal({
     localStorage.setItem('onboarding_complete', 'true')
     onComplete(name)
   }
+
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') handleSkip() }
+    window.addEventListener('keydown', h)
+    return () => window.removeEventListener('keydown', h)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   return (
     <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50">
