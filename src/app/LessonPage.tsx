@@ -937,9 +937,43 @@ export function LessonPage({
         <button className="px-1 text-xs transition-colors" style={{ color: 'var(--text-muted)' }} onClick={() => setZoomLevel(100)} title="Reset zoom">{zoomLevel}%</button>
         <button className="flex h-7 w-7 items-center justify-center rounded transition-colors" style={{ color: 'var(--text-muted)' }} onClick={() => setZoomLevel(z => Math.min(200, z + 10))} title="Zoom in">+</button>
         <button className="px-1 text-xs transition-colors" style={{ color: 'var(--text-muted)' }} onClick={() => {
-          const containerWidth = (scrollContainerRef.current?.clientWidth ?? BOARD_SIZE) - 40
-          setZoomLevel(Math.round((containerWidth / BOARD_SIZE) * 100))
-        }} title="Fit width">Fit</button>
+          const c = scrollContainerRef.current
+          if (!c) return
+          const page = boardState.getPage(currentPageId)
+          if (!page) return
+          let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity
+          const expand = (x: number, y: number, w = 0, h = 0) => {
+            minX = Math.min(minX, x); minY = Math.min(minY, y)
+            maxX = Math.max(maxX, x + w); maxY = Math.max(maxY, y + h)
+          }
+          for (const s of page.strokes) for (let i = 0; i < s.points.length; i += 2) expand(s.points[i], s.points[i + 1])
+          for (const t of page.texts) expand(t.x, t.y, 200, t.fontSize * 2)
+          for (const l of page.latexObjects) expand(l.x, l.y, 200, 50)
+          for (const s of page.shapes) {
+            if ('x1' in s.params) { const p = s.params as { x1:number;y1:number;x2:number;y2:number }; expand(Math.min(p.x1,p.x2), Math.min(p.y1,p.y2), Math.abs(p.x2-p.x1), Math.abs(p.y2-p.y1)) }
+            else if ('cx' in s.params) { const p = s.params as { cx:number;cy:number;radius:number }; expand(p.cx-p.radius, p.cy-p.radius, p.radius*2, p.radius*2) }
+            else if ('x' in s.params) { const p = s.params as { x:number;y:number;w:number;h:number }; expand(p.x, p.y, p.w, p.h) }
+          }
+          for (const img of page.images) expand(img.x, img.y, img.width, img.height)
+          for (const nb of page.notebooks) expand(nb.x, nb.y, nb.width, nb.height)
+          for (const sn of page.stickyNotes) expand(sn.x, sn.y, sn.width, sn.height)
+          for (const g of page.graphs) expand(g.x, g.y, g.width, g.height)
+          for (const f of page.frames) expand(f.x, f.y, f.width, f.height)
+          for (const tbl of page.tables) expand(tbl.x, tbl.y, tbl.width, tbl.height)
+          if (minX === Infinity) { setZoomLevel(100); return }
+          const pad = 40
+          const contentW = maxX - minX + pad * 2
+          const contentH = maxY - minY + pad * 2
+          const scaleX = c.clientWidth / contentW
+          const scaleY = c.clientHeight / contentH
+          const newZoom = Math.min(200, Math.max(25, Math.round(Math.min(scaleX, scaleY) * 100)))
+          setZoomLevel(newZoom)
+          requestAnimationFrame(() => {
+            const s = newZoom / 100
+            c.scrollLeft = (minX - pad) * s
+            c.scrollTop = (minY - pad) * s
+          })
+        }} title="Вписать содержимое">Fit</button>
         <button className={`px-1 text-xs ${showMinimap ? 'text-blue-500' : ''}`} style={{ color: showMinimap ? undefined : 'var(--text-muted)' }} onClick={() => setShowMinimap(m => !m)} title="Миникарта">▪</button>
       </div>
 
