@@ -192,8 +192,9 @@ export function SettingsPage({ onBack }: { onBack: () => void }) {
             </div>
             <button
               className={`relative h-6 w-11 rounded-full transition-colors ${
-                settings.compactToolbar ? 'bg-blue-500' : 'bg-gray-300'
+                settings.compactToolbar ? 'bg-blue-500' : ''
               }`}
+              style={!settings.compactToolbar ? { backgroundColor: 'var(--bg-tertiary)' } : undefined}
               onClick={() => update('compactToolbar', !settings.compactToolbar)}
             >
               <span
@@ -215,7 +216,7 @@ export function SettingsPage({ onBack }: { onBack: () => void }) {
               <span style={{ color: 'var(--text-secondary)' }}>Использовано хранилище</span>
               <span className="font-medium">{storageSize} МБ / {storageMax} МБ</span>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-gray-200">
+            <div className="h-2 w-full overflow-hidden rounded-full" style={{ backgroundColor: 'var(--bg-tertiary)' }}>
               <div
                 className="h-full rounded-full transition-all"
                 style={{
@@ -229,7 +230,7 @@ export function SettingsPage({ onBack }: { onBack: () => void }) {
           <div className="space-y-3">
             {/* Export */}
             <button
-              className="w-full rounded border px-4 py-2.5 text-sm font-medium hover:bg-gray-50"
+              className="w-full rounded border px-4 py-2.5 text-sm font-medium hover:bg-[var(--bg-hover)]"
               style={{ borderColor: 'var(--border)', color: 'var(--text-primary)' }}
               onClick={handleExportAll}
             >
@@ -238,7 +239,7 @@ export function SettingsPage({ onBack }: { onBack: () => void }) {
 
             {/* Import */}
             <label
-              className="block w-full cursor-pointer rounded border px-4 py-2.5 text-center text-sm font-medium hover:bg-gray-50"
+              className="block w-full cursor-pointer rounded border px-4 py-2.5 text-center text-sm font-medium hover:bg-[var(--bg-hover)]"
               style={{ borderColor: 'var(--border)', color: 'var(--text-primary)' }}
             >
               Импортировать данные

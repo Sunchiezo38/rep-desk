@@ -168,9 +168,9 @@ export function ReplayPage({
 
   if (events.current.length === 0) {
     return (
-      <div className="flex h-screen items-center justify-center bg-gray-100">
+      <div className="flex h-screen items-center justify-center" style={{ backgroundColor: 'var(--bg-secondary)' }}>
         <div className="text-center">
-          <p className="text-lg text-gray-500">Нет данных воспроизведения для этого урока</p>
+          <p className="text-lg" style={{ color: 'var(--text-muted)' }}>Нет данных воспроизведения для этого урока</p>
           <button className="mt-4 rounded bg-blue-500 px-4 py-2 text-sm text-white hover:bg-blue-600" onClick={onBack}>
             Назад
           </button>
@@ -182,12 +182,12 @@ export function ReplayPage({
   return (
     <div className="h-screen w-screen">
       {/* Top bar */}
-      <div className="fixed top-0 left-0 right-0 h-10 z-50 flex items-center justify-between px-4 border-b border-gray-300 bg-white">
+      <div className="fixed top-0 left-0 right-0 h-10 z-50 flex items-center justify-between px-4" style={{ borderBottom: '1px solid var(--border)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }}>
         <div className="flex items-center gap-3">
-          <button className="text-sm text-gray-500 hover:text-gray-700" onClick={onBack}>&larr; Назад</button>
-          <span className="text-sm font-semibold text-gray-700">Воспроизведение урока</span>
+          <button className="text-sm hover:opacity-80" style={{ color: 'var(--text-muted)' }} onClick={onBack}>&larr; Назад</button>
+          <span className="text-sm font-semibold" style={{ color: 'var(--text-secondary)' }}>Воспроизведение урока</span>
         </div>
-        <button className="rounded border px-3 py-1 text-xs text-gray-600 hover:bg-gray-100" onClick={handleExport}>
+        <button className="rounded border px-3 py-1 text-xs hover:bg-[var(--bg-hover)]" style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }} onClick={handleExport}>
           Export JSON
         </button>
       </div>
@@ -224,17 +224,18 @@ export function ReplayPage({
       </div>
 
       {/* Player controls */}
-      <div className="fixed bottom-0 left-0 right-0 z-50 flex h-[52px] items-center gap-3 border-t border-gray-300 bg-white px-4">
+      <div className="fixed bottom-0 left-0 right-0 z-50 flex h-[52px] items-center gap-3 px-4" style={{ borderTop: '1px solid var(--border)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }}>
         <button
-          className="flex h-8 w-8 items-center justify-center rounded text-gray-600 hover:bg-gray-100"
+          className="flex h-8 w-8 items-center justify-center rounded hover:bg-[var(--bg-hover)]"
+          style={{ color: 'var(--text-secondary)' }}
           onClick={playing ? handlePause : handlePlay}
         >
           {playing ? '⏸' : '▶'}
         </button>
 
         <div
-          className="relative flex-1 cursor-pointer rounded-full bg-gray-200"
-          style={{ height: 6 }}
+          className="relative flex-1 cursor-pointer rounded-full"
+          style={{ backgroundColor: 'var(--bg-tertiary)', height: 6 }}
           onClick={handleSeek}
         >
           <div
@@ -243,12 +244,13 @@ export function ReplayPage({
           />
         </div>
 
-        <span className="text-xs tabular-nums text-gray-500">
+        <span className="text-xs tabular-nums" style={{ color: 'var(--text-muted)' }}>
           {formatTime(progress.current)} / {formatTime(progress.total)}
         </span>
 
         <button
-          className="rounded border px-2 py-1 text-xs text-gray-600 hover:bg-gray-100"
+          className="rounded border px-2 py-1 text-xs hover:bg-[var(--bg-hover)]"
+          style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }}
           onClick={handleSpeedChange}
         >
           {speed}x
