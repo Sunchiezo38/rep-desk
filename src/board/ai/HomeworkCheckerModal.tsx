@@ -77,7 +77,7 @@ export function HomeworkCheckerModal({
   const btnPrimary =
     'rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed'
   const btnSecondary =
-    'rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-[var(--text-primary,#1f2937)] hover:bg-gray-100 dark:border-gray-600 dark:hover:bg-gray-700 transition-colors'
+    'rounded-lg border px-4 py-2 text-sm font-medium transition-colors hover:bg-[var(--bg-hover)]'
 
   return (
     <div
@@ -101,9 +101,10 @@ export function HomeworkCheckerModal({
         <div
           className={`relative mb-4 flex min-h-[160px] cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed transition-colors ${
             dragging
-              ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
-              : 'border-gray-300 hover:border-gray-400 dark:border-gray-600'
+              ? 'border-blue-500'
+              : 'hover:border-gray-400'
           }`}
+          style={{ borderColor: dragging ? undefined : 'var(--border)' }}
           onDrop={handleDrop}
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
@@ -153,11 +154,11 @@ export function HomeworkCheckerModal({
 
         {/* Actions */}
         <div className="flex items-center justify-between gap-2">
-          <button className={btnSecondary} onClick={handleRemoveBackground}>
+          <button className={btnSecondary} style={{ borderColor: 'var(--border)', color: 'var(--text-primary)' }} onClick={handleRemoveBackground}>
             Убрать фон
           </button>
           <div className="flex gap-2">
-            <button className={btnSecondary} onClick={onClose}>
+            <button className={btnSecondary} style={{ borderColor: 'var(--border)', color: 'var(--text-primary)' }} onClick={onClose}>
               Отмена
             </button>
             <button

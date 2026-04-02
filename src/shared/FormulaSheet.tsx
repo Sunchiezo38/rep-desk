@@ -79,19 +79,19 @@ export function FormulaSheetModal({
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40" onClick={onClose}>
-      <div className="max-h-[80vh] w-[450px] overflow-y-auto rounded-lg bg-white p-6 shadow-xl" onClick={e => e.stopPropagation()}>
-        <h2 className="mb-4 text-lg font-semibold text-gray-800">Формулы урока</h2>
+      <div className="max-h-[80vh] w-[450px] overflow-y-auto rounded-lg p-6" style={{ backgroundColor: 'var(--bg-card)', boxShadow: 'var(--shadow)' }} onClick={e => e.stopPropagation()}>
+        <h2 className="mb-4 text-lg font-semibold" style={{ color: 'var(--text-primary)' }}>Формулы урока</h2>
 
         {formulas.length === 0 ? (
-          <p className="text-sm text-gray-400">Формул не найдено</p>
+          <p className="text-sm" style={{ color: 'var(--text-muted)' }}>Формул не найдено</p>
         ) : (
           <div className="space-y-4">
             {Array.from(grouped.entries()).map(([pn, list]) => (
               <div key={pn}>
-                <h3 className="mb-1 text-xs font-medium text-gray-500">Страница {pn}</h3>
+                <h3 className="mb-1 text-xs font-medium" style={{ color: 'var(--text-muted)' }}>Страница {pn}</h3>
                 <ul className="space-y-1">
                   {list.map((tex, i) => (
-                    <li key={i} className="rounded bg-gray-50 p-2" dangerouslySetInnerHTML={{ __html: renderLatex(tex) }} />
+                    <li key={i} className="rounded p-2" style={{ backgroundColor: 'var(--bg-secondary)' }} dangerouslySetInnerHTML={{ __html: renderLatex(tex) }} />
                   ))}
                 </ul>
               </div>
@@ -100,14 +100,14 @@ export function FormulaSheetModal({
         )}
 
         <div className="mt-4 flex gap-2">
-          <button className="flex-1 rounded border px-3 py-2 text-xs text-gray-600 hover:bg-gray-50" onClick={handleDownload}>
+          <button className="flex-1 rounded border px-3 py-2 text-xs hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-secondary)', borderColor: 'var(--border)' }} onClick={handleDownload}>
             Скачать
           </button>
-          <button className="flex-1 rounded border px-3 py-2 text-xs text-gray-600 hover:bg-gray-50" onClick={handleCopy}>
+          <button className="flex-1 rounded border px-3 py-2 text-xs hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-secondary)', borderColor: 'var(--border)' }} onClick={handleCopy}>
             Копировать LaTeX
           </button>
         </div>
-        <button className="mt-2 w-full rounded py-2 text-xs text-gray-500 hover:bg-gray-100" onClick={onClose}>
+        <button className="mt-2 w-full rounded py-2 text-xs hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-muted)' }} onClick={onClose}>
           Закрыть
         </button>
       </div>

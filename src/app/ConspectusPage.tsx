@@ -176,7 +176,7 @@ export function ConspectusPage({
           </h1>
 
           {/* Metadata */}
-          <div className="mb-6 flex flex-wrap gap-3 text-xs text-gray-400">
+          <div className="mb-6 flex flex-wrap gap-3 text-xs" style={{ color: 'var(--text-muted)' }}>
             <span>{conspectus.createdAt.toLocaleDateString('ru-RU')}</span>
             {conspectus.keyPoints.length > 0 && (
               <span>{conspectus.keyPoints.length} тезисов</span>
@@ -203,7 +203,7 @@ export function ConspectusPage({
                       className="mx-auto rounded border shadow-sm"
                       style={{ maxWidth: '100%' }}
                     />
-                    <p className="mt-1 text-xs text-gray-400">
+                    <p className="mt-1 text-xs" style={{ color: 'var(--text-muted)' }}>
                       Стр. {snap.pageNumber}
                       {snap.timestamp > 0 && ` · ${formatTimestamp(snap.timestamp)}`}
                     </p>

@@ -76,7 +76,7 @@ export function CalendarWidget({ lessons, onDayClick }: {
               key={day}
               className={`relative cursor-pointer rounded py-1 transition-colors ${
                 isToday ? 'bg-blue-500 text-white font-bold' :
-                hasLessons ? 'font-semibold hover:bg-blue-50' : 'hover:bg-gray-50'
+                hasLessons ? 'font-semibold hover:bg-blue-50' : 'hover:bg-[var(--bg-hover)]'
               }`}
               style={!isToday ? { color: hasLessons ? 'var(--text-primary, #1a1a1a)' : 'var(--text-secondary, #666)' } : undefined}
               onClick={() => {

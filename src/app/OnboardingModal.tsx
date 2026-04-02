@@ -65,8 +65,8 @@ export function OnboardingModal({
             {current.features.map(f => (
               <div key={f.label} className="text-center">
                 <div className="mb-1 text-2xl">{f.icon}</div>
-                <div className="text-sm font-medium text-gray-700">{f.label}</div>
-                <div className="text-xs text-gray-400">{f.desc}</div>
+                <div className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>{f.label}</div>
+                <div className="text-xs" style={{ color: 'var(--text-muted)' }}>{f.desc}</div>
               </div>
             ))}
           </div>
@@ -93,12 +93,12 @@ export function OnboardingModal({
         </div>
 
         <div className="flex justify-between">
-          <button className="text-xs text-gray-400 hover:text-gray-600" onClick={handleSkip}>
+          <button className="text-xs hover:opacity-80" style={{ color: 'var(--text-muted)' }} onClick={handleSkip}>
             Пропустить
           </button>
           <div className="flex gap-2">
             {step > 0 && (
-              <button className="rounded border px-4 py-2 text-sm text-gray-600 hover:bg-gray-50" onClick={() => setStep(s => s - 1)}>
+              <button className="rounded border px-4 py-2 text-sm hover:bg-[var(--bg-hover)]" style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }} onClick={() => setStep(s => s - 1)}>
                 Назад
               </button>
             )}

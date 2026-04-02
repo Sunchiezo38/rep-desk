@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from 'react'
+import React, { useState, useMemo, useCallback } from 'react'
 import type {
   MultipleChoiceConfig,
   MatchPairsConfig,
@@ -41,8 +41,8 @@ export function MultipleChoiceExercise({
   }
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
-      <p className="mb-3 text-sm font-medium text-gray-800 dark:text-gray-200">
+    <div className="rounded-lg border p-4" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-card)' }}>
+      <p className="mb-3 text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
         {config.question}
       </p>
       <div className="mb-3 flex flex-col gap-2">
@@ -52,20 +52,21 @@ export function MultipleChoiceExercise({
 
           if (submitted) {
             if (i === config.correctIndex) {
-              optClass += ' border-green-500 bg-green-50 text-green-800 dark:bg-green-900/30 dark:text-green-300'
+              optClass += ' border-green-500 bg-green-50 text-green-800'
             } else if (i === selected) {
-              optClass += ' border-red-500 bg-red-50 text-red-800 dark:bg-red-900/30 dark:text-red-300'
+              optClass += ' border-red-500 bg-red-50 text-red-800'
             } else {
-              optClass += ' border-gray-200 text-gray-400 dark:border-gray-700 dark:text-gray-500'
+              optClass += ' border-gray-200 text-gray-400'
             }
           } else if (i === selected) {
-            optClass += ' border-blue-500 bg-blue-50 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300'
+            optClass += ' border-blue-500 bg-blue-50 text-blue-800'
           } else {
-            optClass += ' border-gray-200 text-gray-700 hover:border-blue-300 hover:bg-blue-50/50 dark:border-gray-700 dark:text-gray-300 dark:hover:border-blue-600'
+            optClass += ' hover:border-blue-300 hover:bg-blue-50/50'
           }
 
+          const optStyle = (!submitted && i !== selected) ? { borderColor: 'var(--border)', color: 'var(--text-primary)' } : undefined
           return (
-            <label key={i} className={optClass}>
+            <label key={i} className={optClass} style={optStyle}>
               <input
                 type="radio"
                 name="mc-option"
@@ -94,8 +95,8 @@ export function MultipleChoiceExercise({
         <p
           className={`text-xs font-medium ${
             selected === config.correctIndex
-              ? 'text-green-600 dark:text-green-400'
-              : 'text-red-600 dark:text-red-400'
+              ? 'text-green-600'
+              : 'text-red-600'
           }`}
         >
           {selected === config.correctIndex
@@ -169,8 +170,8 @@ export function MatchPairsExercise({
   const allPaired = Object.keys(pairs).length === config.left.length
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
-      <p className="mb-3 text-sm font-medium text-gray-800 dark:text-gray-200">
+    <div className="rounded-lg border p-4" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-card)' }}>
+      <p className="mb-3 text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
         Соедините пары
       </p>
 
@@ -182,23 +183,24 @@ export function MatchPairsExercise({
               'cursor-pointer rounded border px-3 py-2 text-xs transition-colors'
             if (submitted) {
               cls += results[i]
-                ? ' border-green-500 bg-green-50 dark:bg-green-900/30'
-                : ' border-red-500 bg-red-50 dark:bg-red-900/30'
+                ? ' border-green-500 bg-green-50'
+                : ' border-red-500 bg-red-50'
             } else if (selectedLeft === i) {
-              cls += ' border-blue-500 bg-blue-50 dark:bg-blue-900/30'
+              cls += ' border-blue-500 bg-blue-50'
             } else if (pairs[i] !== undefined) {
-              cls += ' border-blue-300 bg-blue-50/50 dark:border-blue-600 dark:bg-blue-900/20'
+              cls += ' border-blue-300 bg-blue-50/50'
             } else {
-              cls += ' border-gray-200 hover:border-blue-300 dark:border-gray-700'
+              cls += ' hover:border-blue-300'
             }
+            const leftItemStyle = (!submitted && selectedLeft !== i && pairs[i] === undefined) ? { borderColor: 'var(--border)', color: 'var(--text-primary)' } : undefined
             return (
               <div key={i} className="flex items-center gap-1">
                 <div
                   className={cls}
                   onClick={() => handleLeftClick(i)}
-                  style={{ flex: 1 }}
+                  style={{ flex: 1, ...leftItemStyle }}
                 >
-                  <span className="text-gray-800 dark:text-gray-200">{item}</span>
+                  <span style={{ color: 'var(--text-primary)' }}>{item}</span>
                 </div>
                 {pairs[i] !== undefined && !submitted && (
                   <button
@@ -217,7 +219,7 @@ export function MatchPairsExercise({
         {/* Connection indicators */}
         <div className="flex flex-col justify-center gap-2">
           {config.left.map((_, i) => (
-            <div key={i} className="flex h-8 items-center justify-center text-xs text-gray-400">
+            <div key={i} className="flex h-8 items-center justify-center text-xs" style={{ color: 'var(--text-muted)' }}>
               {pairs[i] !== undefined ? '—' : ''}
             </div>
           ))}
@@ -229,6 +231,7 @@ export function MatchPairsExercise({
             const isPaired = pairedRightIndices.has(rightIdx)
             let cls =
               'cursor-pointer rounded border px-3 py-2 text-xs transition-colors'
+            let rightItemStyle: React.CSSProperties | undefined
             if (submitted) {
               // Find which left item is paired with this right
               const leftForThis = Object.entries(pairs).find(
@@ -236,23 +239,26 @@ export function MatchPairsExercise({
               )
               if (leftForThis) {
                 cls += results[Number(leftForThis[0])]
-                  ? ' border-green-500 bg-green-50 dark:bg-green-900/30'
-                  : ' border-red-500 bg-red-50 dark:bg-red-900/30'
+                  ? ' border-green-500 bg-green-50'
+                  : ' border-red-500 bg-red-50'
               } else {
-                cls += ' border-gray-200 text-gray-400 dark:border-gray-700'
+                cls += ' text-gray-400'
+                rightItemStyle = { borderColor: 'var(--border)' }
               }
             } else if (isPaired) {
-              cls += ' border-blue-300 bg-blue-50/50 dark:border-blue-600 dark:bg-blue-900/20'
+              cls += ' border-blue-300 bg-blue-50/50'
             } else {
-              cls += ' border-gray-200 hover:border-blue-300 dark:border-gray-700'
+              cls += ' hover:border-blue-300'
+              rightItemStyle = { borderColor: 'var(--border)', color: 'var(--text-primary)' }
             }
             return (
               <div
                 key={rightIdx}
                 className={cls}
+                style={rightItemStyle}
                 onClick={() => handleRightClick(rightIdx)}
               >
-                <span className="text-gray-800 dark:text-gray-200">
+                <span style={{ color: 'inherit' }}>
                   {config.right[rightIdx]}
                 </span>
               </div>
@@ -267,7 +273,7 @@ export function MatchPairsExercise({
           {Object.entries(pairs).map(([leftIdx, rightIdx]) => (
             <span
               key={leftIdx}
-              className="inline-flex items-center gap-1 rounded bg-blue-100 px-2 py-0.5 text-xs text-blue-700 dark:bg-blue-900/40 dark:text-blue-300"
+              className="inline-flex items-center gap-1 rounded bg-blue-100 px-2 py-0.5 text-xs text-blue-700"
             >
               {config.left[Number(leftIdx)]} &rarr; {config.right[rightIdx]}
             </span>
@@ -289,8 +295,8 @@ export function MatchPairsExercise({
         <p
           className={`text-xs font-medium ${
             Object.values(results).every(Boolean)
-              ? 'text-green-600 dark:text-green-400'
-              : 'text-amber-600 dark:text-amber-400'
+              ? 'text-green-600'
+              : 'text-amber-600'
           }`}
         >
           Верно: {Object.values(results).filter(Boolean).length}/{config.left.length}
@@ -340,34 +346,36 @@ export function SortOrderExercise({
   }
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
-      <p className="mb-3 text-sm font-medium text-gray-800 dark:text-gray-200">
+    <div className="rounded-lg border p-4" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-card)' }}>
+      <p className="mb-3 text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
         Расположите в правильном порядке
       </p>
       <div className="mb-3 flex flex-col gap-1">
         {items.map((itemIdx, pos) => {
           let cls =
             'flex items-center gap-2 rounded border px-3 py-2 text-xs transition-colors'
+          let sortItemStyle: React.CSSProperties | undefined
           if (submitted) {
             cls += results[pos]
-              ? ' border-green-500 bg-green-50 dark:bg-green-900/30'
-              : ' border-red-500 bg-red-50 dark:bg-red-900/30'
+              ? ' border-green-500 bg-green-50'
+              : ' border-red-500 bg-red-50'
           } else {
-            cls += ' border-gray-200 dark:border-gray-700'
+            sortItemStyle = { borderColor: 'var(--border)' }
           }
 
           return (
-            <div key={itemIdx} className={cls}>
-              <span className="mr-1 w-5 text-center text-xs font-medium text-gray-400">
+            <div key={itemIdx} className={cls} style={sortItemStyle}>
+              <span className="mr-1 w-5 text-center text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
                 {pos + 1}.
               </span>
-              <span className="flex-1 text-gray-800 dark:text-gray-200">
+              <span className="flex-1" style={{ color: 'var(--text-primary)' }}>
                 {config.items[itemIdx]}
               </span>
               {!submitted && (
                 <span className="flex gap-0.5">
                   <button
-                    className="rounded px-1.5 py-0.5 text-xs text-gray-500 hover:bg-gray-100 disabled:opacity-30 dark:hover:bg-gray-800"
+                    className="rounded px-1.5 py-0.5 text-xs hover:bg-[var(--bg-hover)] disabled:opacity-30"
+                    style={{ color: 'var(--text-muted)' }}
                     onClick={() => moveUp(pos)}
                     disabled={pos === 0}
                     title="Вверх"
@@ -375,7 +383,8 @@ export function SortOrderExercise({
                     &#9650;
                   </button>
                   <button
-                    className="rounded px-1.5 py-0.5 text-xs text-gray-500 hover:bg-gray-100 disabled:opacity-30 dark:hover:bg-gray-800"
+                    className="rounded px-1.5 py-0.5 text-xs hover:bg-[var(--bg-hover)] disabled:opacity-30"
+                    style={{ color: 'var(--text-muted)' }}
                     onClick={() => moveDown(pos)}
                     disabled={pos === items.length - 1}
                     title="Вниз"
@@ -402,8 +411,8 @@ export function SortOrderExercise({
         <p
           className={`text-xs font-medium ${
             results.every(Boolean)
-              ? 'text-green-600 dark:text-green-400'
-              : 'text-amber-600 dark:text-amber-400'
+              ? 'text-green-600'
+              : 'text-amber-600'
           }`}
         >
           Верно: {results.filter(Boolean).length}/{results.length}
@@ -448,27 +457,29 @@ export function TrueFalseExercise({
   }
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
-      <p className="mb-3 text-sm font-medium text-gray-800 dark:text-gray-200">
+    <div className="rounded-lg border p-4" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-card)' }}>
+      <p className="mb-3 text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
         Верно или неверно?
       </p>
       <div className="mb-3 flex flex-col gap-2">
         {config.statements.map((st, i) => {
           let rowCls = 'flex items-center gap-2 rounded border px-3 py-2 text-xs'
+          let rowStyle: React.CSSProperties | undefined
           if (submitted) {
             rowCls += results[i]
-              ? ' border-green-500 bg-green-50 dark:bg-green-900/30'
-              : ' border-red-500 bg-red-50 dark:bg-red-900/30'
+              ? ' border-green-500 bg-green-50'
+              : ' border-red-500 bg-red-50'
           } else {
-            rowCls += ' border-gray-200 dark:border-gray-700'
+            rowStyle = { borderColor: 'var(--border)' }
           }
 
           const trueActive = answers[i] === true
           const falseActive = answers[i] === false
 
+          const inactiveToggleStyle = { backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)' }
           return (
-            <div key={i} className={rowCls}>
-              <span className="flex-1 text-gray-800 dark:text-gray-200">
+            <div key={i} className={rowCls} style={rowStyle}>
+              <span className="flex-1" style={{ color: 'var(--text-primary)' }}>
                 {st.text}
               </span>
               <button
@@ -479,8 +490,9 @@ export function TrueFalseExercise({
                         ? 'bg-green-500 text-white'
                         : 'bg-red-500 text-white'
                       : 'bg-blue-500 text-white'
-                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700'
+                    : 'hover:opacity-80'
                 }`}
+                style={trueActive ? undefined : inactiveToggleStyle}
                 onClick={() => toggleAnswer(i, true)}
                 disabled={submitted}
               >
@@ -494,8 +506,9 @@ export function TrueFalseExercise({
                         ? 'bg-green-500 text-white'
                         : 'bg-red-500 text-white'
                       : 'bg-blue-500 text-white'
-                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700'
+                    : 'hover:opacity-80'
                 }`}
+                style={falseActive ? undefined : inactiveToggleStyle}
                 onClick={() => toggleAnswer(i, false)}
                 disabled={submitted}
               >
@@ -520,8 +533,8 @@ export function TrueFalseExercise({
         <p
           className={`text-xs font-medium ${
             Object.values(results).every(Boolean)
-              ? 'text-green-600 dark:text-green-400'
-              : 'text-amber-600 dark:text-amber-400'
+              ? 'text-green-600'
+              : 'text-amber-600'
           }`}
         >
           Верно: {Object.values(results).filter(Boolean).length}/{config.statements.length}
@@ -650,17 +663,20 @@ export function ExerciseBuilderModal({
 
   // --- Renderers for step 2 ---
 
+  const formInputStyle = { borderColor: 'var(--border)', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)' }
+
   const renderMultipleChoiceForm = () => (
     <div className="flex flex-col gap-3">
-      <label className="text-xs font-medium text-gray-700 dark:text-gray-300">Вопрос</label>
+      <label className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>Вопрос</label>
       <input
-        className="rounded border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200"
+        className="rounded border px-3 py-2 text-sm focus:outline-none"
+        style={formInputStyle}
         value={mcQuestion}
         onChange={(e) => setMcQuestion(e.target.value)}
         placeholder="Введите вопрос..."
         onKeyDown={(e) => e.stopPropagation()}
       />
-      <label className="text-xs font-medium text-gray-700 dark:text-gray-300">
+      <label className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
         Варианты ответа
       </label>
       {mcOptions.map((opt, i) => (
@@ -674,7 +690,8 @@ export function ExerciseBuilderModal({
             title="Отметить как правильный"
           />
           <input
-            className="flex-1 rounded border border-gray-300 px-3 py-1.5 text-sm dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200"
+            className="flex-1 rounded border px-3 py-1.5 text-sm focus:outline-none"
+            style={formInputStyle}
             value={opt}
             onChange={(e) => {
               const next = [...mcOptions]
@@ -691,13 +708,14 @@ export function ExerciseBuilderModal({
 
   const renderMatchPairsForm = () => (
     <div className="flex flex-col gap-3">
-      <p className="text-xs text-gray-500 dark:text-gray-400">
+      <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
         Введите соответствующие пары. Левый элемент[i] соединяется с правым[i].
       </p>
       {mpLeft.map((_, i) => (
         <div key={i} className="flex items-center gap-2">
           <input
-            className="flex-1 rounded border border-gray-300 px-3 py-1.5 text-sm dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200"
+            className="flex-1 rounded border px-3 py-1.5 text-sm focus:outline-none"
+            style={formInputStyle}
             value={mpLeft[i]}
             onChange={(e) => {
               const next = [...mpLeft]
@@ -707,9 +725,10 @@ export function ExerciseBuilderModal({
             placeholder={`Левый ${i + 1}`}
             onKeyDown={(e) => e.stopPropagation()}
           />
-          <span className="text-gray-400">&rarr;</span>
+          <span style={{ color: 'var(--text-muted)' }}>&rarr;</span>
           <input
-            className="flex-1 rounded border border-gray-300 px-3 py-1.5 text-sm dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200"
+            className="flex-1 rounded border px-3 py-1.5 text-sm focus:outline-none"
+            style={formInputStyle}
             value={mpRight[i]}
             onChange={(e) => {
               const next = [...mpRight]
@@ -733,7 +752,8 @@ export function ExerciseBuilderModal({
         </div>
       ))}
       <button
-        className="self-start rounded border border-dashed border-gray-300 px-3 py-1 text-xs text-gray-500 hover:border-blue-400 hover:text-blue-500 dark:border-gray-600 dark:text-gray-400"
+        className="self-start rounded border border-dashed px-3 py-1 text-xs hover:border-blue-400 hover:text-blue-500"
+        style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}
         onClick={() => {
           setMpLeft([...mpLeft, ''])
           setMpRight([...mpRight, ''])
@@ -746,14 +766,15 @@ export function ExerciseBuilderModal({
 
   const renderSortOrderForm = () => (
     <div className="flex flex-col gap-3">
-      <p className="text-xs text-gray-500 dark:text-gray-400">
+      <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
         Введите элементы в правильном порядке. При показе они будут перемешаны.
       </p>
       {soItems.map((item, i) => (
         <div key={i} className="flex items-center gap-2">
-          <span className="w-5 text-center text-xs font-medium text-gray-400">{i + 1}.</span>
+          <span className="w-5 text-center text-xs font-medium" style={{ color: 'var(--text-muted)' }}>{i + 1}.</span>
           <input
-            className="flex-1 rounded border border-gray-300 px-3 py-1.5 text-sm dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200"
+            className="flex-1 rounded border px-3 py-1.5 text-sm focus:outline-none"
+            style={formInputStyle}
             value={item}
             onChange={(e) => {
               const next = [...soItems]
@@ -774,7 +795,8 @@ export function ExerciseBuilderModal({
         </div>
       ))}
       <button
-        className="self-start rounded border border-dashed border-gray-300 px-3 py-1 text-xs text-gray-500 hover:border-blue-400 hover:text-blue-500 dark:border-gray-600 dark:text-gray-400"
+        className="self-start rounded border border-dashed px-3 py-1 text-xs hover:border-blue-400 hover:text-blue-500"
+        style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}
         onClick={() => setSoItems([...soItems, ''])}
       >
         + Добавить элемент
@@ -784,13 +806,14 @@ export function ExerciseBuilderModal({
 
   const renderTrueFalseForm = () => (
     <div className="flex flex-col gap-3">
-      <p className="text-xs text-gray-500 dark:text-gray-400">
+      <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
         Введите утверждения и отметьте, верны ли они.
       </p>
       {tfStatements.map((st, i) => (
         <div key={i} className="flex items-center gap-2">
           <input
-            className="flex-1 rounded border border-gray-300 px-3 py-1.5 text-sm dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200"
+            className="flex-1 rounded border px-3 py-1.5 text-sm focus:outline-none"
+            style={formInputStyle}
             value={st.text}
             onChange={(e) => {
               const next = [...tfStatements]
@@ -800,7 +823,7 @@ export function ExerciseBuilderModal({
             placeholder={`Утверждение ${i + 1}`}
             onKeyDown={(e) => e.stopPropagation()}
           />
-          <label className="flex items-center gap-1 text-xs text-gray-600 dark:text-gray-400">
+          <label className="flex items-center gap-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
             <input
               type="checkbox"
               checked={st.correct}
@@ -824,7 +847,8 @@ export function ExerciseBuilderModal({
         </div>
       ))}
       <button
-        className="self-start rounded border border-dashed border-gray-300 px-3 py-1 text-xs text-gray-500 hover:border-blue-400 hover:text-blue-500 dark:border-gray-600 dark:text-gray-400"
+        className="self-start rounded border border-dashed px-3 py-1 text-xs hover:border-blue-400 hover:text-blue-500"
+        style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}
         onClick={() => setTfStatements([...tfStatements, { text: '', correct: true }])}
       >
         + Добавить утверждение
@@ -836,11 +860,12 @@ export function ExerciseBuilderModal({
     const blankCount = (fbText.match(/___/g) ?? []).length
     return (
       <div className="flex flex-col gap-3">
-        <label className="text-xs font-medium text-gray-700 dark:text-gray-300">
+        <label className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
           Текст с пропусками (используйте ___ для пропусков)
         </label>
         <textarea
-          className="rounded border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200"
+          className="rounded border px-3 py-2 text-sm focus:outline-none"
+          style={formInputStyle}
           rows={3}
           value={fbText}
           onChange={(e) => {
@@ -856,14 +881,15 @@ export function ExerciseBuilderModal({
         />
         {blankCount > 0 && (
           <>
-            <label className="text-xs font-medium text-gray-700 dark:text-gray-300">
+            <label className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
               Правильные ответы ({blankCount})
             </label>
             {Array.from({ length: blankCount }, (_, i) => (
               <div key={i} className="flex items-center gap-2">
-                <span className="w-12 text-xs text-gray-400">Пропуск {i + 1}:</span>
+                <span className="w-12 text-xs" style={{ color: 'var(--text-muted)' }}>Пропуск {i + 1}:</span>
                 <input
-                  className="flex-1 rounded border border-gray-300 px-3 py-1.5 text-sm dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200"
+                  className="flex-1 rounded border px-3 py-1.5 text-sm focus:outline-none"
+                  style={formInputStyle}
                   value={fbAnswers[i] ?? ''}
                   onChange={(e) => {
                     const next = [...fbAnswers]
@@ -899,11 +925,11 @@ export function ExerciseBuilderModal({
       case 'fill_blank':
         // Import FillBlankExercise would create circular dep, so inline a simple preview
         return (
-          <div className="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
-            <p className="text-xs text-gray-500 dark:text-gray-400">
+          <div className="rounded-lg border p-4" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-card)' }}>
+            <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
               Предпросмотр: {config.text}
             </p>
-            <p className="mt-1 text-xs text-gray-400">
+            <p className="mt-1 text-xs" style={{ color: 'var(--text-muted)' }}>
               Ответы: {config.blanks.map((b) => b.correctAnswer).join(', ')}
             </p>
           </div>
@@ -918,16 +944,17 @@ export function ExerciseBuilderModal({
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="mx-4 flex max-h-[85vh] w-full max-w-lg flex-col rounded-xl border border-gray-200 bg-white shadow-xl dark:border-gray-700 dark:bg-gray-900">
+      <div className="mx-4 flex max-h-[85vh] w-full max-w-lg flex-col rounded-xl border shadow-xl" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-card)' }}>
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-gray-200 px-5 py-3 dark:border-gray-700">
-          <h2 className="text-sm font-semibold text-gray-800 dark:text-gray-200">
+        <div className="flex items-center justify-between border-b px-5 py-3" style={{ borderColor: 'var(--border)' }}>
+          <h2 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
             {step === 1 && 'Создать упражнение'}
             {step === 2 && `${TYPE_LABELS[selectedType!]?.label ?? ''} - Настройка`}
             {step === 3 && 'Предпросмотр'}
           </h2>
           <button
-            className="text-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+            className="text-lg hover:opacity-70"
+            style={{ color: 'var(--text-muted)' }}
             onClick={onClose}
           >
             &times;
@@ -943,11 +970,12 @@ export function ExerciseBuilderModal({
                 ([type, { label, icon }]) => (
                   <button
                     key={type}
-                    className="flex flex-col items-center gap-2 rounded-lg border border-gray-200 p-4 text-center transition-colors hover:border-blue-400 hover:bg-blue-50 dark:border-gray-700 dark:hover:border-blue-500 dark:hover:bg-blue-900/20"
+                    className="flex flex-col items-center gap-2 rounded-lg border p-4 text-center transition-colors hover:border-blue-400 hover:bg-blue-50"
+                    style={{ borderColor: 'var(--border)' }}
                     onClick={() => handleSelectType(type)}
                   >
                     <span className="text-lg font-mono text-blue-500">{icon}</span>
-                    <span className="text-xs font-medium text-gray-700 dark:text-gray-300">
+                    <span className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
                       {label}
                     </span>
                   </button>
@@ -966,7 +994,7 @@ export function ExerciseBuilderModal({
           {/* Step 3: Preview */}
           {step === 3 && (
             <div>
-              <p className="mb-3 text-xs text-gray-500 dark:text-gray-400">
+              <p className="mb-3 text-xs" style={{ color: 'var(--text-muted)' }}>
                 Так будет выглядеть упражнение для учеников:
               </p>
               {renderPreview()}
@@ -975,11 +1003,12 @@ export function ExerciseBuilderModal({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-gray-200 px-5 py-3 dark:border-gray-700">
+        <div className="flex items-center justify-between border-t px-5 py-3" style={{ borderColor: 'var(--border)' }}>
           <div>
             {step > 1 && (
               <button
-                className="rounded px-3 py-1.5 text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                className="rounded px-3 py-1.5 text-xs hover:opacity-80"
+                style={{ color: 'var(--text-muted)' }}
                 onClick={() => setStep((s) => (s - 1) as 1 | 2 | 3)}
               >
                 &larr; Назад
@@ -989,7 +1018,8 @@ export function ExerciseBuilderModal({
           <div className="flex gap-2">
             {step === 2 && (
               <button
-                className="rounded bg-gray-100 px-4 py-1.5 text-xs text-gray-700 hover:bg-gray-200 disabled:opacity-40 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+                className="rounded px-4 py-1.5 text-xs hover:opacity-80 disabled:opacity-40"
+                style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)' }}
                 onClick={() => setStep(3)}
                 disabled={!canPreview()}
               >

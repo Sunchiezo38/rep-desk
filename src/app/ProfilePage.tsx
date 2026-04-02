@@ -59,7 +59,7 @@ export function ProfilePage({ onBack }: { onBack: () => void }) {
           <div>
             <label className="mb-1 block text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>Имя преподавателя</label>
             <input
-              className="w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-blue-400 focus:outline-none"
+              className="w-full rounded border border-[var(--border)] px-3 py-2 text-sm focus:border-blue-400 focus:outline-none"
               value={profile.name}
               onChange={e => update('name', e.target.value)}
               placeholder="Иванов Иван Иванович"
@@ -69,7 +69,7 @@ export function ProfilePage({ onBack }: { onBack: () => void }) {
           <div>
             <label className="mb-1 block text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>Специализация</label>
             <textarea
-              className="w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-blue-400 focus:outline-none"
+              className="w-full rounded border border-[var(--border)] px-3 py-2 text-sm focus:border-blue-400 focus:outline-none"
               rows={2}
               value={profile.specialization}
               onChange={e => update('specialization', e.target.value)}
@@ -80,7 +80,7 @@ export function ProfilePage({ onBack }: { onBack: () => void }) {
           <div>
             <label className="mb-1 block text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>Контакт (Telegram / телефон)</label>
             <input
-              className="w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-blue-400 focus:outline-none"
+              className="w-full rounded border border-[var(--border)] px-3 py-2 text-sm focus:border-blue-400 focus:outline-none"
               value={profile.contact}
               onChange={e => update('contact', e.target.value)}
               placeholder="@teacher_math"
@@ -96,7 +96,7 @@ export function ProfilePage({ onBack }: { onBack: () => void }) {
                 value={profile.brandColor}
                 onChange={e => update('brandColor', e.target.value)}
               />
-              <span className="text-xs text-gray-400">{profile.brandColor}</span>
+              <span className="text-xs" style={{ color: 'var(--text-muted)' }}>{profile.brandColor}</span>
             </div>
           </div>
 
@@ -106,7 +106,7 @@ export function ProfilePage({ onBack }: { onBack: () => void }) {
               {profile.logoDataUrl && (
                 <img src={profile.logoDataUrl} alt="Logo" className="h-12 w-12 rounded object-contain" />
               )}
-              <label className="cursor-pointer rounded border border-dashed border-gray-300 px-4 py-2 text-xs text-gray-500 hover:bg-gray-50">
+              <label className="cursor-pointer rounded border border-dashed border-[var(--border)] px-4 py-2 text-xs hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-muted)' }}>
                 Загрузить
                 <input type="file" accept="image/*" className="hidden" onChange={handleLogoUpload} />
               </label>

@@ -95,6 +95,84 @@ function gatherInsights(lessonManager: LessonManager): LessonInsight[] {
   return insights.sort((a, b) => a.date.getTime() - b.date.getTime())
 }
 
+function TopicsByStudentChart({ data }: { data: { student: string; topics: { name: string; count: number }[] }[] }) {
+  const colors = ['#3b82f6', '#ef4444', '#22c55e', '#f59e0b', '#8b5cf6', '#06b6d4']
+  const maxTotal = Math.max(...data.map(d => d.topics.reduce((s, t) => s + t.count, 0)), 1)
+
+  return (
+    <div className="rounded-xl border p-4" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+      <h3 className="mb-3 text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>Темы по ученикам</h3>
+      <svg width="100%" height={data.length * 36 + 20} viewBox={`0 0 400 ${data.length * 36 + 20}`}>
+        {data.map((d, i) => {
+          const total = d.topics.reduce((s, t) => s + t.count, 0)
+          let x = 80
+          void total
+          return (
+            <g key={i}>
+              <text x={0} y={i * 36 + 22} fontSize={11} fill="var(--text-secondary)">{d.student.slice(0, 10)}</text>
+              {d.topics.map((t, j) => {
+                const w = (t.count / maxTotal) * 300
+                const rect = <rect key={j} x={x} y={i * 36 + 8} width={w} height={20} rx={3} fill={colors[j % colors.length]} opacity={0.85} />
+                x += w
+                return rect
+              })}
+            </g>
+          )
+        })}
+      </svg>
+      {data.length === 0 && <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Нет данных</p>}
+    </div>
+  )
+}
+
+function buildTopicsByStudentData(insights: LessonInsight[]): { student: string; topics: { name: string; count: number }[] }[] {
+  const studentMap = new Map<string, Map<string, number>>()
+
+  for (const lesson of insights) {
+    // Extract student name from lesson title (e.g. "Алгебра — Иванов" -> "Иванов")
+    const parts = lesson.title.split('—').map(s => s.trim())
+    const student = parts.length > 1 ? parts[parts.length - 1] : (parts[0] || 'Ученик')
+
+    // Scan board data for topics
+    try {
+      const raw = localStorage.getItem(`board_${lesson.id}`)
+      if (!raw) continue
+      const parsed = JSON.parse(raw)
+      const pages: BoardPageData[] = Array.isArray(parsed) ? parsed : parsed.pages ?? []
+      const allText: string[] = []
+      for (const p of pages) {
+        for (const t of (p.texts as { text: string }[] || [])) allText.push(t.text || '')
+        for (const l of (p.latexObjects as { latex: string }[] || [])) allText.push(l.latex || '')
+      }
+      const combined = allText.join(' ').toLowerCase()
+
+      const topicKeywords: Record<string, string[]> = {
+        'Уравнения': ['уравнен', 'x^2', 'ax+b'],
+        'Тригонометрия': ['sin', 'cos', 'tan', 'тригонометр'],
+        'Геометрия': ['площадь', 'периметр', 'треугольник', 'окружность'],
+        'Производные': ['производн', 'дифференц'],
+        'Интегралы': ['интеграл', '\\int'],
+        'Дроби': ['дроб', '\\frac'],
+        'Логарифмы': ['log', 'ln', 'логарифм'],
+      }
+
+      if (!studentMap.has(student)) studentMap.set(student, new Map())
+      const topics = studentMap.get(student)!
+
+      for (const [topic, keywords] of Object.entries(topicKeywords)) {
+        if (keywords.some(kw => combined.includes(kw))) {
+          topics.set(topic, (topics.get(topic) || 0) + 1)
+        }
+      }
+    } catch { /* ignore */ }
+  }
+
+  return Array.from(studentMap.entries()).map(([student, topics]) => ({
+    student,
+    topics: Array.from(topics.entries()).map(([name, count]) => ({ name, count })),
+  }))
+}
+
 export function InsightsPage({ onBack }: { onBack: () => void }) {
   const lessonManager = useMemo(() => new LessonManager(), [])
   const insights = useMemo(() => gatherInsights(lessonManager), [lessonManager])
@@ -159,6 +237,22 @@ export function InsightsPage({ onBack }: { onBack: () => void }) {
   }
   recommendations.push('Отличная работа! Продолжайте в том же духе.')
 
+  // --- Topics by Student (Chart 6) ---
+  const topicsByStudentData = useMemo(() => buildTopicsByStudentData(insights), [insights])
+
+  // --- Recommendations V2 (Chart 7) ---
+  const recommendationsV2: string[] = []
+  if (avgFormulas < 3) {
+    recommendationsV2.push('Попробуйте использовать LaTeX для ключевых формул')
+  }
+  if (avgDuration < 30 && totalLessons > 0) {
+    recommendationsV2.push('Средняя длительность коротковата — оптимум 40-50 мин')
+  }
+  if (totalShapes === 0 && totalLessons > 0) {
+    recommendationsV2.push('Добавьте фигуры для визуализации')
+  }
+  recommendationsV2.push('Отличная работа! Продолжайте в том же духе.')
+
   const hasData = totalLessons > 0
 
   return (
@@ -175,7 +269,7 @@ export function InsightsPage({ onBack }: { onBack: () => void }) {
             </p>
           </div>
           <button
-            className="rounded-lg border px-4 py-2 text-sm transition-colors hover:bg-gray-50"
+            className="rounded-lg border px-4 py-2 text-sm transition-colors hover:bg-[var(--bg-hover)]"
             style={{ borderColor: 'var(--border, #e5e7eb)', color: 'var(--text-secondary, #6b7280)' }}
             onClick={onBack}
           >
@@ -301,6 +395,34 @@ export function InsightsPage({ onBack }: { onBack: () => void }) {
                       style={{ background: i === recommendations.length - 1 ? '#22c55e' : '#3b82f6' }}
                     >
                       {i === recommendations.length - 1 ? '✓' : (i + 1)}
+                    </span>
+                    <span>{rec}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Section 6: Topics by Student (stacked bar) */}
+            <div className="mt-6">
+              <TopicsByStudentChart data={topicsByStudentData} />
+            </div>
+
+            {/* Section 7: Recommendations V2 */}
+            <div
+              className="mt-6 rounded-lg p-6 shadow-sm"
+              style={{ background: 'var(--bg-card, white)', border: '1px solid var(--border, #e5e7eb)' }}
+            >
+              <h3 className="mb-4 text-sm font-semibold" style={{ color: 'var(--text-primary, #1f2937)' }}>
+                Советы по улучшению
+              </h3>
+              <ul className="space-y-3">
+                {recommendationsV2.map((rec, i) => (
+                  <li key={i} className="flex items-start gap-3 text-sm" style={{ color: 'var(--text-secondary, #374151)' }}>
+                    <span
+                      className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
+                      style={{ background: i === recommendationsV2.length - 1 ? '#22c55e' : '#f59e0b' }}
+                    >
+                      {i === recommendationsV2.length - 1 ? '✓' : '!'}
                     </span>
                     <span>{rec}</span>
                   </li>

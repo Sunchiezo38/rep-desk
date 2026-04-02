@@ -24,10 +24,10 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex h-screen flex-col items-center justify-center bg-gray-50 p-8">
+        <div className="flex h-screen flex-col items-center justify-center p-8" style={{ backgroundColor: 'var(--bg-secondary)' }}>
           <div className="mb-4 text-5xl">😵</div>
-          <h1 className="mb-2 text-xl font-bold text-gray-800">Что-то пошло не так</h1>
-          <p className="mb-4 max-w-md text-center text-gray-500">
+          <h1 className="mb-2 text-xl font-bold" style={{ color: 'var(--text-primary)' }}>Что-то пошло не так</h1>
+          <p className="mb-4 max-w-md text-center" style={{ color: 'var(--text-muted)' }}>
             Произошла ошибка. Ваши данные сохранены. Попробуйте перезагрузить.
           </p>
           <pre className="mb-4 max-w-lg overflow-auto rounded bg-red-50 p-3 text-xs text-red-500">

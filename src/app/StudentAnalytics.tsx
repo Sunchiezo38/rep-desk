@@ -36,11 +36,11 @@ export function StudentAnalytics({
   ]
 
   return (
-    <div className="min-h-screen bg-gray-100 p-6">
+    <div className="min-h-screen p-6" style={{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>
       <div className="mx-auto max-w-4xl">
         <div className="mb-6 flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-gray-800">Аналитика</h1>
-          <button className="rounded border px-4 py-2 text-sm text-gray-600 hover:bg-gray-50" onClick={onBack}>&larr; Назад</button>
+          <h1 className="text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>Аналитика</h1>
+          <button className="rounded border px-4 py-2 text-sm hover:bg-[var(--bg-hover)]" style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }} onClick={onBack}>&larr; Назад</button>
         </div>
 
         {/* KPI cards */}
@@ -51,9 +51,9 @@ export function StudentAnalytics({
             { label: 'Формул', value: totalFormulas, color: '#8b5cf6' },
             { label: 'Штрихов', value: totalStrokes, color: '#f97316' },
           ].map(kpi => (
-            <div key={kpi.label} className="rounded-lg bg-white p-4 text-center shadow-sm">
+            <div key={kpi.label} className="rounded-lg p-4 text-center shadow-sm" style={{ backgroundColor: 'var(--bg-card)' }}>
               <div className="text-2xl font-bold" style={{ color: kpi.color }}>{kpi.value}</div>
-              <div className="text-xs text-gray-500">{kpi.label}</div>
+              <div className="text-xs" style={{ color: 'var(--text-muted)' }}>{kpi.label}</div>
             </div>
           ))}
         </div>
@@ -61,27 +61,27 @@ export function StudentAnalytics({
         {/* Charts */}
         <div className="mb-6 grid grid-cols-2 gap-4">
           <div>
-            <h3 className="mb-2 text-sm font-medium text-gray-700">Длительность уроков</h3>
+            <h3 className="mb-2 text-sm font-medium text-[color:var(--text-secondary)]">Длительность уроков</h3>
             <SVGBarChart data={durationData} width={380} height={200} />
           </div>
           <div>
-            <h3 className="mb-2 text-sm font-medium text-gray-700">Активность по урокам</h3>
+            <h3 className="mb-2 text-sm font-medium text-[color:var(--text-secondary)]">Активность по урокам</h3>
             <SVGLineChart data={durationData} width={380} height={200} lineColor="#22c55e" />
           </div>
         </div>
 
         <div className="mb-6">
-          <h3 className="mb-2 text-sm font-medium text-gray-700">Использование инструментов</h3>
+          <h3 className="mb-2 text-sm font-medium text-[color:var(--text-secondary)]">Использование инструментов</h3>
           <SVGPieChart data={toolData} width={380} height={220} />
         </div>
 
         {/* Recommendations */}
-        <div className="rounded-lg bg-white p-6 shadow-sm">
-          <h3 className="mb-3 text-sm font-semibold text-gray-800">Рекомендации</h3>
-          <p className="text-sm text-gray-600">
+        <div className="rounded-lg p-6 shadow-sm" style={{ backgroundColor: 'var(--bg-card)' }}>
+          <h3 className="mb-3 text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>Рекомендации</h3>
+          <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
             {totalFormulas > 10 ? '🎯 Активное использование формул — отличная практика!' : '💡 Используйте больше LaTeX формул для лучших конспектов.'}
           </p>
-          <p className="mt-1 text-sm text-gray-600">
+          <p className="mt-1 text-sm" style={{ color: 'var(--text-secondary)' }}>
             {totalLessons > 5 ? '🏆 Стабильные занятия — прогресс виден!' : '📚 Проводите больше уроков для точной аналитики.'}
           </p>
         </div>

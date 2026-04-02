@@ -26,14 +26,15 @@ export function MathKeyboard({
   const [tab, setTab] = useState<Tab>(isLatex ? 'latex' : 'numbers')
 
   return (
-    <div className="border-t border-gray-200 bg-white px-3 py-2">
+    <div className="border-t px-3 py-2" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-card)' }}>
       <div className="mb-1.5 flex gap-1">
         {TABS.map(t => (
           <button
             key={t.id}
             className={`rounded px-2 py-0.5 text-xs transition-colors ${
-              tab === t.id ? 'bg-blue-100 text-blue-700' : 'text-gray-500 hover:bg-gray-100'
+              tab === t.id ? 'bg-blue-100 text-blue-700' : 'hover:bg-[var(--bg-hover)]'
             }`}
+            style={tab === t.id ? undefined : { color: 'var(--text-muted)' }}
             onClick={() => setTab(t.id)}
           >
             {t.label}
@@ -44,7 +45,8 @@ export function MathKeyboard({
         {KEYS[tab].map(k => (
           <button
             key={k}
-            className="rounded border border-gray-200 bg-gray-50 px-2 py-1 font-mono text-xs text-gray-700 hover:bg-gray-100"
+            className="rounded border px-2 py-1 font-mono text-xs hover:bg-[var(--bg-hover)]"
+            style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-secondary)', color: 'var(--text-secondary)' }}
             onClick={() => onInsert(k)}
             title={k}
           >

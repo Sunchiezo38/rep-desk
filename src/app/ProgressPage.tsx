@@ -32,50 +32,51 @@ export function ProgressPage({
   ]
 
   return (
-    <div className="min-h-screen bg-gray-100 p-6">
+    <div className="min-h-screen p-6" style={{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>
       <div className="mx-auto max-w-3xl">
         <div className="mb-6 flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-gray-800">Прогресс</h1>
-          <button className="rounded border px-4 py-2 text-sm text-gray-600 hover:bg-gray-50" onClick={onBack}>
+          <h1 className="text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>Прогресс</h1>
+          <button className="rounded border px-4 py-2 text-sm hover:bg-[var(--bg-hover)]" style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }} onClick={onBack}>
             &larr; Назад
           </button>
         </div>
 
         {lessons.length < 2 ? (
-          <div className="rounded-lg bg-white p-12 text-center shadow-sm">
-            <p className="text-gray-400">Нужно минимум 2 завершённых урока для сравнения</p>
+          <div className="rounded-lg p-12 text-center shadow-sm" style={{ backgroundColor: 'var(--bg-card)' }}>
+            <p style={{ color: 'var(--text-muted)' }}>Нужно минимум 2 завершённых урока для сравнения</p>
           </div>
         ) : (
           <>
-            <p className="mb-3 text-sm text-gray-500">Выберите 2 урока для сравнения:</p>
+            <p className="mb-3 text-sm" style={{ color: 'var(--text-muted)' }}>Выберите 2 урока для сравнения:</p>
             <div className="mb-6 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {lessons.map(l => (
                 <button
                   key={l.id}
                   className={`rounded-lg border p-3 text-left text-sm transition-shadow ${
-                    selectedIds?.includes(l.id) ? 'border-blue-400 bg-blue-50' : 'border-gray-200 bg-white hover:shadow'
+                    selectedIds?.includes(l.id) ? 'border-blue-400 bg-blue-50' : 'hover:shadow'
                   }`}
+                  style={!selectedIds?.includes(l.id) ? { borderColor: 'var(--border)', backgroundColor: 'var(--bg-card)' } : undefined}
                   onClick={() => toggle(l.id)}
                 >
-                  <div className="font-medium text-gray-700">{l.title || 'Без темы'}</div>
-                  <div className="text-xs text-gray-400">{l.createdAt.toLocaleDateString('ru-RU')}</div>
+                  <div className="font-medium" style={{ color: 'var(--text-secondary)' }}>{l.title || 'Без темы'}</div>
+                  <div className="text-xs" style={{ color: 'var(--text-muted)' }}>{l.createdAt.toLocaleDateString('ru-RU')}</div>
                 </button>
               ))}
             </div>
 
             {selectedIds?.[0] && selectedIds?.[1] && metrics[0] && metrics[1] && (
-              <div className="rounded-lg bg-white p-6 shadow-sm">
-                <h2 className="mb-4 text-lg font-semibold text-gray-800">Сравнение</h2>
+              <div className="rounded-lg p-6 shadow-sm" style={{ backgroundColor: 'var(--bg-card)' }}>
+                <h2 className="mb-4 text-lg font-semibold" style={{ color: 'var(--text-primary)' }}>Сравнение</h2>
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b text-left text-xs text-gray-500">
+                    <tr className="border-b text-left text-xs" style={{ color: 'var(--text-muted)' }}>
                       <th className="pb-2">Метрика</th>
                       <th className="pb-2">Урок 1</th>
                       <th className="pb-2">Урок 2</th>
                       <th className="pb-2">Изменение</th>
                     </tr>
                   </thead>
-                  <tbody className="text-gray-700">
+                  <tbody style={{ color: 'var(--text-secondary)' }}>
                     <CompRow label="Длительность" v1={`${metrics[0].duration_minutes} мин`} v2={`${metrics[1].duration_minutes} мин`} diff={metrics[1].duration_minutes - metrics[0].duration_minutes} unit=" мин" />
                     <CompRow label="Штрихов" v1={String(metrics[0].total_strokes)} v2={String(metrics[1].total_strokes)} diff={metrics[1].total_strokes - metrics[0].total_strokes} />
                     <CompRow label="Текстов" v1={String(metrics[0].total_texts)} v2={String(metrics[1].total_texts)} diff={metrics[1].total_texts - metrics[0].total_texts} />
@@ -95,10 +96,10 @@ export function ProgressPage({
 function CompRow({ label, v1, v2, diff, unit = '' }: { label: string; v1: string; v2: string; diff: number; unit?: string }) {
   return (
     <tr className="border-b last:border-0">
-      <td className="py-2 text-gray-500">{label}</td>
+      <td className="py-2" style={{ color: 'var(--text-muted)' }}>{label}</td>
       <td className="py-2">{v1}</td>
       <td className="py-2">{v2}</td>
-      <td className={`py-2 font-medium ${diff > 0 ? 'text-green-600' : diff < 0 ? 'text-red-500' : 'text-gray-400'}`}>
+      <td className={`py-2 font-medium ${diff > 0 ? 'text-green-600' : diff < 0 ? 'text-red-500' : ''}`} style={diff === 0 ? { color: 'var(--text-muted)' } : undefined}>
         {diff > 0 ? '+' : ''}{diff}{unit}
       </td>
     </tr>

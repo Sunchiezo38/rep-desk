@@ -27,7 +27,8 @@ export function GraphModal({ onInsert, onCancel }: GraphModalProps) {
       <div className="w-[400px] rounded-lg p-4 shadow-xl" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }} onPointerDown={e => e.stopPropagation()}>
         <h3 className="mb-2 text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>Построить график</h3>
         <input
-          className="mb-2 w-full rounded border border-gray-300 px-3 py-2 font-mono text-sm focus:border-blue-400 focus:outline-none"
+          className="mb-2 w-full rounded border px-3 py-2 font-mono text-sm focus:border-blue-400 focus:outline-none"
+          style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)' }}
           value={expr}
           onChange={e => setExpr(e.target.value)}
           placeholder="e.g. x^2, sin(x), 1/x"
@@ -42,7 +43,8 @@ export function GraphModal({ onInsert, onCancel }: GraphModalProps) {
           {PRESETS.map(p => (
             <button
               key={p.expr}
-              className="rounded border border-gray-300 bg-gray-50 px-2 py-1 font-mono text-xs text-gray-700 hover:bg-gray-100"
+              className="rounded border px-2 py-1 font-mono text-xs hover:bg-[var(--bg-hover)]"
+              style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-secondary)', color: 'var(--text-secondary)' }}
               onClick={() => setExpr(p.expr)}
             >
               {p.label}
@@ -50,11 +52,11 @@ export function GraphModal({ onInsert, onCancel }: GraphModalProps) {
           ))}
         </div>
         <div className="mb-3 flex items-center gap-2">
-          <label className="text-xs text-gray-500">Цвет:</label>
+          <label className="text-xs" style={{ color: 'var(--text-muted)' }}>Цвет:</label>
           <input type="color" className="h-7 w-10 cursor-pointer rounded border" value={color} onChange={e => setColor(e.target.value)} />
         </div>
         <div className="flex justify-end gap-2">
-          <button className="rounded px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-100" onClick={onCancel}>Отмена</button>
+          <button className="rounded px-3 py-1.5 text-sm hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-secondary)' }} onClick={onCancel}>Отмена</button>
           <button
             className="rounded bg-blue-500 px-3 py-1.5 text-sm text-white hover:bg-blue-600 disabled:opacity-40"
             disabled={!expr.trim()}

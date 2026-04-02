@@ -26,6 +26,10 @@ export interface AchievementStats {
   insightsOpened: number
   darkThemeDays: number
   languageSwitched: boolean
+  distinctToolsUsed: number
+  viewportWidth: number
+  lessonsThisWeek: number
+  perfectStreakTasks: number
 }
 
 export const ACHIEVEMENTS: Achievement[] = [
@@ -49,6 +53,11 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'analyst', name: 'Аналитик', description: 'Открыть аналитику 5+ раз', icon: '📊', condition: s => s.insightsOpened >= 5 },
   { id: 'designer', name: 'Дизайнер', description: 'Тёмная тема 7+ дней', icon: '🎨', condition: s => s.darkThemeDays >= 7 },
   { id: 'polyglot', name: 'Полиглот', description: 'Сменить язык', icon: '🌍', condition: s => s.languageSwitched === true },
+  { id: 'professor', name: 'Профессор', description: '100 уроков', icon: '🎓', condition: s => s.totalLessons >= 100 },
+  { id: 'experimenter', name: 'Экспериментатор', description: '15+ разных инструментов', icon: '🧪', condition: s => s.distinctToolsUsed >= 15 },
+  { id: 'mobile', name: 'Мобильный', description: 'Открыть на планшете', icon: '📱', condition: s => s.viewportWidth > 0 && s.viewportWidth < 1024 },
+  { id: 'fire_week', name: 'Неделя огня', description: '7 уроков за неделю', icon: '🔥', condition: s => s.lessonsThisWeek >= 7 },
+  { id: 'diamond', name: 'Бриллиант', description: '100% правильных за 10+ задач', icon: '💎', condition: s => s.perfectStreakTasks >= 10 },
 ]
 
 const STORAGE_KEY = 'achievements_unlocked'

@@ -10,6 +10,8 @@ export interface BoardAnalysis {
   textContent: string[]
   complexity: 'basic' | 'medium' | 'advanced'
   estimatedGrade: string
+  hasHomework: boolean
+  homeworkItems: string[]
 }
 
 export class BoardAnalyzer {
@@ -25,6 +27,8 @@ export class BoardAnalyzer {
       textContent: [],
       complexity: 'basic',
       estimatedGrade: '5-6 класс',
+      hasHomework: false,
+      homeworkItems: [],
     }
 
     for (const page of pages) {
@@ -43,6 +47,18 @@ export class BoardAnalyzer {
     analysis.topics = this.detectTopics(analysis.textContent, analysis.formulas)
     analysis.complexity = this.estimateComplexity(analysis.formulas)
     analysis.estimatedGrade = this.estimateGrade(analysis.topics, analysis.formulas)
+
+    // Detect homework tasks
+    const homeworkKeywords = ['задача', 'задание', 'реши', 'найди', 'вычисли', 'докажи', 'упрости', 'разложи', 'построй', 'самостоятельн']
+    const homeworkItems: string[] = []
+    for (const text of analysis.textContent) {
+      const lower = text.toLowerCase()
+      if (homeworkKeywords.some(kw => lower.includes(kw))) {
+        homeworkItems.push(text)
+      }
+    }
+    analysis.hasHomework = homeworkItems.length > 0
+    analysis.homeworkItems = homeworkItems
 
     return analysis
   }
@@ -140,6 +156,18 @@ export function generateSmartConspectus(boardState: BoardState, lessonTitle: str
     md += '\n'
   }
 
+  // Shapes/diagrams section
+  const totalShapes = pages.reduce((s, p) => s + (p.shapes?.length || 0), 0)
+  const totalArrows = pages.reduce((s, p) => s + (p.shapes?.filter(sh => sh.shapeType === 'arrow').length || 0), 0)
+  const totalConnectors = pages.reduce((s, p) => s + (p.connectors?.length || 0), 0)
+  if (totalShapes > 3) {
+    md += `## Чертежи и схемы\n\n`
+    md += `На доске использовано **${totalShapes}** фигур`
+    if (totalArrows > 0) md += `, **${totalArrows}** стрелок`
+    if (totalConnectors > 0) md += `, **${totalConnectors}** соединений`
+    md += `.\n\n`
+  }
+
   if (analysis.topics.length > 0 && analysis.topics[0] !== 'Общая математика') {
     md += `## Темы урока\n\n`
     analysis.topics.forEach(t => { md += `- ${t}\n` })
@@ -202,6 +230,19 @@ export function assessLessonQuality(boardState: BoardState): LessonQuality {
   if (score >= 80) recommendations.unshift('Отличный урок!')
 
   return { score, completeness, structure, engagement, recommendations }
+}
+
+// ── Highlights in Conspectus ──
+
+export function addHighlightsToConspectus(md: string, highlights: { timestamp: number; description: string }[]): string {
+  if (highlights.length === 0) return md
+  let section = '\n## Ключевые моменты\n\n'
+  for (const h of highlights) {
+    const min = Math.floor(h.timestamp / 60000)
+    const sec = Math.floor((h.timestamp % 60000) / 1000)
+    section += `- **${String(min).padStart(2,'0')}:${String(sec).padStart(2,'0')}** — ${h.description}\n`
+  }
+  return md.replace('---\n\n*Конспект', section + '\n---\n\n*Конспект')
 }
 
 // Keep backward compatibility

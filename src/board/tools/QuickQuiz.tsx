@@ -44,11 +44,12 @@ export function QuizCreatorModal({
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40" onClick={onCancel}>
-      <div className="w-[420px] rounded-lg bg-white p-6 shadow-xl" onClick={e => e.stopPropagation()}>
-        <h2 className="mb-4 text-lg font-semibold text-gray-800">Быстрый опрос</h2>
+      <div className="w-[420px] rounded-lg p-6 shadow-xl" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }} onClick={e => e.stopPropagation()}>
+        <h2 className="mb-4 text-lg font-semibold" style={{ color: 'var(--text-primary)' }}>Быстрый опрос</h2>
 
         <input
-          className="mb-3 w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-blue-400 focus:outline-none"
+          className="mb-3 w-full rounded border px-3 py-2 text-sm focus:border-blue-400 focus:outline-none"
+          style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)' }}
           value={question}
           onChange={e => setQuestion(e.target.value)}
           placeholder="Текст вопроса..."
@@ -59,7 +60,8 @@ export function QuizCreatorModal({
           {(['number', 'choice', 'yesno', 'free'] as const).map(t => (
             <button
               key={t}
-              className={`rounded px-2 py-1 text-xs ${type === t ? 'bg-blue-100 text-blue-700' : 'text-gray-500 hover:bg-gray-100'}`}
+              className={`rounded px-2 py-1 text-xs ${type === t ? 'bg-blue-100 text-blue-700' : 'hover:bg-[var(--bg-hover)]'}`}
+            style={type !== t ? { color: 'var(--text-muted)' } : undefined}
               onClick={() => setType(t)}
             >
               {{ number: 'Число', choice: 'Выбор', yesno: 'Да/Нет', free: 'Текст' }[t]}
@@ -69,7 +71,8 @@ export function QuizCreatorModal({
 
         {type === 'number' && (
           <input
-            className="mb-3 w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-blue-400 focus:outline-none"
+            className="mb-3 w-full rounded border px-3 py-2 text-sm focus:border-blue-400 focus:outline-none"
+            style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)' }}
             value={correctAnswer}
             onChange={e => setCorrectAnswer(e.target.value)}
             placeholder="Правильный ответ (число)"
@@ -88,7 +91,8 @@ export function QuizCreatorModal({
                   onChange={() => setCorrectAnswer(String(i))}
                 />
                 <input
-                  className="flex-1 rounded border border-gray-300 px-2 py-1 text-xs focus:outline-none"
+                  className="flex-1 rounded border px-2 py-1 text-xs focus:outline-none"
+                  style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)' }}
                   value={opt}
                   onChange={e => {
                     const copy = [...options]

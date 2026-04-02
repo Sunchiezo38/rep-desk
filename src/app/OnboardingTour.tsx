@@ -85,15 +85,15 @@ export function OnboardingTour({ onComplete }: { onComplete: () => void }) {
 
       {/* Tooltip */}
       <div
-        className="absolute z-[301] w-[280px] rounded-xl bg-white p-4 shadow-2xl"
-        style={tooltipStyle}
+        className="absolute z-[301] w-[280px] rounded-xl p-4 shadow-2xl"
+        style={{ ...tooltipStyle, backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}
       >
-        <div className="mb-1 text-sm font-semibold text-gray-800">{currentStep.title}</div>
-        <p className="mb-3 text-xs text-gray-600 leading-relaxed">{currentStep.text}</p>
+        <div className="mb-1 text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>{currentStep.title}</div>
+        <p className="mb-3 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{currentStep.text}</p>
         <div className="flex items-center justify-between">
-          <span className="text-[10px] text-gray-400">{step + 1} / {TOUR_STEPS.length}</span>
+          <span className="text-[10px]" style={{ color: 'var(--text-muted)' }}>{step + 1} / {TOUR_STEPS.length}</span>
           <div className="flex gap-2">
-            <button className="text-xs text-gray-400 hover:text-gray-600" onClick={handleSkip}>Пропустить</button>
+            <button className="text-xs hover:opacity-80" style={{ color: 'var(--text-muted)' }} onClick={handleSkip}>Пропустить</button>
             <button className="rounded bg-blue-500 px-3 py-1 text-xs font-medium text-white hover:bg-blue-600" onClick={handleNext}>
               {step === TOUR_STEPS.length - 1 ? 'Готово!' : 'Далее →'}
             </button>

@@ -29,8 +29,8 @@ export function FillBlankExercise({
   let blankIdx = 0
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-4">
-      <div className="mb-3 flex flex-wrap items-center gap-1 text-sm text-gray-800">
+    <div className="rounded-lg border p-4" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-card)' }}>
+      <div className="mb-3 flex flex-wrap items-center gap-1 text-sm" style={{ color: 'var(--text-primary)' }}>
         {parts.map((part, i) => {
           const blank = config.blanks[blankIdx]
           if (i < parts.length - 1 && blank) {
@@ -41,8 +41,9 @@ export function FillBlankExercise({
                 {part}
                 <input
                   className={`mx-1 w-16 rounded border px-1 py-0.5 text-center text-sm ${
-                    submitted ? (results[currentBlank.id] ? 'border-green-500 bg-green-50' : 'border-red-500 bg-red-50') : 'border-gray-300'
+                    submitted ? (results[currentBlank.id] ? 'border-green-500 bg-green-50' : 'border-red-500 bg-red-50') : ''
                   }`}
+                  style={submitted ? undefined : { borderColor: 'var(--border)', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)' }}
                   value={answers[currentBlank.id] ?? ''}
                   onChange={e => setAnswers(a => ({ ...a, [currentBlank.id]: e.target.value }))}
                   disabled={submitted}

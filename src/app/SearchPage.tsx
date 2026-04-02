@@ -56,12 +56,13 @@ export function SearchPage({ lessonManager, onBack, onOpenLesson }: {
   }, [query, lessonManager])
 
   return (
-    <div className="min-h-screen bg-gray-100 p-6">
+    <div className="min-h-screen p-6" style={{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>
       <div className="mx-auto max-w-2xl">
         <div className="mb-6 flex items-center gap-3">
-          <button className="text-gray-500 hover:text-gray-700" onClick={onBack}>&larr;</button>
+          <button className="hover:opacity-80" style={{ color: 'var(--text-muted)' }} onClick={onBack}>&larr;</button>
           <input
-            className="flex-1 rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-blue-400 focus:outline-none"
+            className="flex-1 rounded-lg border px-4 py-2.5 text-sm focus:border-blue-400 focus:outline-none"
+            style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}
             value={query} onChange={e => setQuery(e.target.value)}
             placeholder="Поиск по урокам, доскам, формулам..."
             autoFocus onKeyDown={e => e.stopPropagation()}
@@ -71,20 +72,20 @@ export function SearchPage({ lessonManager, onBack, onOpenLesson }: {
         {results.length > 0 ? (
           <div className="space-y-2">
             {results.map((r, i) => (
-              <button key={i} className="w-full rounded-lg bg-white p-4 text-left shadow-sm hover:shadow-md"
+              <button key={i} className="w-full rounded-lg p-4 text-left shadow-sm hover:shadow-md" style={{ backgroundColor: 'var(--bg-card)' }}
                 onClick={() => onOpenLesson(r.lessonId)}>
                 <div className="flex items-center gap-2">
                   <span className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${
                     r.type === 'lesson' ? 'bg-blue-100 text-blue-700' : r.type === 'formula' ? 'bg-purple-100 text-purple-700' : 'bg-gray-100 text-gray-600'
                   }`}>{r.type === 'lesson' ? 'Урок' : r.type === 'formula' ? 'Формула' : 'Текст'}</span>
-                  <span className="text-xs text-gray-400">{r.title}</span>
+                  <span className="text-xs" style={{ color: 'var(--text-muted)' }}>{r.title}</span>
                 </div>
-                <p className="mt-1 text-sm text-gray-700">{r.snippet}</p>
+                <p className="mt-1 text-sm" style={{ color: 'var(--text-secondary)' }}>{r.snippet}</p>
               </button>
             ))}
           </div>
         ) : query.length >= 2 ? (
-          <p className="text-center text-sm text-gray-400">Ничего не найдено</p>
+          <p className="text-center text-sm" style={{ color: 'var(--text-muted)' }}>Ничего не найдено</p>
         ) : null}
       </div>
     </div>

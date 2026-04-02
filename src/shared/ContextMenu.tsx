@@ -49,7 +49,7 @@ export function ContextMenu({ x, y, items, onClose }: ContextMenuProps) {
       {items.map(item => (
         <button
           key={item.id}
-          className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-gray-100"
+          className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-[var(--bg-hover)]"
           style={{ color: 'var(--text-primary)' }}
           onClick={() => { item.onClick(); onClose() }}
         >

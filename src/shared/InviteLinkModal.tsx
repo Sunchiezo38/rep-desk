@@ -9,7 +9,9 @@ export function InviteLinkModal({
   onClose: () => void
 }) {
   const [copied, setCopied] = useState(false)
+  const [showQR, setShowQR] = useState(false)
   const url = `${window.location.origin}/?lesson=${lessonId}&role=student`
+  const inviteUrl = url
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(url)
@@ -17,6 +19,9 @@ export function InviteLinkModal({
     showToast('Ссылка скопирована!', 'success')
     setTimeout(() => setCopied(false), 2000)
   }
+
+  const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=256x256&data=${encodeURIComponent(inviteUrl)}`
+  const qrSrcLarge = `https://api.qrserver.com/v1/create-qr-code/?size=512x512&data=${encodeURIComponent(inviteUrl)}`
 
   return (
     <div
@@ -63,6 +68,30 @@ export function InviteLinkModal({
             ✈️ Telegram
           </button>
         </div>
+        <button
+          className="mb-3 w-full rounded border py-2 text-xs font-medium"
+          style={{ borderColor: 'var(--border)', color: 'var(--text-primary)' }}
+          onClick={() => setShowQR(v => !v)}
+        >
+          {showQR ? '📱 Скрыть QR' : '📱 Показать QR'}
+        </button>
+        {showQR && (
+          <div className="mb-3 flex flex-col items-center gap-3">
+            <img
+              src={qrSrc}
+              alt="QR код приглашения"
+              width={256}
+              height={256}
+              style={{ borderRadius: 12, padding: 8, backgroundColor: '#fff' }}
+            />
+            <button
+              className="rounded bg-purple-500 px-4 py-2 text-xs font-medium text-white hover:bg-purple-600"
+              onClick={() => window.open(qrSrcLarge, '_blank', 'width=560,height=560')}
+            >
+              Показать на проекторе
+            </button>
+          </div>
+        )}
         <button
           className="w-full rounded py-2 text-sm"
           style={{ color: 'var(--text-secondary)' }}

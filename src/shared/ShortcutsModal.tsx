@@ -51,7 +51,8 @@ export function ShortcutsModal({ onClose }: { onClose: () => void }) {
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold">Горячие клавиши</h2>
           <button
-            className="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+            className="rounded p-1 hover:bg-[var(--bg-hover)]"
+            style={{ color: 'var(--text-muted)' }}
             onClick={onClose}
           >
             &times;

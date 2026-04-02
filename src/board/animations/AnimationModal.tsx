@@ -39,10 +39,10 @@ export function AnimationModal({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50" onClick={onClose}>
-      <div className="w-[700px] rounded-xl bg-white p-6 shadow-2xl" onClick={e => e.stopPropagation()}>
+      <div className="w-[700px] rounded-xl p-6 shadow-2xl" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }} onClick={e => e.stopPropagation()}>
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-gray-800">Математические анимации</h2>
-          <button className="text-gray-400 hover:text-gray-600" onClick={onClose}>&times;</button>
+          <h2 className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>Математические анимации</h2>
+          <button className="hover:opacity-70" style={{ color: 'var(--text-muted)' }} onClick={onClose}>&times;</button>
         </div>
 
         {/* Scene selector */}
@@ -51,8 +51,9 @@ export function AnimationModal({ onClose }: { onClose: () => void }) {
             <button
               key={s.id}
               className={`rounded-lg px-3 py-1.5 text-xs transition ${
-                selectedId === s.id ? 'bg-blue-500 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                selectedId === s.id ? 'bg-blue-500 text-white' : 'hover:bg-[var(--bg-hover)]'
               }`}
+              style={selectedId === s.id ? undefined : { backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)' }}
               onClick={() => setSelectedId(s.id)}
             >
               {s.name}
@@ -61,7 +62,7 @@ export function AnimationModal({ onClose }: { onClose: () => void }) {
         </div>
 
         {/* Canvas */}
-        <div className="mb-3 overflow-hidden rounded-lg border border-gray-200">
+        <div className="mb-3 overflow-hidden rounded-lg border" style={{ borderColor: 'var(--border)' }}>
           <canvas ref={canvasRef} width={660} height={440} style={{ width: '100%', height: 'auto' }} />
         </div>
 
@@ -74,7 +75,7 @@ export function AnimationModal({ onClose }: { onClose: () => void }) {
             {playing ? '⏸' : '▶'}
           </button>
 
-          <div className="relative flex-1 h-1.5 rounded-full bg-gray-200 cursor-pointer" onClick={e => {
+          <div className="relative flex-1 h-1.5 rounded-full cursor-pointer" style={{ backgroundColor: 'var(--bg-tertiary)' }} onClick={e => {
             const rect = e.currentTarget.getBoundingClientRect()
             const t = (e.clientX - rect.left) / rect.width
             playerRef.current?.renderAt(t)
@@ -83,12 +84,12 @@ export function AnimationModal({ onClose }: { onClose: () => void }) {
             <div className="absolute left-0 top-0 h-full rounded-full bg-blue-500" style={{ width: `${progress * 100}%` }} />
           </div>
 
-          <span className="text-xs tabular-nums text-gray-500">
+          <span className="text-xs tabular-nums" style={{ color: 'var(--text-muted)' }}>
             {Math.round(progress * scene.duration)}s / {scene.duration}s
           </span>
         </div>
 
-        <p className="mt-3 text-xs text-gray-400">{scene.description}</p>
+        <p className="mt-3 text-xs" style={{ color: 'var(--text-muted)' }}>{scene.description}</p>
       </div>
     </div>
   )

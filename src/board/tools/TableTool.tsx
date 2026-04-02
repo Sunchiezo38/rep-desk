@@ -42,25 +42,30 @@ export function TableCreatorModal({
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40" onClick={onCancel}>
-      <div className="w-[350px] rounded-lg bg-white p-5 shadow-xl" onClick={e => e.stopPropagation()}>
-        <h3 className="mb-3 text-sm font-semibold text-gray-800">Создать таблицу</h3>
+      <div className="w-[350px] rounded-lg p-5 shadow-xl" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }} onClick={e => e.stopPropagation()}>
+        <h3 className="mb-3 text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>Создать таблицу</h3>
 
         <div className="mb-3 flex gap-3">
           <div>
-            <label className="text-xs text-gray-500">Строки</label>
+            <label className="text-xs" style={{ color: 'var(--text-muted)' }}>Строки</label>
             <input type="number" min={1} max={10} value={rows} onChange={e => setRows(Number(e.target.value))}
-              className="w-16 rounded border px-2 py-1 text-sm" onKeyDown={e => e.stopPropagation()} />
+              className="w-16 rounded border px-2 py-1 text-sm"
+              style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)' }}
+              onKeyDown={e => e.stopPropagation()} />
           </div>
           <div>
-            <label className="text-xs text-gray-500">Столбцы</label>
+            <label className="text-xs" style={{ color: 'var(--text-muted)' }}>Столбцы</label>
             <input type="number" min={1} max={10} value={cols} onChange={e => setCols(Number(e.target.value))}
-              className="w-16 rounded border px-2 py-1 text-sm" onKeyDown={e => e.stopPropagation()} />
+              className="w-16 rounded border px-2 py-1 text-sm"
+              style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)' }}
+              onKeyDown={e => e.stopPropagation()} />
           </div>
         </div>
 
         <div className="mb-3 flex flex-wrap gap-1">
           {PRESETS.map(p => (
-            <button key={p.label} className="rounded border px-2 py-1 text-xs text-gray-600 hover:bg-gray-100"
+            <button key={p.label} className="rounded border px-2 py-1 text-xs hover:bg-[var(--bg-hover)]"
+              style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }}
               onClick={() => { setRows(p.rows); setCols(p.cols) }}>
               {p.label}
             </button>
@@ -72,7 +77,9 @@ export function TableCreatorModal({
             onClick={() => onInsert(createTable(rows, cols))}>
             Создать
           </button>
-          <button className="rounded border px-4 py-2 text-sm text-gray-600 hover:bg-gray-50" onClick={onCancel}>Отмена</button>
+          <button className="rounded border px-4 py-2 text-sm hover:bg-[var(--bg-hover)]"
+            style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }}
+            onClick={onCancel}>Отмена</button>
         </div>
       </div>
     </div>

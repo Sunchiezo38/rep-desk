@@ -21,13 +21,14 @@ export function StudentJoinPage({ lessonId }: { lessonId: string }) {
   if (!joined) {
     return (
       <div className="flex h-screen w-screen items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200">
-        <div className="w-80 rounded-lg bg-white p-6 shadow-lg">
-          <h2 className="mb-1 text-lg font-semibold text-gray-800">
+        <div className="w-80 rounded-lg p-6 shadow-lg" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}>
+          <h2 className="mb-1 text-lg font-semibold" style={{ color: 'var(--text-primary)' }}>
             Присоединиться к уроку
           </h2>
-          <p className="mb-4 text-sm text-gray-500">ID: {lessonId}</p>
+          <p className="mb-4 text-sm" style={{ color: 'var(--text-muted)' }}>ID: {lessonId}</p>
           <input
-            className="mb-3 w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-blue-400 focus:outline-none"
+            className="mb-3 w-full rounded border px-3 py-2 text-sm focus:border-blue-400 focus:outline-none"
+            style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)' }}
             placeholder="Введите имя"
             value={studentName}
             onChange={e => setStudentName(e.target.value)}
@@ -283,8 +284,9 @@ function StudentBoard({
             className={`flex h-9 w-9 items-center justify-center rounded-lg text-sm font-medium transition-colors ${
               activeTool === t.id
                 ? 'bg-blue-100 text-blue-700'
-                : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
+                : 'hover:bg-[var(--bg-hover)]'
             }`}
+            style={activeTool !== t.id ? { backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-muted)' } : undefined}
             onClick={() => setActiveTool(t.id)}
             title={t.title}
           >
@@ -292,7 +294,7 @@ function StudentBoard({
           </button>
         ))}
 
-        <div className="my-1 w-8 border-t border-gray-200" />
+        <div className="my-1 w-8 border-t" style={{ borderColor: 'var(--border)' }} />
 
         {['#000000', '#E53935', '#1E88E5'].map(color => (
           <button
@@ -307,13 +309,13 @@ function StudentBoard({
           />
         ))}
 
-        <div className="my-1 w-8 border-t border-gray-200" />
+        <div className="my-1 w-8 border-t" style={{ borderColor: 'var(--border)' }} />
 
         {[1, 2, 4].map(w => (
           <button
             key={w}
             className={`flex h-6 w-10 items-center justify-center rounded transition-colors ${
-              activeWidth === w ? 'bg-blue-100' : 'hover:bg-gray-100'
+              activeWidth === w ? 'bg-blue-100' : 'hover:bg-[var(--bg-hover)]'
             }`}
             onClick={() => setActiveWidth(w)}
           >
@@ -364,9 +366,9 @@ function StudentBoard({
 
       {lessonEnded && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50">
-          <div className="rounded-xl bg-white p-8 text-center shadow-xl">
-            <p className="text-xl font-bold text-gray-800">Урок завершён</p>
-            <p className="mt-2 text-sm text-gray-500">Спасибо за участие!</p>
+          <div className="rounded-xl p-8 text-center shadow-xl" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}>
+            <p className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>Урок завершён</p>
+            <p className="mt-2 text-sm" style={{ color: 'var(--text-muted)' }}>Спасибо за участие!</p>
           </div>
         </div>
       )}

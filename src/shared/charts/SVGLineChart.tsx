@@ -15,7 +15,7 @@ export function SVGLineChart({ data, width, height, lineColor = '#3b82f6' }: {
   const areaPath = `M${pad.left},${pad.top + cH} ${points.map(p => `L${p.x},${p.y}`).join(' ')} L${pad.left + cW},${pad.top + cH} Z`
 
   return (
-    <svg width={width} height={height} className="rounded-lg border bg-white">
+    <svg width={width} height={height} className="rounded-lg border" style={{ backgroundColor: 'var(--bg-card)' }}>
       <defs>
         <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor={lineColor} stopOpacity={0.2} />

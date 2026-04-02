@@ -96,6 +96,86 @@ export function millimeter(): TemplateData {
   return { shapes, texts: [], gridType: 'blank' }
 }
 
+export function regularPrism(): TemplateData {
+  // Regular hexagonal prism: front face (hexagon) + back face (offset) + connecting lines
+  const cx = 400, cy = 400, r = 80, h = 150, offset = 50
+  const shapes: ShapeObject[] = []
+  for (let i = 0; i < 6; i++) {
+    const a1 = (Math.PI / 3) * i - Math.PI / 2
+    const a2 = (Math.PI / 3) * ((i + 1) % 6) - Math.PI / 2
+    const x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1)
+    const x2 = cx + r * Math.cos(a2), y2 = cy + r * Math.sin(a2)
+    shapes.push(line(x1, y1, x2, y2))
+    // Back face (offset)
+    shapes.push(line(x1 + offset, y1 - h, x2 + offset, y2 - h, '#999', 1))
+    // Vertical edges (only visible ones)
+    if (i < 4) shapes.push(line(x1, y1, x1 + offset, y1 - h))
+  }
+  return { shapes, texts: [label('Правильная призма', cx - 50, cy + r + 30)], gridType: 'blank' }
+}
+
+export function truncatedPyramid(): TemplateData {
+  // Frustum shape
+  const shapes: ShapeObject[] = []
+  const bw = 200, tw = 100, h = 180, cx = 400, cy = 450
+  shapes.push(line(cx - bw/2, cy, cx + bw/2, cy)) // bottom
+  shapes.push(line(cx - tw/2, cy - h, cx + tw/2, cy - h)) // top
+  shapes.push(line(cx - bw/2, cy, cx - tw/2, cy - h)) // left
+  shapes.push(line(cx + bw/2, cy, cx + tw/2, cy - h)) // right
+  // Height line
+  shapes.push(line(cx, cy, cx, cy - h, '#999', 1))
+  return { shapes, texts: [label('h', cx + 5, cy - h/2), label('a', cx, cy + 15), label('b', cx, cy - h - 15)], gridType: 'blank' }
+}
+
+export function sphereTemplate(): TemplateData {
+  const cx = 400, cy = 400, r = 120
+  return {
+    shapes: [circle(cx, cy, r), circle(cx, cy, r * 0.3, '#999', 0.5)],
+    texts: [label('R', cx + 5, cy - r/2), label('O', cx - 8, cy + 5)],
+    gridType: 'blank',
+  }
+}
+
+export function cubeNet(): TemplateData {
+  // Cube net (cross shape: 4 squares in column, 1 left, 1 right of second)
+  const s = 80, x0 = 320, y0 = 200
+  const shapes: ShapeObject[] = []
+  // 4 vertical squares
+  for (let i = 0; i < 4; i++) {
+    const y = y0 + i * s
+    shapes.push(line(x0, y, x0 + s, y))
+    shapes.push(line(x0, y, x0, y + s))
+    shapes.push(line(x0 + s, y, x0 + s, y + s))
+  }
+  shapes.push(line(x0, y0 + 4 * s, x0 + s, y0 + 4 * s)) // bottom
+  // Left square (attached to 2nd)
+  const ly = y0 + s
+  shapes.push(line(x0 - s, ly, x0, ly))
+  shapes.push(line(x0 - s, ly, x0 - s, ly + s))
+  shapes.push(line(x0 - s, ly + s, x0, ly + s))
+  // Right square
+  shapes.push(line(x0 + s, ly, x0 + 2 * s, ly))
+  shapes.push(line(x0 + 2 * s, ly, x0 + 2 * s, ly + s))
+  shapes.push(line(x0 + s, ly + s, x0 + 2 * s, ly + s))
+  return { shapes, texts: [label('Развёртка куба', x0 - 20, y0 - 20)], gridType: 'blank' }
+}
+
+export function cylinderNet(): TemplateData {
+  // Cylinder net: rectangle + 2 circles
+  const cx = 400, w = 200, h = 120, r = w / (2 * Math.PI) * 1.5 // approximate
+  const shapes: ShapeObject[] = []
+  // Rectangle (lateral surface)
+  shapes.push(line(cx - w/2, 300, cx + w/2, 300))
+  shapes.push(line(cx - w/2, 300 + h, cx + w/2, 300 + h))
+  shapes.push(line(cx - w/2, 300, cx - w/2, 300 + h))
+  shapes.push(line(cx + w/2, 300, cx + w/2, 300 + h))
+  // Top circle
+  shapes.push(circle(cx, 300 - r - 10, r))
+  // Bottom circle
+  shapes.push(circle(cx, 300 + h + r + 10, r))
+  return { shapes, texts: [label('Развёртка цилиндра', cx - 60, 250 - r)], gridType: 'blank' }
+}
+
 export const ADVANCED_TEMPLATES = [
   { name: 'Треугольник ABC', category: 'Геометрия', generate: triangle },
   { name: 'Прямоугольный треугольник', category: 'Геометрия', generate: rightTriangle },
@@ -107,4 +187,9 @@ export const ADVANCED_TEMPLATES = [
   { name: 'Изометрическая сетка', category: 'Сетки', generate: isometric },
   { name: 'Полярная сетка', category: 'Сетки', generate: polar },
   { name: 'Миллиметровка', category: 'Сетки', generate: millimeter },
+  { name: 'Правильная призма', category: 'Стереометрия', generate: regularPrism },
+  { name: 'Усечённая пирамида', category: 'Стереометрия', generate: truncatedPyramid },
+  { name: 'Сфера', category: 'Стереометрия', generate: sphereTemplate },
+  { name: 'Развёртка куба', category: 'Стереометрия', generate: cubeNet },
+  { name: 'Развёртка цилиндра', category: 'Стереометрия', generate: cylinderNet },
 ]

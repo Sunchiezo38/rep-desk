@@ -18,9 +18,9 @@ export function LoginPage({ onSwitch }: { onSwitch: () => void }) {
   }
 
   return (
-    <div className="flex h-screen items-center justify-center bg-gray-100">
-      <form onSubmit={handleSubmit} className="w-80 rounded-lg bg-white p-6 shadow-lg">
-        <h1 className="mb-4 text-xl font-bold text-gray-800">Log In</h1>
+    <div className="flex h-screen items-center justify-center" style={{ backgroundColor: 'var(--bg-secondary)' }}>
+      <form onSubmit={handleSubmit} className="w-80 rounded-lg p-6 shadow-lg" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}>
+        <h1 className="mb-4 text-xl font-bold" style={{ color: 'var(--text-primary)' }}>Log In</h1>
         {error && <p className="mb-3 text-sm text-red-500">{error}</p>}
         <input
           className="mb-3 w-full rounded border p-2 text-sm"
@@ -41,7 +41,7 @@ export function LoginPage({ onSwitch }: { onSwitch: () => void }) {
         <button className="w-full rounded bg-blue-500 py-2 text-sm font-medium text-white hover:bg-blue-600" type="submit">
           Log In
         </button>
-        <p className="mt-3 text-center text-xs text-gray-500">
+        <p className="mt-3 text-center text-xs" style={{ color: 'var(--text-muted)' }}>
           No account?{' '}
           <button type="button" className="text-blue-500 hover:underline" onClick={onSwitch}>
             Register

@@ -71,9 +71,9 @@ export const PagePanel = React.memo(function PagePanel({
               className={`relative flex h-11 w-20 shrink-0 flex-col items-center justify-center rounded border text-xs transition-colors ${
                 p.id === currentPageId
                   ? 'border-blue-400 bg-blue-50 font-medium text-blue-700'
-                  : 'bg-gray-50 hover:bg-gray-100'
+                  : 'hover:bg-[var(--bg-hover)]'
               }`}
-              style={{ borderColor: p.id === currentPageId ? undefined : 'var(--border)', color: p.id === currentPageId ? undefined : 'var(--text-secondary)' }}
+              style={p.id === currentPageId ? undefined : { borderColor: 'var(--border)', backgroundColor: 'var(--bg-secondary)', color: 'var(--text-secondary)' }}
               onClick={() => onPageSelect(p.id)}
               onContextMenu={e => {
                 e.preventDefault()
@@ -90,7 +90,8 @@ export const PagePanel = React.memo(function PagePanel({
       })}
       {pages.length < 50 && (
         <button
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded border border-dashed border-gray-300 text-lg text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded border border-dashed text-lg transition-colors hover:bg-[var(--bg-hover)]"
+          style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}
           onClick={onAddPage}
         >
           +
@@ -107,7 +108,7 @@ export const PagePanel = React.memo(function PagePanel({
           <MenuBtn label={page.gridType === 'grid' ? 'Без сетки' : 'Сетка'} onClick={() => { onToggleGrid?.(contextMenu.pageId); setContextMenu(null) }} />
           {onSetBackground && (
             <div className="px-4 py-1.5">
-              <div className="text-xs text-gray-500 mb-1">Фон</div>
+              <div className="text-xs mb-1" style={{ color: 'var(--text-muted)' }}>Фон</div>
               <div className="flex gap-1">
                 {[
                   { color: '#ffffff', label: 'Белый' },
@@ -119,7 +120,8 @@ export const PagePanel = React.memo(function PagePanel({
                   <button
                     key={bg.color}
                     title={bg.label}
-                    className="w-5 h-5 rounded border border-gray-300 hover:ring-2 hover:ring-blue-400"
+                    className="w-5 h-5 rounded border hover:ring-2 hover:ring-blue-400"
+                    style={{ borderColor: 'var(--border)' }}
                     style={{
                       backgroundColor: bg.color,
                       outline: page.pageBackgroundColor === bg.color || (!page.pageBackgroundColor && bg.color === '#ffffff') ? '2px solid #3b82f6' : 'none',
@@ -145,8 +147,9 @@ function MenuBtn({ label, danger, onClick }: { label: string; danger?: boolean; 
   return (
     <button
       className={`block w-full px-4 py-1.5 text-left text-xs transition-colors ${
-        danger ? 'text-red-500 hover:bg-red-50' : 'text-gray-700 hover:bg-gray-100'
+        danger ? 'text-red-500 hover:bg-red-50' : 'hover:bg-[var(--bg-hover)]'
       }`}
+      style={danger ? undefined : { color: 'var(--text-secondary)' }}
       onClick={onClick}
     >
       {label}

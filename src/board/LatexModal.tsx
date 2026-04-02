@@ -99,8 +99,8 @@ export function LatexModal({ onInsert, onCancel }: LatexModalProps) {
         </h3>
         <textarea
           ref={textareaRef}
-          className="mb-2 w-full rounded border border-gray-600 p-2 font-mono text-sm focus:border-blue-400 focus:outline-none"
-          style={{ backgroundColor: '#1e1e1e', color: '#ffffff' }}
+          className="mb-2 w-full rounded border p-2 font-mono text-sm focus:border-blue-400 focus:outline-none"
+          style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)' }}
           rows={3}
           value={latex}
           onChange={e => setLatex(e.target.value)}
@@ -133,7 +133,7 @@ export function LatexModal({ onInsert, onCancel }: LatexModalProps) {
                 <div className="mb-1 text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>{CATEGORY_LABELS[cat]}</div>
                 <div className="flex flex-wrap gap-1">
                   {filtered.map(t => (
-                    <button key={t.label} type="button" className="rounded border px-2 py-1 text-xs hover:bg-gray-100" style={{ borderColor: 'var(--border)', color: 'var(--text-primary)' }} onClick={() => insertTemplate(t.insert)} title={t.insert}>
+                    <button key={t.label} type="button" className="rounded border px-2 py-1 text-xs hover:bg-[var(--bg-hover)]" style={{ borderColor: 'var(--border)', color: 'var(--text-primary)' }} onClick={() => insertTemplate(t.insert)} title={t.insert}>
                       {t.label}
                     </button>
                   ))}
@@ -146,16 +146,18 @@ export function LatexModal({ onInsert, onCancel }: LatexModalProps) {
           )}
         </div>
         <div
-          className="mb-3 flex min-h-12 items-center justify-center overflow-auto rounded border border-gray-200 bg-white p-3"
+          className="mb-3 flex min-h-12 items-center justify-center overflow-auto rounded border p-3"
+          style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}
           dangerouslySetInnerHTML={{
             __html:
               previewHtml ||
-              '<span class="text-gray-400 text-sm">Preview</span>',
+              `<span style="color:var(--text-muted);font-size:0.875rem">Preview</span>`,
           }}
         />
         <div className="flex justify-end gap-2">
           <button
-            className="rounded px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-100"
+            className="rounded px-3 py-1.5 text-sm hover:bg-[var(--bg-hover)]"
+            style={{ color: 'var(--text-secondary)' }}
             onClick={onCancel}
           >
             Отмена

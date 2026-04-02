@@ -46,33 +46,33 @@ export function LessonPlanner({ onBack }: { onBack: () => void }) {
   ]
 
   return (
-    <div className="min-h-screen bg-gray-100 p-6">
+    <div className="min-h-screen p-6" style={{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>
       <div className="mx-auto max-w-5xl">
         <div className="mb-6 flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-gray-800">Планировщик</h1>
+          <h1 className="text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>Планировщик</h1>
           <div className="flex gap-2">
-            <button className={`rounded px-3 py-1 text-sm ${mode === 'kanban' ? 'bg-blue-500 text-white' : 'bg-white text-gray-600'}`} onClick={() => setMode('kanban')}>Kanban</button>
-            <button className={`rounded px-3 py-1 text-sm ${mode === 'calendar' ? 'bg-blue-500 text-white' : 'bg-white text-gray-600'}`} onClick={() => setMode('calendar')}>Календарь</button>
-            <button className="rounded border px-4 py-1 text-sm text-gray-600 hover:bg-gray-50" onClick={onBack}>&larr;</button>
+            <button className={`rounded px-3 py-1 text-sm ${mode === 'kanban' ? 'bg-blue-500 text-white' : ''}`} style={mode !== 'kanban' ? { backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' } : undefined} onClick={() => setMode('kanban')}>Kanban</button>
+            <button className={`rounded px-3 py-1 text-sm ${mode === 'calendar' ? 'bg-blue-500 text-white' : ''}`} style={mode !== 'calendar' ? { backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' } : undefined} onClick={() => setMode('calendar')}>Календарь</button>
+            <button className="rounded border px-4 py-1 text-sm hover:bg-[var(--bg-hover)]" style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }} onClick={onBack}>&larr;</button>
           </div>
         </div>
 
         {mode === 'kanban' ? (
           <div className="flex gap-4">
             {columns.map(col => (
-              <div key={col.status} className="min-h-[400px] flex-1 rounded-lg bg-gray-50 p-3"
+              <div key={col.status} className="min-h-[400px] flex-1 rounded-lg p-3" style={{ backgroundColor: 'var(--bg-tertiary)' }}
                 onDragOver={e => e.preventDefault()}
                 onDrop={e => { const id = e.dataTransfer.getData('planId'); if (id) movePlan(id, col.status) }}>
-                <h3 className="mb-3 text-sm font-semibold text-gray-600">{col.title} ({plans.filter(p => p.status === col.status).length})</h3>
+                <h3 className="mb-3 text-sm font-semibold" style={{ color: 'var(--text-secondary)' }}>{col.title} ({plans.filter(p => p.status === col.status).length})</h3>
                 {plans.filter(p => p.status === col.status).map(p => (
                   <div key={p.id} draggable onDragStart={e => e.dataTransfer.setData('planId', p.id)}
-                    className="mb-2 cursor-grab rounded-lg border bg-white p-3 shadow-sm active:cursor-grabbing">
-                    <div className="text-sm font-medium text-gray-800">{p.topic || 'Без темы'}</div>
-                    <div className="mt-1 text-xs text-gray-500">{p.date} · {p.studentName || '—'}</div>
+                    className="mb-2 cursor-grab rounded-lg border p-3 shadow-sm active:cursor-grabbing" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+                    <div className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>{p.topic || 'Без темы'}</div>
+                    <div className="mt-1 text-xs" style={{ color: 'var(--text-muted)' }}>{p.date} · {p.studentName || '—'}</div>
                     <button className="mt-1 text-[10px] text-red-400 hover:text-red-600" onClick={() => deletePlan(p.id)}>Удалить</button>
                   </div>
                 ))}
-                <button className="mt-2 w-full rounded border border-dashed p-2 text-xs text-gray-400 hover:bg-gray-100" onClick={() => addPlan(col.status)}>+ Добавить</button>
+                <button className="mt-2 w-full rounded border border-dashed p-2 text-xs hover:bg-[var(--bg-hover)]" style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }} onClick={() => addPlan(col.status)}>+ Добавить</button>
               </div>
             ))}
           </div>
@@ -106,15 +106,15 @@ function CalendarView({ plans, month, year, onPrevMonth, onNextMonth }: {
   return (
     <div>
       <div className="mb-4 flex items-center justify-center gap-4">
-        <button className="text-gray-500 hover:text-gray-700" onClick={onPrevMonth}>&larr;</button>
-        <span className="text-sm font-semibold text-gray-700">{MONTHS[month]} {year}</span>
-        <button className="text-gray-500 hover:text-gray-700" onClick={onNextMonth}>&rarr;</button>
+        <button className="hover:opacity-80" style={{ color: 'var(--text-muted)' }} onClick={onPrevMonth}>&larr;</button>
+        <span className="text-sm font-semibold" style={{ color: 'var(--text-secondary)' }}>{MONTHS[month]} {year}</span>
+        <button className="hover:opacity-80" style={{ color: 'var(--text-muted)' }} onClick={onNextMonth}>&rarr;</button>
       </div>
       <div className="grid grid-cols-7 gap-1">
-        {['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(d => <div key={d} className="p-2 text-center text-xs font-medium text-gray-400">{d}</div>)}
+        {['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(d => <div key={d} className="p-2 text-center text-xs font-medium" style={{ color: 'var(--text-muted)' }}>{d}</div>)}
         {cells.map((cell, i) => (
-          <div key={i} className={`min-h-[80px] rounded border p-1 ${cell.day && isToday(cell.day) ? 'border-blue-400 bg-blue-50' : 'border-gray-200'} ${!cell.day ? 'bg-gray-50' : ''}`}>
-            {cell.day && <div className="text-xs text-gray-500">{cell.day}</div>}
+          <div key={i} className={`min-h-[80px] rounded border p-1 ${cell.day && isToday(cell.day) ? 'border-blue-400 bg-blue-50' : ''}`} style={!(cell.day && isToday(cell.day)) ? { borderColor: 'var(--border)', backgroundColor: !cell.day ? 'var(--bg-tertiary)' : 'var(--bg-card)' } : undefined}>
+            {cell.day && <div className="text-xs" style={{ color: 'var(--text-muted)' }}>{cell.day}</div>}
             {cell.lessons.map(l => (
               <div key={l.id} className="mt-0.5 truncate rounded bg-blue-100 px-1 text-[10px] text-blue-700">{l.studentName}: {l.topic || '—'}</div>
             ))}

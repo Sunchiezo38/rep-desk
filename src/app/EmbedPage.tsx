@@ -16,7 +16,7 @@ export function EmbedPage({ lessonId }: { lessonId: string }) {
   const stageRef = useRef<Konva.Stage | null>(null)
 
   return (
-    <div className="h-screen w-screen overflow-auto bg-gray-100">
+    <div className="h-screen w-screen overflow-auto" style={{ backgroundColor: 'var(--bg-tertiary)' }}>
       <div className="flex justify-center py-4">
         <Board
           width={800}

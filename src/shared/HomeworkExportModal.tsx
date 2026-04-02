@@ -71,19 +71,20 @@ ${selectedPages.map((p, i) => `
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40" onClick={onClose}>
-      <div className="max-h-[80vh] w-[450px] overflow-y-auto rounded-lg bg-white p-6 shadow-xl" onClick={e => e.stopPropagation()}>
-        <h2 className="mb-4 text-lg font-semibold text-gray-800">Экспорт домашнего задания</h2>
+      <div className="max-h-[80vh] w-[450px] overflow-y-auto rounded-lg p-6" style={{ backgroundColor: 'var(--bg-card)', boxShadow: 'var(--shadow)' }} onClick={e => e.stopPropagation()}>
+        <h2 className="mb-4 text-lg font-semibold" style={{ color: 'var(--text-primary)' }}>Экспорт домашнего задания</h2>
 
         <div className="mb-4 space-y-3">
           {pages.map(p => (
-            <div key={p.id} className="rounded border border-gray-200 p-3">
+            <div key={p.id} className="rounded border p-3" style={{ borderColor: 'var(--border)' }}>
               <label className="flex items-center gap-2">
                 <input type="checkbox" checked={selected.has(p.id)} onChange={() => toggle(p.id)} />
-                <span className="text-sm font-medium text-gray-700">Страница {p.pageNumber}</span>
+                <span className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>Страница {p.pageNumber}</span>
               </label>
               {selected.has(p.id) && (
                 <textarea
-                  className="mt-2 w-full rounded border border-gray-200 px-2 py-1 text-xs focus:border-blue-400 focus:outline-none"
+                  className="mt-2 w-full rounded border px-2 py-1 text-xs focus:border-blue-400 focus:outline-none"
+                  style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)' }}
                   rows={2}
                   placeholder="Комментарий к заданию..."
                   value={comments[p.id] ?? ''}
@@ -99,7 +100,7 @@ ${selectedPages.map((p, i) => `
           <button className="flex-1 rounded bg-blue-500 py-2 text-sm font-medium text-white hover:bg-blue-600" onClick={handleGenerate}>
             Сгенерировать ДЗ
           </button>
-          <button className="rounded border px-4 py-2 text-sm text-gray-600 hover:bg-gray-50" onClick={onClose}>
+          <button className="rounded border px-4 py-2 text-sm hover:bg-[var(--bg-hover)]" style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }} onClick={onClose}>
             Отмена
           </button>
         </div>

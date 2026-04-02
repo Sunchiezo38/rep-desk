@@ -13,10 +13,11 @@ export function LessonTemplateModal({ onClose, onSelect }: {
       onClick={onClose}
     >
       <div
-        className="max-h-[80vh] w-[520px] overflow-y-auto rounded-lg bg-white p-6 shadow-xl"
+        className="max-h-[80vh] w-[520px] overflow-y-auto rounded-lg p-6 shadow-xl"
+        style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}
         onClick={e => e.stopPropagation()}
       >
-        <h2 className="mb-4 text-lg font-semibold text-gray-800">
+        <h2 className="mb-4 text-lg font-semibold" style={{ color: 'var(--text-primary)' }}>
           Шаблоны уроков
         </h2>
 
@@ -25,15 +26,16 @@ export function LessonTemplateModal({ onClose, onSelect }: {
           {LESSON_TEMPLATES.map(t => (
             <button
               key={t.id}
-              className="flex flex-col items-start gap-1 rounded-lg border border-gray-200 p-4 text-left transition-shadow hover:border-blue-400 hover:shadow-md"
+              className="flex flex-col items-start gap-1 rounded-lg border p-4 text-left transition-shadow hover:border-blue-400 hover:shadow-md"
+              style={{ borderColor: 'var(--border)' }}
               onClick={() => { onSelect(t.id); onClose() }}
             >
               <div className="flex w-full items-center gap-2">
                 <span className="text-xl">{t.icon}</span>
-                <span className="text-sm font-medium text-gray-700">{t.name}</span>
+                <span className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>{t.name}</span>
               </div>
-              <span className="text-xs text-gray-400">{t.description}</span>
-              <span className="mt-1 text-[10px] text-gray-300">
+              <span className="text-xs" style={{ color: 'var(--text-muted)' }}>{t.description}</span>
+              <span className="mt-1 text-[10px]" style={{ color: 'var(--text-muted)' }}>
                 {t.pages === 1 ? '1 страница' : `${t.pages} страницы`}
               </span>
             </button>
@@ -43,18 +45,19 @@ export function LessonTemplateModal({ onClose, onSelect }: {
         {/* Custom templates */}
         {customTemplates.length > 0 && (
           <>
-            <h3 className="mb-2 mt-5 text-sm font-medium text-gray-600">
+            <h3 className="mb-2 mt-5 text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>
               Мои шаблоны
             </h3>
             <div className="grid grid-cols-2 gap-3">
               {customTemplates.map(ct => (
                 <button
                   key={ct.id}
-                  className="flex flex-col items-start gap-1 rounded-lg border border-gray-200 p-4 text-left transition-shadow hover:border-blue-400 hover:shadow-md"
+                  className="flex flex-col items-start gap-1 rounded-lg border p-4 text-left transition-shadow hover:border-blue-400 hover:shadow-md"
+                  style={{ borderColor: 'var(--border)' }}
                   onClick={() => { onSelect(`custom:${ct.id}`); onClose() }}
                 >
-                  <span className="text-sm font-medium text-gray-700">{ct.name}</span>
-                  <span className="text-[10px] text-gray-300">
+                  <span className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>{ct.name}</span>
+                  <span className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
                     {new Date(ct.createdAt).toLocaleDateString()}
                   </span>
                 </button>
@@ -64,7 +67,8 @@ export function LessonTemplateModal({ onClose, onSelect }: {
         )}
 
         <button
-          className="mt-4 w-full rounded py-2 text-sm text-gray-500 hover:bg-gray-100"
+          className="mt-4 w-full rounded py-2 text-sm hover:bg-[var(--bg-hover)]"
+          style={{ color: 'var(--text-muted)' }}
           onClick={onClose}
         >
           Закрыть

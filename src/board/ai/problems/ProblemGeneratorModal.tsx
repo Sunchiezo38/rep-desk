@@ -25,16 +25,17 @@ export function ProblemGeneratorModal({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40" onClick={onClose}>
-      <div className="max-h-[85vh] w-[500px] overflow-y-auto rounded-lg bg-white p-6 shadow-xl" onClick={e => e.stopPropagation()}>
-        <h2 className="mb-4 text-lg font-semibold text-gray-800">Генератор задач</h2>
+      <div className="max-h-[85vh] w-[500px] overflow-y-auto rounded-lg p-6 shadow-xl" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }} onClick={e => e.stopPropagation()}>
+        <h2 className="mb-4 text-lg font-semibold" style={{ color: 'var(--text-primary)' }}>Генератор задач</h2>
 
         <div className="mb-3 flex gap-2">
-          <select className="flex-1 rounded border px-2 py-1.5 text-sm" value={topicId} onChange={e => setTopicId(e.target.value)}>
+          <select className="flex-1 rounded border px-2 py-1.5 text-sm" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)' }} value={topicId} onChange={e => setTopicId(e.target.value)}>
             {PROBLEM_TOPICS.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
           </select>
           <div className="flex items-center gap-1">
             {[1, 2, 3, 4, 5].map(d => (
-              <button key={d} className={`h-7 w-7 rounded text-xs ${d <= difficulty ? 'bg-yellow-400 text-white' : 'bg-gray-100 text-gray-400'}`}
+              <button key={d} className={`h-7 w-7 rounded text-xs ${d <= difficulty ? 'bg-yellow-400 text-white' : ''}`}
+                style={d <= difficulty ? undefined : { backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-muted)' }}
                 onClick={() => setDifficulty(d)}>★</button>
             ))}
           </div>
@@ -47,8 +48,8 @@ export function ProblemGeneratorModal({ onClose }: { onClose: () => void }) {
         {problems.length > 0 && (
           <div className="space-y-3">
             {problems.map((p, i) => (
-              <div key={i} className="rounded border border-gray-200 p-3">
-                <div className="text-sm text-gray-800">{renderLatex(p.problem)}</div>
+              <div key={i} className="rounded border p-3" style={{ borderColor: 'var(--border)' }}>
+                <div className="text-sm" style={{ color: 'var(--text-primary)' }}>{renderLatex(p.problem)}</div>
                 <button className="mt-1 text-xs text-blue-500 hover:underline" onClick={() => {
                   const s = new Set(showSteps)
                   s.has(i) ? s.delete(i) : s.add(i)
@@ -57,9 +58,9 @@ export function ProblemGeneratorModal({ onClose }: { onClose: () => void }) {
                   {showSteps.has(i) ? 'Скрыть решение' : 'Показать решение'}
                 </button>
                 {showSteps.has(i) && (
-                  <div className="mt-2 space-y-1 border-t border-gray-100 pt-2">
+                  <div className="mt-2 space-y-1 border-t pt-2" style={{ borderColor: 'var(--border-light)' }}>
                     {p.steps.map((step, j) => (
-                      <div key={j} className="text-xs text-gray-600">{renderLatex(step)}</div>
+                      <div key={j} className="text-xs" style={{ color: 'var(--text-secondary)' }}>{renderLatex(step)}</div>
                     ))}
                     <div className="text-xs font-bold text-blue-700">{renderLatex(p.answer)}</div>
                   </div>
@@ -69,7 +70,7 @@ export function ProblemGeneratorModal({ onClose }: { onClose: () => void }) {
           </div>
         )}
 
-        <button className="mt-4 w-full rounded py-2 text-xs text-gray-500 hover:bg-gray-100" onClick={onClose}>Закрыть</button>
+        <button className="mt-4 w-full rounded py-2 text-xs hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-muted)' }} onClick={onClose}>Закрыть</button>
       </div>
     </div>
   )

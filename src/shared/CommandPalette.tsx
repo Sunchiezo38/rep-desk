@@ -51,10 +51,11 @@ export function CommandPalette({
 
   return (
     <div className="fixed inset-0 z-[200] flex items-start justify-center pt-[15vh] bg-black/30" onClick={onClose}>
-      <div className="w-[450px] rounded-xl bg-white shadow-2xl" onClick={e => e.stopPropagation()}>
+      <div className="w-[450px] rounded-xl shadow-2xl" style={{ backgroundColor: 'var(--bg-card)', boxShadow: 'var(--shadow)' }} onClick={e => e.stopPropagation()}>
         <input
           ref={inputRef}
-          className="w-full rounded-t-xl border-b border-gray-200 px-4 py-3 text-sm focus:outline-none"
+          className="w-full rounded-t-xl border-b px-4 py-3 text-sm focus:outline-none"
+          style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}
           value={query}
           onChange={e => setQuery(e.target.value)}
           onKeyDown={handleKeyDown}
@@ -62,20 +63,21 @@ export function CommandPalette({
         />
         <div className="max-h-[300px] overflow-y-auto py-1">
           {filtered.length === 0 ? (
-            <p className="px-4 py-3 text-sm text-gray-400">Ничего не найдено</p>
+            <p className="px-4 py-3 text-sm" style={{ color: 'var(--text-muted)' }}>Ничего не найдено</p>
           ) : (
             filtered.map((cmd, i) => (
               <button
                 key={cmd.id}
                 className={`flex w-full items-center justify-between px-4 py-2 text-left text-sm ${
-                  i === selectedIndex ? 'bg-blue-50 text-blue-700' : 'text-gray-700 hover:bg-gray-50'
+                  i === selectedIndex ? 'bg-blue-50 text-blue-700' : 'hover:bg-[var(--bg-hover)]'
                 }`}
+                style={i === selectedIndex ? undefined : { color: 'var(--text-secondary)' }}
                 onClick={() => execute(cmd)}
                 onMouseEnter={() => setSelectedIndex(i)}
               >
                 <span>{cmd.label}</span>
                 {cmd.hotkey && (
-                  <kbd className="rounded border border-gray-200 bg-gray-50 px-1.5 py-0.5 font-mono text-[10px] text-gray-400">
+                  <kbd className="rounded border px-1.5 py-0.5 font-mono text-[10px]" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-secondary)', color: 'var(--text-muted)' }}>
                     {cmd.hotkey}
                   </kbd>
                 )}

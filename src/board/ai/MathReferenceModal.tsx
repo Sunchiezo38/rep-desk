@@ -32,14 +32,15 @@ function TopicCard({
   )
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
+    <div className="rounded-lg border" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-card)' }}>
       <button
-        className="flex w-full items-center justify-between px-4 py-3 text-left hover:bg-gray-50 dark:hover:bg-gray-700/50"
+        className="flex w-full items-center justify-between px-4 py-3 text-left hover:bg-[var(--bg-hover)]"
         onClick={onToggle}
       >
-        <span className="font-medium text-gray-800 dark:text-gray-100">{topic.name}</span>
+        <span className="font-medium" style={{ color: 'var(--text-primary)' }}>{topic.name}</span>
         <svg
-          className={`h-4 w-4 text-gray-500 transition-transform ${expanded ? 'rotate-180' : ''}`}
+          className={`h-4 w-4 transition-transform ${expanded ? 'rotate-180' : ''}`}
+          style={{ color: 'var(--text-muted)' }}
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -50,22 +51,24 @@ function TopicCard({
       </button>
 
       {expanded && (
-        <div className="border-t border-gray-200 px-4 py-3 dark:border-gray-700">
+        <div className="border-t px-4 py-3" style={{ borderColor: 'var(--border)' }}>
           {/* Формулы */}
           <div className="mb-3">
-            <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+            <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
               Формулы
             </h4>
             <div className="space-y-2">
               {topic.formulas.map((f, i) => (
                 <div
                   key={i}
-                  className="flex items-center gap-2 rounded-md border border-gray-100 bg-gray-50 px-3 py-2 dark:border-gray-600 dark:bg-gray-900/40"
+                  className="flex items-center gap-2 rounded-md border px-3 py-2"
+                  style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-secondary)' }}
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="mb-1 text-xs text-gray-500 dark:text-gray-400">{f.name}</p>
+                    <p className="mb-1 text-xs" style={{ color: 'var(--text-muted)' }}>{f.name}</p>
                     <div
                       className="overflow-x-auto text-sm"
+                      style={{ color: 'var(--text-primary)' }}
                       dangerouslySetInnerHTML={{ __html: renderLatex(f.latex) }}
                     />
                   </div>
@@ -85,12 +88,12 @@ function TopicCard({
 
           {/* Советы */}
           <div className="mb-3">
-            <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+            <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
               Советы
             </h4>
             <ul className="space-y-1">
               {topic.tips.map((tip, i) => (
-                <li key={i} className="flex gap-2 text-sm text-gray-700 dark:text-gray-300">
+                <li key={i} className="flex gap-2 text-sm" style={{ color: 'var(--text-secondary)' }}>
                   <span className="mt-0.5 shrink-0 text-blue-400">•</span>
                   <span>{tip}</span>
                 </li>
@@ -100,19 +103,20 @@ function TopicCard({
 
           {/* Примеры */}
           <div>
-            <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+            <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
               Примеры
             </h4>
             <div className="space-y-2">
               {topic.examples.map((ex, i) => (
                 <div
                   key={i}
-                  className="rounded-md border border-blue-100 bg-blue-50/50 px-3 py-2 dark:border-blue-900 dark:bg-blue-950/30"
+                  className="rounded-md border px-3 py-2"
+                  style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-secondary)' }}
                 >
-                  <p className="mb-1 text-sm font-medium text-gray-800 dark:text-gray-200">
+                  <p className="mb-1 text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
                     {ex.problem}
                   </p>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">{ex.solution}</p>
+                  <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{ex.solution}</p>
                 </div>
               ))}
             </div>
@@ -164,16 +168,18 @@ export function MathReferenceModal({
       onClick={onClose}
     >
       <div
-        className="flex max-h-[80vh] w-full max-w-2xl flex-col rounded-xl bg-white shadow-2xl dark:bg-gray-800"
+        className="flex max-h-[80vh] w-full max-w-2xl flex-col rounded-xl shadow-2xl"
+        style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-gray-200 px-5 py-4 dark:border-gray-700">
-          <h2 className="text-lg font-semibold text-gray-800 dark:text-gray-100">
+        <div className="flex items-center justify-between border-b px-5 py-4" style={{ borderColor: 'var(--border)' }}>
+          <h2 className="text-lg font-semibold" style={{ color: 'var(--text-primary)' }}>
             Математический справочник
           </h2>
           <button
-            className="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-300"
+            className="rounded p-1 hover:bg-[var(--bg-hover)]"
+            style={{ color: 'var(--text-muted)' }}
             onClick={onClose}
           >
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -183,9 +189,10 @@ export function MathReferenceModal({
         </div>
 
         {/* Search */}
-        <div className="border-b border-gray-200 px-5 py-3 dark:border-gray-700">
+        <div className="border-b px-5 py-3" style={{ borderColor: 'var(--border)' }}>
           <input
-            className="w-full rounded-lg border border-gray-300 bg-gray-50 px-3 py-2 text-sm placeholder-gray-400 focus:border-blue-400 focus:outline-none dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:placeholder-gray-500"
+            className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-400 focus:outline-none"
+            style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)' }}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Поиск по теме или формуле..."
@@ -198,13 +205,14 @@ export function MathReferenceModal({
         </div>
 
         {/* Categories */}
-        <div className="flex flex-wrap gap-1.5 border-b border-gray-200 px-5 py-3 dark:border-gray-700">
+        <div className="flex flex-wrap gap-1.5 border-b px-5 py-3" style={{ borderColor: 'var(--border)' }}>
           <button
             className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
               activeCategory === null
                 ? 'bg-blue-500 text-white'
-                : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600'
+                : 'hover:bg-[var(--bg-hover)]'
             }`}
+            style={activeCategory === null ? undefined : { backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)' }}
             onClick={() => setActiveCategory(null)}
           >
             Все
@@ -215,8 +223,9 @@ export function MathReferenceModal({
               className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
                 activeCategory === cat
                   ? 'bg-blue-500 text-white'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600'
+                  : 'hover:bg-[var(--bg-hover)]'
               }`}
+              style={activeCategory === cat ? undefined : { backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)' }}
               onClick={() => setActiveCategory(activeCategory === cat ? null : cat)}
             >
               {cat}
@@ -227,7 +236,7 @@ export function MathReferenceModal({
         {/* Topic list */}
         <div className="flex-1 overflow-y-auto px-5 py-3">
           {filtered.length === 0 ? (
-            <div className="py-8 text-center text-sm text-gray-400">
+            <div className="py-8 text-center text-sm" style={{ color: 'var(--text-muted)' }}>
               Ничего не найдено. Попробуйте другой запрос.
             </div>
           ) : (
@@ -246,12 +255,13 @@ export function MathReferenceModal({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-gray-200 px-5 py-3 dark:border-gray-700">
-          <span className="text-xs text-gray-400">
+        <div className="flex items-center justify-between border-t px-5 py-3" style={{ borderColor: 'var(--border)' }}>
+          <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
             {filtered.length} из {MATH_TOPICS.length} тем
           </span>
           <button
-            className="rounded-lg px-4 py-2 text-sm text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700"
+            className="rounded-lg px-4 py-2 text-sm hover:bg-[var(--bg-hover)]"
+            style={{ color: 'var(--text-secondary)' }}
             onClick={onClose}
           >
             Закрыть

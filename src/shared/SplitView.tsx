@@ -15,26 +15,27 @@ export function SplitPageSelector({
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40" onClick={onClose}>
-      <div className="w-80 rounded-lg bg-white p-5 shadow-xl" onClick={e => e.stopPropagation()}>
-        <h3 className="mb-3 text-sm font-semibold text-gray-800">Выберите страницу для сравнения</h3>
+      <div className="w-80 rounded-lg p-5" style={{ backgroundColor: 'var(--bg-card)', boxShadow: 'var(--shadow)' }} onClick={e => e.stopPropagation()}>
+        <h3 className="mb-3 text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>Выберите страницу для сравнения</h3>
         <div className="space-y-1">
           {others.map(p => (
             <button
               key={p.id}
-              className="w-full rounded border border-gray-200 px-3 py-2 text-left text-sm text-gray-700 hover:bg-blue-50"
+              className="w-full rounded border px-3 py-2 text-left text-sm hover:bg-blue-50"
+              style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }}
               onClick={() => onSelect(p.id)}
             >
               Страница {p.pageNumber}
-              <span className="ml-2 text-xs text-gray-400">
+              <span className="ml-2 text-xs" style={{ color: 'var(--text-muted)' }}>
                 ({p.strokes.length + p.texts.length + p.shapes.length} объектов)
               </span>
             </button>
           ))}
         </div>
         {others.length === 0 && (
-          <p className="text-sm text-gray-400">Создайте ещё одну страницу</p>
+          <p className="text-sm" style={{ color: 'var(--text-muted)' }}>Создайте ещё одну страницу</p>
         )}
-        <button className="mt-3 w-full rounded py-2 text-xs text-gray-500 hover:bg-gray-100" onClick={onClose}>
+        <button className="mt-3 w-full rounded py-2 text-xs hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-muted)' }} onClick={onClose}>
           Отмена
         </button>
       </div>

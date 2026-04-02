@@ -10,7 +10,7 @@ export function SVGBarChart({ data, width, height, barColor = '#3b82f6' }: {
   const gap = (cW / data.length) * 0.3
 
   return (
-    <svg width={width} height={height} className="rounded-lg border bg-white">
+    <svg width={width} height={height} className="rounded-lg border" style={{ backgroundColor: 'var(--bg-card)' }}>
       <line x1={pad.left} y1={pad.top} x2={pad.left} y2={pad.top + cH} stroke="#e2e8f0" />
       {[0, 0.25, 0.5, 0.75, 1].map(p => (
         <g key={p}>

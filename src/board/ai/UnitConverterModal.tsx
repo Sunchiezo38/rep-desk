@@ -49,9 +49,10 @@ export function UnitConverterModal({ onClose }: { onClose: () => void }) {
   }
 
   const selectClass =
-    'w-full rounded border border-gray-300 bg-[var(--bg-primary,#fff)] px-3 py-2 text-sm text-[var(--text-primary,#1f2937)] focus:border-blue-400 focus:outline-none'
+    'w-full rounded border px-3 py-2 text-sm focus:border-blue-400 focus:outline-none'
   const inputClass =
-    'w-full rounded border border-gray-300 bg-[var(--bg-primary,#fff)] px-3 py-2 font-mono text-sm text-[var(--text-primary,#1f2937)] focus:border-blue-400 focus:outline-none'
+    'w-full rounded border px-3 py-2 font-mono text-sm focus:border-blue-400 focus:outline-none'
+  const inputStyle = { borderColor: 'var(--border)', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)' }
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40" onClick={onClose}>
@@ -69,6 +70,7 @@ export function UnitConverterModal({ onClose }: { onClose: () => void }) {
         </label>
         <select
           className={selectClass + ' mb-3'}
+          style={inputStyle}
           value={categoryId}
           onChange={e => setCategoryId(e.target.value)}
         >
@@ -85,6 +87,7 @@ export function UnitConverterModal({ onClose }: { onClose: () => void }) {
         </label>
         <input
           className={inputClass + ' mb-3'}
+          style={inputStyle}
           type="number"
           value={inputValue}
           onChange={e => setInputValue(e.target.value)}
@@ -104,6 +107,7 @@ export function UnitConverterModal({ onClose }: { onClose: () => void }) {
             </label>
             <select
               className={selectClass}
+              style={inputStyle}
               value={fromUnitId}
               onChange={e => setFromUnitId(e.target.value)}
             >
@@ -116,7 +120,8 @@ export function UnitConverterModal({ onClose }: { onClose: () => void }) {
           </div>
 
           <button
-            className="mb-[1px] flex h-[38px] w-10 shrink-0 items-center justify-center rounded border border-gray-300 text-[var(--text-secondary,#6b7280)] hover:bg-[var(--bg-hover,#f3f4f6)]"
+            className="mb-[1px] flex h-[38px] w-10 shrink-0 items-center justify-center rounded border hover:bg-[var(--bg-hover)]"
+            style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }}
             onClick={handleSwap}
             title="Поменять местами"
           >
@@ -129,6 +134,7 @@ export function UnitConverterModal({ onClose }: { onClose: () => void }) {
             </label>
             <select
               className={selectClass}
+              style={inputStyle}
               value={toUnitId}
               onChange={e => setToUnitId(e.target.value)}
             >
@@ -143,7 +149,7 @@ export function UnitConverterModal({ onClose }: { onClose: () => void }) {
 
         {/* Result */}
         {formula && result !== null && (
-          <div className="mb-3 rounded border border-gray-200 bg-[var(--bg-tertiary,#f9fafb)] p-4">
+          <div className="mb-3 rounded border p-4" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-tertiary)' }}>
             <p className="text-center font-mono text-sm font-bold text-blue-600">
               {formula}
             </p>

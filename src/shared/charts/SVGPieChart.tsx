@@ -26,7 +26,7 @@ export function SVGPieChart({ data, width, height }: {
   })
 
   return (
-    <svg width={width} height={height} className="rounded-lg border bg-white">
+    <svg width={width} height={height} className="rounded-lg border" style={{ backgroundColor: 'var(--bg-card)' }}>
       {slices.map((s, i) => (
         <g key={i}>
           <path d={s.path} fill={s.color} opacity={0.85} stroke="white" strokeWidth={2} />

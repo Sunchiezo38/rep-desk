@@ -66,7 +66,7 @@ export function CommandPaletteV2({ commands, onClose }: {
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-center gap-2 border-b px-4 py-3" style={{ borderColor: 'var(--border, #e5e7eb)' }}>
-          <span className="text-gray-400">🔍</span>
+          <span style={{ color: 'var(--text-muted)' }}>🔍</span>
           <input
             ref={inputRef}
             className="flex-1 bg-transparent text-sm outline-none"
@@ -85,7 +85,7 @@ export function CommandPaletteV2({ commands, onClose }: {
           {filtered.map((cmd, i) => (
             <div
               key={cmd.id}
-              className={`flex items-center gap-3 px-4 py-2.5 cursor-pointer transition-colors ${i === selectedIndex ? 'bg-blue-50 dark:bg-blue-900/20' : 'hover:bg-gray-50 dark:hover:bg-gray-800/30'}`}
+              className={`flex items-center gap-3 px-4 py-2.5 cursor-pointer transition-colors ${i === selectedIndex ? 'bg-blue-50 dark:bg-blue-900/20' : 'hover:bg-[var(--bg-hover)]'}`}
               onClick={() => { cmd.action(); onClose() }}
               onMouseEnter={() => setSelectedIndex(i)}
             >
