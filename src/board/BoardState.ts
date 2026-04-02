@@ -196,6 +196,11 @@ export class BoardState {
     if (t) { t.text = newText }
   }
 
+  updateTextFontSize(pageId: string, id: string, fontSize: number): void {
+    const t = this.getPage(pageId)?.texts.find(t => t.id === id)
+    if (t) { t.fontSize = fontSize }
+  }
+
   // ── LaTeX ──
   addLatex(pageId: string, obj: LatexObject, skipUndo = false): void {
     const page = this.getPage(pageId)

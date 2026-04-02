@@ -1383,14 +1383,16 @@ export function Board({
 
             {texts.map(t => {
               const isSelected = selectedId === t.id
+              const tW = t.text.length * t.fontSize * 0.6 + 8
+              const tH = t.fontSize * 1.4 * (t.text.split('\n').length) + 8
               return (
                 <React.Fragment key={t.id}>
                   {isSelected && (
                     <Rect
                       x={t.x - 4}
                       y={t.y - 4}
-                      width={t.text.length * t.fontSize * 0.6 + 8}
-                      height={t.fontSize * 1.4 * (t.text.split('\n').length) + 8}
+                      width={tW}
+                      height={tH}
                       stroke="#3b82f6"
                       strokeWidth={1}
                       dash={[4, 3]}
@@ -1425,6 +1427,30 @@ export function Board({
                       )
                     }
                   />
+                  {isSelected && (
+                    <Rect
+                      x={t.x + tW - 12}
+                      y={t.y + tH - 12}
+                      width={8}
+                      height={8}
+                      fill="#ffffff"
+                      stroke="#3b82f6"
+                      strokeWidth={1.5}
+                      draggable
+                      hitStrokeWidth={10}
+                      onMouseEnter={e => { e.target.getStage()!.container().style.cursor = 'nwse-resize' }}
+                      onMouseLeave={e => { e.target.getStage()!.container().style.cursor = 'default' }}
+                      onDragEnd={e => {
+                        const nx = e.target.x() + 4
+                        const ny = e.target.y() + 4
+                        const dist = Math.hypot(nx - t.x, ny - t.y)
+                        const newSize = Math.max(8, Math.round(dist / 2))
+                        boardState.updateTextFontSize(currentPageId, t.id, newSize)
+                        e.target.position({ x: t.x + tW - 12, y: t.y + tH - 12 })
+                        bump()
+                      }}
+                    />
+                  )}
                 </React.Fragment>
               )
             })}
