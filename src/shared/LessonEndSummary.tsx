@@ -29,7 +29,7 @@ export function LessonEndSummary({
 
   return (
     <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/40" onClick={onClose}>
-      <div className="w-[400px] rounded-xl bg-white p-6 shadow-2xl" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }} onClick={e => e.stopPropagation()}>
+      <div className="w-[400px] rounded-xl bg-white p-6 shadow-2xl max-h-[80vh] overflow-y-auto" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }} onClick={e => e.stopPropagation()}>
         <h2 className="mb-4 text-lg font-bold">Lesson Quality Score</h2>
 
         {/* Main score */}

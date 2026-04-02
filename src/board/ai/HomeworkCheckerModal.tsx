@@ -85,7 +85,7 @@ export function HomeworkCheckerModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-lg bg-[var(--bg-secondary,#fff)] p-6 shadow-xl"
+        className="w-full max-w-md rounded-lg bg-[var(--bg-secondary,#fff)] p-6 shadow-xl max-h-[80vh] overflow-y-auto"
         onClick={e => e.stopPropagation()}
       >
         <h2 className="mb-4 text-lg font-semibold text-[var(--text-primary,#1f2937)]">

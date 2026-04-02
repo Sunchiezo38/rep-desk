@@ -51,7 +51,7 @@ export function CommandPalette({
 
   return (
     <div className="fixed inset-0 z-[200] flex items-start justify-center pt-[15vh] bg-black/30" onClick={onClose}>
-      <div className="w-[450px] rounded-xl shadow-2xl" style={{ backgroundColor: 'var(--bg-card)', boxShadow: 'var(--shadow)' }} onClick={e => e.stopPropagation()}>
+      <div className="w-[450px] rounded-xl shadow-2xl max-h-[80vh] overflow-y-auto" style={{ backgroundColor: 'var(--bg-card)', boxShadow: 'var(--shadow)' }} onClick={e => e.stopPropagation()}>
         <input
           ref={inputRef}
           className="w-full rounded-t-xl border-b px-4 py-3 text-sm focus:outline-none"

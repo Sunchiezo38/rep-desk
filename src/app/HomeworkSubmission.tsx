@@ -29,7 +29,7 @@ export function HomeworkUploadModal({
 
   return (
     <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50" onClick={onCancel}>
-      <div className="w-[400px] rounded-xl p-6 shadow-2xl" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }} onClick={e => e.stopPropagation()}>
+      <div className="w-[400px] rounded-xl p-6 shadow-2xl max-h-[80vh] overflow-y-auto" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }} onClick={e => e.stopPropagation()}>
         <h3 className="mb-3 text-lg font-semibold" style={{ color: 'var(--text-primary)' }}>Отправить ДЗ</h3>
 
         {!preview ? (
@@ -96,7 +96,7 @@ export function HomeworkReviewModal({
 
   return (
     <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50" onClick={onClose}>
-      <div className="w-[500px] rounded-xl p-6 shadow-2xl" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }} onClick={e => e.stopPropagation()}>
+      <div className="w-[500px] rounded-xl p-6 shadow-2xl max-h-[80vh] overflow-y-auto" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }} onClick={e => e.stopPropagation()}>
         <h3 className="mb-3 text-lg font-semibold" style={{ color: 'var(--text-primary)' }}>ДЗ от ученика</h3>
 
         <img src={imageDataUrl} alt="Homework" className="mb-3 max-h-64 w-full rounded-lg border object-contain" />

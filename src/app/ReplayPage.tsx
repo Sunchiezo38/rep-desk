@@ -125,23 +125,6 @@ export function ReplayPage({
     setPlaying(false)
   }, [])
 
-  const handleSeek = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect()
-    const pct = (e.clientX - rect.left) / rect.width
-    const targetTime = pct * progress.total
-    // Reset board state and replay up to target
-    boardState.deserialize({ pages: [{ id: boardState.getPages()[0].id, pageNumber: 1, gridType: 'grid', strokes: [], texts: [], latexObjects: [], shapes: [], graphs: [], annotations: [], images: [], voiceNotes: [], stickers: [], frames: [], gifs: [], notebooks: [], rulers: [], stickyNotes: [], connectors: [], flowchartBlocks: [], tables: [] }] })
-    playerRef.current?.seek(0)
-    // Re-apply all events up to target
-    for (const evt of events.current) {
-      if (evt.timestamp > targetTime) break
-      applyEvent(evt)
-    }
-    playerRef.current?.seek(targetTime)
-    setProgress(p => ({ ...p, current: targetTime }))
-    bump()
-  }, [progress.total, boardState, applyEvent, bump])
-
   const SPEEDS = [0.5, 1, 2, 4, 8] as const
   const handleSetSpeed = useCallback((s: number) => {
     setSpeed(s)
@@ -173,8 +156,8 @@ export function ReplayPage({
     return () => playerRef.current?.destroy()
   }, [])
 
+  void _handleSeek
   const pages = boardState.getPages()
-  const pct = progress.total > 0 ? (progress.current / progress.total) * 100 : 0
 
   if (events.current.length === 0) {
     return (
@@ -258,7 +241,7 @@ export function ReplayPage({
             style={{ accentColor: '#3b82f6' }}
           />
           {/* Key moment markers */}
-          {progress.total > 0 && keyMoments.map((m, i) => (
+          {progress.total > 0 && keyMoments.map((m: { time: number; type: string }, i: number) => (
             <div
               key={i}
               className="absolute top-0 h-3 w-0.5"

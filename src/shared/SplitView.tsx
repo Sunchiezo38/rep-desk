@@ -15,7 +15,7 @@ export function SplitPageSelector({
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40" onClick={onClose}>
-      <div className="w-80 rounded-lg p-5" style={{ backgroundColor: 'var(--bg-card)', boxShadow: 'var(--shadow)' }} onClick={e => e.stopPropagation()}>
+      <div className="w-80 rounded-lg p-5 max-h-[80vh] overflow-y-auto" style={{ backgroundColor: 'var(--bg-card)', boxShadow: 'var(--shadow)' }} onClick={e => e.stopPropagation()}>
         <h3 className="mb-3 text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>Выберите страницу для сравнения</h3>
         <div className="space-y-1">
           {others.map(p => (

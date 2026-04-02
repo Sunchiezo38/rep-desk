@@ -124,7 +124,7 @@ export function FlowchartBlockModal({ onClose, onCreate }: {
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40" onClick={onClose}>
-      <div className="w-[380px] rounded-lg p-5 shadow-xl" style={{ backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }} onClick={e => e.stopPropagation()}>
+      <div className="w-[380px] rounded-lg p-5 shadow-xl max-h-[80vh] overflow-y-auto" style={{ backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }} onClick={e => e.stopPropagation()}>
         <h3 className="mb-3 text-sm font-semibold">{'\u0414\u043e\u0431\u0430\u0432\u0438\u0442\u044c \u0431\u043b\u043e\u043a'}</h3>
         <div className="mb-3 flex flex-wrap gap-2">
           {FLOWCHART_BLOCK_TYPES.map(bt => (

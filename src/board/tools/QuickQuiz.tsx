@@ -44,7 +44,7 @@ export function QuizCreatorModal({
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40" onClick={onCancel}>
-      <div className="w-[420px] rounded-lg p-6 shadow-xl" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }} onClick={e => e.stopPropagation()}>
+      <div className="w-[420px] rounded-lg p-6 shadow-xl max-h-[80vh] overflow-y-auto" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }} onClick={e => e.stopPropagation()}>
         <h2 className="mb-4 text-lg font-semibold" style={{ color: 'var(--text-primary)' }}>Быстрый опрос</h2>
 
         <input

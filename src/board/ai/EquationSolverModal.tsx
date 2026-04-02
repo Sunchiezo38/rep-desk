@@ -47,7 +47,7 @@ export function EquationSolverModal({ onClose, onInsertLatex }: EquationSolverMo
       onClick={onClose}
     >
       <div
-        className="w-[460px] rounded-lg p-6 shadow-xl"
+        className="w-[460px] rounded-lg p-6 shadow-xl max-h-[80vh] overflow-y-auto"
         style={{ backgroundColor: 'var(--bg-primary, #fff)', color: 'var(--text-primary, #1f2937)' }}
         onClick={e => e.stopPropagation()}
       >

@@ -42,7 +42,7 @@ export function TableCreatorModal({
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40" onClick={onCancel}>
-      <div className="w-[350px] rounded-lg p-5 shadow-xl" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }} onClick={e => e.stopPropagation()}>
+      <div className="w-[350px] rounded-lg p-5 shadow-xl max-h-[80vh] overflow-y-auto" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }} onClick={e => e.stopPropagation()}>
         <h3 className="mb-3 text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>Создать таблицу</h3>
 
         <div className="mb-3 flex gap-3">

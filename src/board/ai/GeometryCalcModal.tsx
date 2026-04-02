@@ -67,7 +67,7 @@ export function GeometryCalcModal({ onClose, onInsertLatex }: {
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-lg p-6 shadow-xl"
+        className="w-full max-w-md rounded-lg p-6 shadow-xl max-h-[80vh] overflow-y-auto"
         style={{ backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }}
         onClick={e => e.stopPropagation()}
       >

@@ -90,7 +90,7 @@ export function LatexModal({ onInsert, onCancel }: LatexModalProps) {
       onKeyDown={e => e.stopPropagation()}
     >
       <div
-        className="w-full max-w-lg rounded-lg p-4 shadow-xl"
+        className="w-full max-w-lg rounded-lg p-4 shadow-xl max-h-[80vh] overflow-y-auto"
         style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}
         onPointerDown={e => e.stopPropagation()}
       >

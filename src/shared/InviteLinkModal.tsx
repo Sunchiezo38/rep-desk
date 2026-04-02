@@ -29,7 +29,7 @@ export function InviteLinkModal({
       onClick={onClose}
     >
       <div
-        className="w-96 rounded-lg p-6 shadow-xl"
+        className="w-96 rounded-lg p-6 shadow-xl max-h-[80vh] overflow-y-auto"
         style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}
         onClick={e => e.stopPropagation()}
       >

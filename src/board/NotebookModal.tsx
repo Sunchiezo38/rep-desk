@@ -26,7 +26,7 @@ export function NotebookModal({ onInsert, onCancel }: NotebookModalProps) {
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40" onClick={onCancel}>
       <div
-        className="w-80 rounded-lg p-5 shadow-xl"
+        className="w-80 rounded-lg p-5 shadow-xl max-h-[80vh] overflow-y-auto"
         style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}
         onClick={e => e.stopPropagation()}
       >

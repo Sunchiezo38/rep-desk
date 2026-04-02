@@ -53,7 +53,7 @@ export function OnboardingModal({
 
   return (
     <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50">
-      <div className="w-[420px] rounded-xl p-8 shadow-2xl" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}>
+      <div className="w-[420px] rounded-xl p-8 shadow-2xl max-h-[80vh] overflow-y-auto" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}>
         <h2 className="mb-3 text-xl font-bold">{current.title}</h2>
 
         {current.content && (
