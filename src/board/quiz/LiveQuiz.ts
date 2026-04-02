@@ -60,13 +60,14 @@ export function checkAnswer(question: QuizQuestion, answer: string): boolean {
 
 export function saveQuizResults(lessonId: string, session: QuizSession): void {
   const key = `quiz_results_${lessonId}`
-  const existing = JSON.parse(localStorage.getItem(key) || '[]')
+  let existing: QuizSession[]
+  try { existing = JSON.parse(localStorage.getItem(key) || '[]') } catch { existing = [] }
   existing.push(session)
   localStorage.setItem(key, JSON.stringify(existing))
 }
 
 export function loadQuizResults(lessonId: string): QuizSession[] {
-  return JSON.parse(localStorage.getItem(`quiz_results_${lessonId}`) || '[]')
+  try { return JSON.parse(localStorage.getItem(`quiz_results_${lessonId}`) || '[]') } catch { return [] }
 }
 
 export function getQuizStats(sessions: QuizSession[]): { total: number; correct: number; accuracy: number } {

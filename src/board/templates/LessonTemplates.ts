@@ -224,7 +224,8 @@ export function createLessonFromTemplate(templateId: string): BoardState {
 // ── custom template persistence ──
 
 export function saveCustomTemplate(name: string, boardData: { pages: Page[] }): void {
-  const templates = JSON.parse(localStorage.getItem('custom_templates') || '[]')
+  let templates: unknown[]
+  try { templates = JSON.parse(localStorage.getItem('custom_templates') || '[]') } catch { templates = [] }
   templates.push({
     id: crypto.randomUUID(),
     name,
@@ -235,5 +236,5 @@ export function saveCustomTemplate(name: string, boardData: { pages: Page[] }): 
 }
 
 export function loadCustomTemplates(): { id: string; name: string; data: unknown; createdAt: string }[] {
-  return JSON.parse(localStorage.getItem('custom_templates') || '[]')
+  try { return JSON.parse(localStorage.getItem('custom_templates') || '[]') } catch { return [] }
 }
