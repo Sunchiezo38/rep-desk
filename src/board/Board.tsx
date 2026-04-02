@@ -13,6 +13,7 @@ import type {
 } from './types'
 import { LatexModal } from './LatexModal'
 import { GraphModal, evaluateExpression } from './GraphModal'
+import { QuickActionsBar } from '../shared/QuickActionsBar'
 
 // ── Douglas-Peucker point simplification ──
 
@@ -1918,6 +1919,33 @@ export function Board({
           />
         ))}
       </div>
+
+      {/* Quick actions bar for selected objects */}
+      {selectedIds.length > 0 && currentPage && (() => {
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity
+        const expand = (x: number, y: number) => { minX = Math.min(minX, x); minY = Math.min(minY, y); maxX = Math.max(maxX, x); maxY = Math.max(maxY, y) }
+        for (const id of selectedIds) {
+          for (const s of currentPage.strokes) if (s.id === id && s.points.length >= 2) { expand(s.points[0], s.points[1]); for (let i = 0; i < s.points.length; i += 2) expand(s.points[i], s.points[i + 1]) }
+          for (const t of currentPage.texts) if (t.id === id) expand(t.x, t.y)
+          for (const l of currentPage.latexObjects) if (l.id === id) expand(l.x, l.y)
+          for (const a of currentPage.annotations) if (a.id === id) expand(a.x, a.y)
+        }
+        if (minX === Infinity) return null
+        const containerEl = document.querySelector('[data-board-container]')
+        const boardRect = containerEl?.getBoundingClientRect()
+        return (
+          <QuickActionsBar
+            selectedIds={selectedIds}
+            boardState={boardState}
+            currentPageId={currentPageId}
+            bbox={{ x: minX, y: minY, w: maxX - minX, h: maxY - minY }}
+            scale={scale}
+            boardOffset={{ left: boardRect?.left ?? 0, top: boardRect?.top ?? 0 }}
+            onDeselect={() => { setSelectedIds([]); setSelectedId(null) }}
+            onBump={bump}
+          />
+        )
+      })()}
 
       {/* Graph modal */}
       {graphPos && (

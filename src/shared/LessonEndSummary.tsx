@@ -1,5 +1,5 @@
 import type { BoardState } from '../board/BoardState'
-import { analyzeLessonQuality, getScoreLabel, type LessonQualityScore } from '../board/analytics/BoardAnalyzer'
+import { analyzeLessonQuality, getScoreLabel } from '../board/analytics/BoardAnalyzer'
 
 function ScoreBar({ label, value, color }: { label: string; value: number; color: string }) {
   return (

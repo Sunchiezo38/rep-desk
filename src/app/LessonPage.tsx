@@ -28,8 +28,6 @@ import { LessonEndSummary } from '../shared/LessonEndSummary'
 import { HomeworkNotification, type HomeworkSubmission } from '../shared/HomeworkUpload'
 import { type HistoryEntry, HistoryPanel } from '../shared/HistoryPanel'
 
-const BOARD_SIZE = 3000
-
 export function LessonPage({
   lessonId,
   lessonTitle,
@@ -112,7 +110,7 @@ export function LessonPage({
   const [showFlashcards, setShowFlashcards] = useState(false)
   const [showEndSummary, setShowEndSummary] = useState(false)
   const [showHistoryPanel, setShowHistoryPanel] = useState(false)
-  const [historyEntries, setHistoryEntries] = useState<HistoryEntry[]>([])
+  const [historyEntries] = useState<HistoryEntry[]>([])
   const [historyIndex, setHistoryIndex] = useState(-1)
   const [dueCards, setDueCards] = useState(() => getDueCardCount())
   const [homeworkSubmissions, setHomeworkSubmissions] = useState<HomeworkSubmission[]>([])

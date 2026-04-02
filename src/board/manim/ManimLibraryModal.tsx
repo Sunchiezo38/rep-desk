@@ -52,27 +52,29 @@ export function ManimLibraryModal({
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50" onClick={onClose}>
-      <div className="max-h-[85vh] w-[680px] overflow-y-auto rounded-xl bg-white p-6 shadow-2xl" onClick={e => e.stopPropagation()}>
+      <div className="max-h-[85vh] w-[680px] overflow-y-auto rounded-xl p-6 shadow-2xl" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }} onClick={e => e.stopPropagation()}>
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-gray-800">Manim Анимации</h2>
-          <button className="text-gray-400 hover:text-gray-600" onClick={onClose}>&times;</button>
+          <h2 className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>Manim Анимации</h2>
+          <button className="hover:opacity-70" style={{ color: 'var(--text-muted)' }} onClick={onClose}>&times;</button>
         </div>
 
         {/* Tabs */}
         <div className="mb-4 flex gap-2">
-          <button className={`rounded px-4 py-1.5 text-sm ${tab === 'library' ? 'bg-blue-500 text-white' : 'bg-gray-100 text-gray-600'}`}
+          <button className={`rounded px-4 py-1.5 text-sm ${tab === 'library' ? 'bg-blue-500 text-white' : 'hover:bg-[var(--bg-hover)]'}`}
+            style={tab !== 'library' ? { backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)' } : undefined}
             onClick={() => setTab('library')}>Готовые анимации</button>
-          <button className={`rounded px-4 py-1.5 text-sm ${tab === 'custom' ? 'bg-blue-500 text-white' : 'bg-gray-100 text-gray-600'}`}
+          <button className={`rounded px-4 py-1.5 text-sm ${tab === 'custom' ? 'bg-blue-500 text-white' : 'hover:bg-[var(--bg-hover)]'}`}
+            style={tab !== 'custom' ? { backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)' } : undefined}
             onClick={() => setTab('custom')}>Своя формула</button>
         </div>
 
         {tab === 'library' && (
           <div className="grid grid-cols-2 gap-3">
             {scenes.map(scene => (
-              <div key={scene.id} className="rounded-lg border p-3 transition hover:border-blue-400 hover:shadow-md">
+              <div key={scene.id} className="rounded-lg border p-3 transition hover:border-blue-400 hover:shadow-md" style={{ borderColor: 'var(--border)' }}>
                 <div className="mb-1 text-2xl">{scene.icon}</div>
-                <div className="text-sm font-medium text-gray-800">{scene.title}</div>
-                <div className="mb-2 text-xs text-gray-500">{scene.description}</div>
+                <div className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>{scene.title}</div>
+                <div className="mb-2 text-xs" style={{ color: 'var(--text-muted)' }}>{scene.description}</div>
 
                 {results[scene.id] ? (
                   <div>
@@ -98,7 +100,7 @@ export function ManimLibraryModal({
 
         {tab === 'custom' && (
           <div className="space-y-3">
-            <p className="text-sm text-gray-600">LaTeX формулы (каждая на новой строке):</p>
+            <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>LaTeX формулы (каждая на новой строке):</p>
             <textarea
               className="h-32 w-full rounded-lg border-0 bg-gray-900 p-3 font-mono text-sm text-green-400 focus:ring-2 focus:ring-blue-400"
               placeholder={"x^2 + 5x + 6 = 0\nD = 25 - 24 = 1\nx_1 = -2, x_2 = -3"}
@@ -107,9 +109,10 @@ export function ManimLibraryModal({
               onKeyDown={e => e.stopPropagation()}
             />
             <div className="flex items-center gap-2">
-              <span className="text-xs text-gray-500">Анимация:</span>
+              <span className="text-xs" style={{ color: 'var(--text-muted)' }}>Анимация:</span>
               <select value={animType} onChange={e => setAnimType(e.target.value)}
-                className="rounded border px-2 py-1 text-sm">
+                className="rounded border px-2 py-1 text-sm"
+                style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)' }}>
                 <option value="write">Написание</option>
                 <option value="fadein">Появление</option>
                 <option value="grow">Из центра</option>

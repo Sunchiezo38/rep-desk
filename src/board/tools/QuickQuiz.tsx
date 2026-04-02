@@ -165,21 +165,22 @@ export function QuizAnswerModal({
 
   return (
     <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50">
-      <div className="w-[400px] rounded-xl bg-white p-6 shadow-2xl">
+      <div className="w-[400px] rounded-xl p-6 shadow-2xl" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}>
         <h3 className="mb-1 text-sm font-medium text-blue-600">Вопрос от преподавателя</h3>
-        <p className="mb-4 text-base font-semibold text-gray-800">{quiz.question}</p>
+        <p className="mb-4 text-base font-semibold" style={{ color: 'var(--text-primary)' }}>{quiz.question}</p>
 
         {quiz.type === 'yesno' ? (
           <div className="mb-4 flex gap-2">
-            <button className="flex-1 rounded border py-2 text-sm hover:bg-green-50" onClick={() => onAnswer('Да')}>Да</button>
-            <button className="flex-1 rounded border py-2 text-sm hover:bg-red-50" onClick={() => onAnswer('Нет')}>Нет</button>
+            <button className="flex-1 rounded border py-2 text-sm hover:bg-green-50" style={{ borderColor: 'var(--border)', color: 'var(--text-primary)' }} onClick={() => onAnswer('Да')}>Да</button>
+            <button className="flex-1 rounded border py-2 text-sm hover:bg-red-50" style={{ borderColor: 'var(--border)', color: 'var(--text-primary)' }} onClick={() => onAnswer('Нет')}>Нет</button>
           </div>
         ) : quiz.type === 'choice' && quiz.options ? (
           <div className="mb-4 space-y-1">
             {quiz.options.map((opt, i) => (
               <button
                 key={i}
-                className={`w-full rounded border py-2 text-left px-3 text-sm ${answer === String(i) ? 'border-blue-400 bg-blue-50' : 'hover:bg-gray-50'}`}
+                className={`w-full rounded border py-2 text-left px-3 text-sm ${answer === String(i) ? 'border-blue-400 bg-blue-50' : 'hover:bg-[var(--bg-hover)]'}`}
+                style={answer !== String(i) ? { borderColor: 'var(--border)', color: 'var(--text-primary)' } : undefined}
                 onClick={() => setAnswer(String(i))}
               >
                 {opt}
@@ -188,7 +189,8 @@ export function QuizAnswerModal({
           </div>
         ) : (
           <input
-            className="mb-4 w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-blue-400 focus:outline-none"
+            className="mb-4 w-full rounded border px-3 py-2 text-sm focus:border-blue-400 focus:outline-none"
+            style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)' }}
             value={answer}
             onChange={e => setAnswer(e.target.value)}
             placeholder="Ваш ответ..."
@@ -201,7 +203,7 @@ export function QuizAnswerModal({
         )}
 
         <div className="flex items-center justify-between">
-          <span className="text-xs tabular-nums text-gray-400">{min}:{sec}</span>
+          <span className="text-xs tabular-nums" style={{ color: 'var(--text-muted)' }}>{min}:{sec}</span>
           {quiz.type !== 'yesno' && (
             <button
               className="rounded bg-blue-500 px-6 py-2 text-sm font-medium text-white hover:bg-blue-600 disabled:opacity-40"
@@ -222,8 +224,8 @@ export function QuizAnswerModal({
 export function QuizResultToast({ quiz, answer }: { quiz: QuizQuestion; answer: string }) {
   const isCorrect = quiz.correctAnswer !== undefined && answer === quiz.correctAnswer
   return (
-    <div className="fixed top-16 right-4 z-[200] w-72 rounded-lg bg-white p-4 shadow-lg border">
-      <p className="text-sm font-medium text-gray-700">Ответ ученика: <strong>{answer}</strong></p>
+    <div className="fixed top-16 right-4 z-[200] w-72 rounded-lg border p-4 shadow-lg" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-card)' }}>
+      <p className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>Ответ ученика: <strong>{answer}</strong></p>
       {quiz.correctAnswer !== undefined && (
         <p className={`mt-1 text-xs font-medium ${isCorrect ? 'text-green-600' : 'text-red-500'}`}>
           {isCorrect ? '✓ Правильно' : `✗ Неправильно (верно: ${quiz.correctAnswer})`}

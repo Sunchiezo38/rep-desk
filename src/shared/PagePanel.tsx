@@ -121,8 +121,8 @@ export const PagePanel = React.memo(function PagePanel({
                     key={bg.color}
                     title={bg.label}
                     className="w-5 h-5 rounded border hover:ring-2 hover:ring-blue-400"
-                    style={{ borderColor: 'var(--border)' }}
                     style={{
+                      borderColor: 'var(--border)',
                       backgroundColor: bg.color,
                       outline: page.pageBackgroundColor === bg.color || (!page.pageBackgroundColor && bg.color === '#ffffff') ? '2px solid #3b82f6' : 'none',
                       outlineOffset: 1,
