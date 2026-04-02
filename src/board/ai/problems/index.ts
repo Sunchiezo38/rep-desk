@@ -26,4 +26,5 @@ export const PROBLEM_TOPICS: ProblemTopic[] = [
   { id: 'logarithms', name: 'Логарифмы', generate: gen.generateLogarithms },
   { id: 'sequences', name: 'Последовательности', generate: gen.generateSequences },
   { id: 'probability', name: 'Вероятность', generate: gen.generateProbability },
+  { id: 'combinatorics', name: 'Комбинаторика', generate: gen.generateCombinatorics },
 ]

@@ -1,5 +1,5 @@
 export interface SolveResult {
-  type: 'linear' | 'quadratic' | 'expression' | 'system'
+  type: 'linear' | 'quadratic' | 'expression' | 'system' | 'inequality'
   steps: string[]
   answer: string
 }
@@ -98,6 +98,119 @@ function solveLinear(a: number, b: number): SolveResult {
 
 function round(n: number): string {
   return Number.isInteger(n) ? String(n) : n.toFixed(4).replace(/0+$/, '').replace(/\.$/, '')
+}
+
+export function solveQuadraticInequality(input: string): SolveResult {
+  const trimmed = input.replace(/\s+/g, '')
+
+  // Match patterns like: ax^2+bx+c>0, 2x^2-3x+1<=0, -x^2+4>=0
+  const m = trimmed.match(
+    /^([+-]?\d*\.?\d*)x[\^²]2?([+-]\d*\.?\d*)?x([+-]\d*\.?\d*)(>=|<=|>|<)0$/,
+  )
+  if (!m) {
+    // Try pattern without x-term: ax^2+c>0
+    const m2 = trimmed.match(
+      /^([+-]?\d*\.?\d*)x[\^²]2?([+-]\d*\.?\d*)(>=|<=|>|<)0$/,
+    )
+    if (m2) {
+      const a = parseCoeff(m2[1]) || 1
+      const c = parseCoeff(m2[2])
+      const sign = m2[3] as '>' | '<' | '>=' | '<='
+      return solveQuadIneq(a, 0, c, sign)
+    }
+    return { type: 'inequality', steps: ['Не удалось разобрать неравенство'], answer: '?' }
+  }
+
+  const a = parseCoeff(m[1]) || 1
+  const b = parseCoeff(m[2]) || 0
+  const c = parseCoeff(m[3])
+  const sign = m[4] as '>' | '<' | '>=' | '<='
+
+  return solveQuadIneq(a, b, c, sign)
+}
+
+function solveQuadIneq(
+  a: number,
+  b: number,
+  c: number,
+  sign: '>' | '<' | '>=' | '<=',
+): SolveResult {
+  const steps: string[] = []
+  steps.push(`${a}x² + ${b}x + ${c} ${sign} 0`)
+
+  const D = b * b - 4 * a * c
+  steps.push(`D = ${b}² − 4·${a}·${c} = ${D}`)
+
+  const strict = sign === '>' || sign === '<'
+  const wantPositive = sign === '>' || sign === '>='
+
+  if (D < 0) {
+    // No real roots — sign of the quadratic equals sign of a everywhere
+    steps.push('D < 0 → действительных корней нет')
+    const alwaysPositive = a > 0
+    if ((wantPositive && alwaysPositive) || (!wantPositive && !alwaysPositive)) {
+      steps.push('Выражение всегда имеет нужный знак')
+      return { type: 'inequality', steps, answer: 'x ∈ (-∞, +∞)' }
+    } else {
+      steps.push('Выражение никогда не принимает нужный знак')
+      return { type: 'inequality', steps, answer: '∅ (нет решений)' }
+    }
+  }
+
+  if (D === 0) {
+    const x0 = -b / (2 * a)
+    steps.push(`D = 0, x₀ = ${round(x0)}`)
+    // Quadratic touches zero at x0, has sign of a everywhere else
+    const alwaysPositive = a > 0
+    if (wantPositive && alwaysPositive) {
+      const answer = strict
+        ? `x ∈ (-∞, ${round(x0)}) ∪ (${round(x0)}, +∞)`
+        : 'x ∈ (-∞, +∞)'
+      steps.push(strict ? `Выражение = 0 только при x = ${round(x0)}` : 'Выражение ≥ 0 всюду')
+      return { type: 'inequality', steps, answer }
+    }
+    if (!wantPositive && !alwaysPositive) {
+      const answer = strict
+        ? `x ∈ (-∞, ${round(x0)}) ∪ (${round(x0)}, +∞)`
+        : 'x ∈ (-∞, +∞)'
+      steps.push(strict ? `Выражение = 0 только при x = ${round(x0)}` : 'Выражение ≤ 0 всюду')
+      return { type: 'inequality', steps, answer }
+    }
+    if (!wantPositive && alwaysPositive) {
+      const answer = strict ? '∅ (нет решений)' : `x = ${round(x0)}`
+      steps.push(strict ? 'Выражение > 0 всюду, кроме x₀' : `Выражение = 0 только при x = ${round(x0)}`)
+      return { type: 'inequality', steps, answer }
+    }
+    // wantPositive && !alwaysPositive
+    const answer = strict ? '∅ (нет решений)' : `x = ${round(x0)}`
+    steps.push(strict ? 'Выражение < 0 всюду, кроме x₀' : `Выражение = 0 только при x = ${round(x0)}`)
+    return { type: 'inequality', steps, answer }
+  }
+
+  // D > 0: two distinct roots
+  let x1 = (-b - Math.sqrt(D)) / (2 * a)
+  let x2 = (-b + Math.sqrt(D)) / (2 * a)
+  if (x1 > x2) [x1, x2] = [x2, x1]
+
+  steps.push(`x₁ = ${round(x1)}, x₂ = ${round(x2)}`)
+  steps.push(`Парабола ветвями ${a > 0 ? 'вверх (a > 0)' : 'вниз (a < 0)'}`)
+
+  const openL = strict ? '(' : '['
+  const closeR = strict ? ')' : ']'
+
+  // a > 0: positive outside roots, negative inside
+  // a < 0: positive inside roots, negative outside
+  if ((wantPositive && a > 0) || (!wantPositive && a < 0)) {
+    // Outside roots
+    const answer = `x ∈ ${strict ? '(' : '('}−∞, ${round(x1)}${strict ? ')' : ']'} ∪ ${strict ? '(' : '['}${round(x2)}, +∞${strict ? ')' : ')'}`
+    steps.push(`Решение: вне корней`)
+    return { type: 'inequality', steps, answer }
+  } else {
+    // Inside roots
+    const answer = `x ∈ ${openL}${round(x1)}, ${round(x2)}${closeR}`
+    steps.push(`Решение: между корнями`)
+    return { type: 'inequality', steps, answer }
+  }
 }
 
 /**

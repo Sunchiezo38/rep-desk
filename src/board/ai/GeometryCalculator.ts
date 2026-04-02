@@ -20,6 +20,11 @@ export const SHAPES: ShapeConfig[] = [
   { id: 'sphere', name: 'Шар', params: [{ key: 'r', label: 'Радиус r' }] },
   { id: 'cylinder', name: 'Цилиндр', params: [{ key: 'r', label: 'Радиус r' }, { key: 'h', label: 'Высота h' }] },
   { id: 'cone', name: 'Конус', params: [{ key: 'r', label: 'Радиус r' }, { key: 'h', label: 'Высота h' }] },
+  { id: 'hexagon', name: 'Правильный шестиугольник', params: [{ key: 'a', label: 'Сторона a' }] },
+  { id: 'sector', name: 'Сектор', params: [{ key: 'r', label: 'Радиус r' }, { key: 'angle', label: 'Угол (градусы)' }] },
+  { id: 'segment', name: 'Сегмент', params: [{ key: 'r', label: 'Радиус r' }, { key: 'angle', label: 'Угол (градусы)' }] },
+  { id: 'truncated_cone', name: 'Усечённый конус', params: [{ key: 'R', label: 'Радиус R (большой)' }, { key: 'r', label: 'Радиус r (малый)' }, { key: 'h', label: 'Высота h' }] },
+  { id: 'regular_pyramid', name: 'Правильная пирамида', params: [{ key: 'a', label: 'Сторона основания a' }, { key: 'n', label: 'Число сторон n' }, { key: 'h', label: 'Высота h' }] },
 ]
 
 function round4(n: number): number {
@@ -170,6 +175,72 @@ export function calculateGeometry(shapeId: string, params: Record<string, number
           { name: 'Объём', formula: 'V = \\frac{\\pi r^2 h}{3}', value: r(V) },
           { name: 'Образующая', formula: 'l = \\sqrt{r^2 + h^2}', value: r(l) },
           { name: 'Боковая поверхность', formula: 'S_{\\text{бок}} = \\pi r l', value: r(Sside) },
+        ],
+      }
+    }
+
+    case 'hexagon': {
+      const a = params.a
+      const S = (3 * Math.sqrt(3) / 2) * a * a
+      const P = 6 * a
+      return {
+        shape: shape.name,
+        results: [
+          { name: 'Площадь', formula: 'S = \\frac{3\\sqrt{3}}{2}\\,a^2', value: r(S) },
+          { name: 'Периметр', formula: 'P = 6a', value: r(P) },
+        ],
+      }
+    }
+
+    case 'sector': {
+      const { r: rVal, angle } = params
+      const S = Math.PI * rVal * rVal * angle / 360
+      const arc = 2 * Math.PI * rVal * angle / 360
+      return {
+        shape: shape.name,
+        results: [
+          { name: 'Площадь', formula: 'S = \\frac{\\pi r^2 \\cdot \\alpha}{360°}', value: r(S) },
+          { name: 'Длина дуги', formula: 'l = \\frac{2\\pi r \\cdot \\alpha}{360°}', value: r(arc) },
+        ],
+      }
+    }
+
+    case 'segment': {
+      const { r: rVal, angle } = params
+      const angleRad = (angle * Math.PI) / 180
+      const S = (rVal * rVal / 2) * (angleRad - Math.sin(angleRad))
+      return {
+        shape: shape.name,
+        results: [
+          { name: 'Площадь', formula: 'S = \\frac{r^2}{2}(\\alpha_{\\text{рад}} - \\sin\\alpha)', value: r(S) },
+        ],
+      }
+    }
+
+    case 'truncated_cone': {
+      const { R: bigR, r: smallR, h } = params
+      const V = (Math.PI * h / 3) * (bigR * bigR + bigR * smallR + smallR * smallR)
+      const l = Math.sqrt(h * h + (bigR - smallR) * (bigR - smallR))
+      const Sside = Math.PI * (bigR + smallR) * l
+      return {
+        shape: shape.name,
+        results: [
+          { name: 'Объём', formula: 'V = \\frac{\\pi h}{3}(R^2 + Rr + r^2)', value: r(V) },
+          { name: 'Образующая', formula: 'l = \\sqrt{h^2 + (R - r)^2}', value: r(l) },
+          { name: 'Боковая поверхность', formula: 'S_{\\text{бок}} = \\pi(R + r)l', value: r(Sside) },
+        ],
+      }
+    }
+
+    case 'regular_pyramid': {
+      const { a, n, h } = params
+      const Sbase = (n * a * a) / (4 * Math.tan(Math.PI / n))
+      const V = (Sbase * h) / 3
+      return {
+        shape: shape.name,
+        results: [
+          { name: 'Площадь основания', formula: 'S_{\\text{осн}} = \\frac{n \\cdot a^2}{4\\,\\tan(\\pi/n)}', value: r(Sbase) },
+          { name: 'Объём', formula: 'V = \\frac{S_{\\text{осн}} \\cdot h}{3}', value: r(V) },
         ],
       }
     }

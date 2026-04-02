@@ -144,3 +144,86 @@ export function generateProbability(d: number): Problem {
     answer: `$P = \\frac{${favorable}}{${total}}$`,
   }
 }
+
+// ── Combinatorics ──
+function factorial(n: number): number {
+  let result = 1
+  for (let i = 2; i <= n; i++) result *= i
+  return result
+}
+
+function combinations(n: number, k: number): number {
+  return factorial(n) / (factorial(k) * factorial(n - k))
+}
+
+function arrangements(n: number, k: number): number {
+  return factorial(n) / factorial(n - k)
+}
+
+export function generateCombinatorics(d: number): Problem {
+  switch (d) {
+    case 1: {
+      // Permutations P(n) = n!
+      const n = randomInt(4, 7)
+      const ans = factorial(n)
+      return {
+        topic: 'Комбинаторика', difficulty: d,
+        problem: `Сколькими способами можно расставить ${n} книг на полке?`,
+        steps: [`$P(${n}) = ${n}!$`, `$= ${ans}$`],
+        answer: `$${ans}$`,
+      }
+    }
+    case 2: {
+      // Arrangements A(n,k)
+      const n = randomInt(5, 9), k = randomInt(2, Math.min(4, n))
+      const ans = arrangements(n, k)
+      return {
+        topic: 'Комбинаторика', difficulty: d,
+        problem: `Сколькими способами можно выбрать и расставить ${k} из ${n} предметов?`,
+        steps: [`$A(${n},${k}) = \\frac{${n}!}{(${n}-${k})!} = \\frac{${n}!}{${n - k}!}$`, `$= ${ans}$`],
+        answer: `$${ans}$`,
+      }
+    }
+    case 3: {
+      // Combinations C(n,k)
+      const n = randomInt(5, 10), k = randomInt(2, Math.min(4, n))
+      const ans = combinations(n, k)
+      return {
+        topic: 'Комбинаторика', difficulty: d,
+        problem: `Сколькими способами можно выбрать ${k} из ${n} элементов?`,
+        steps: [`$C(${n},${k}) = \\frac{${n}!}{${k}!\\cdot${n - k}!}$`, `$= ${ans}$`],
+        answer: `$${ans}$`,
+      }
+    }
+    case 4: {
+      // Binomial coefficient problem
+      const n = randomInt(4, 8), k = randomInt(1, Math.min(3, n))
+      const coeff = combinations(n, k)
+      return {
+        topic: 'Комбинаторика', difficulty: d,
+        problem: `Найдите коэффициент при $x^{${k}}$ в разложении $(1+x)^{${n}}$`,
+        steps: [`По формуле бинома: $\\binom{${n}}{${k}} = C(${n},${k})$`, `$= ${coeff}$`],
+        answer: `$${coeff}$`,
+      }
+    }
+    default: {
+      // d=5: Probability with combinatorics
+      const total = randomInt(8, 15), choose = randomInt(3, Math.min(5, total))
+      const favorable = randomInt(3, Math.min(total - 1, 7))
+      const chooseF = Math.min(choose, favorable)
+      const cFav = combinations(favorable, chooseF)
+      const cRest = combinations(total - favorable, choose - chooseF)
+      const cTotal = combinations(total, choose)
+      return {
+        topic: 'Комбинаторика', difficulty: d,
+        problem: `Из ${total} предметов (${favorable} особых) выбирают ${choose}. Вероятность, что ровно ${chooseF} — особые?`,
+        steps: [
+          `$P = \\frac{C(${favorable},${chooseF}) \\cdot C(${total - favorable},${choose - chooseF})}{C(${total},${choose})}$`,
+          `$= \\frac{${cFav} \\cdot ${cRest}}{${cTotal}}$`,
+          `$= \\frac{${cFav * cRest}}{${cTotal}}$`,
+        ],
+        answer: `$\\frac{${cFav * cRest}}{${cTotal}}$`,
+      }
+    }
+  }
+}
