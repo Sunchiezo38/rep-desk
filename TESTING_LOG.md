@@ -1,12 +1,12 @@
 # Rep Desk — Полная инвентаризация проекта
 
-**Дата:** 2026-04-02 (deep polish final)  
-**Файлов:** 189 (150 TS/TSX + 38 Python + 1 YAML)  
-**Строк кода:** 22 029 (21 719 frontend + 1 209 backend + 101 CSS)  
-**Тестов:** 200 (11 тест-файлов)  
+**Дата:** 2026-04-02 (overnight build final)  
+**Файлов:** 190 (151 TS/TSX + 38 Python + 1 YAML)  
+**Строк кода:** 24 063 (22 753 frontend + 1 209 backend + 101 CSS)  
+**Тестов:** 224 (12 тест-файлов)  
 **Build:** ✅ pass (3s, 872KB gzip total)  
 **TSC:** ✅ pass (0 errors)  
-**Vitest:** ✅ 200/200 pass (1.4s)  
+**Vitest:** ✅ 224/224 pass (1.5s)  
 **CI:** ✅ GitHub Actions (tsc + build + vitest)  
 **Ctrl+K:** ✅ Command Palette connected (41 commands)  
 
@@ -430,8 +430,9 @@ FastAPI backend в `backend/app/`. Требует: PostgreSQL, Redis, OpenAI API
 | 9 | `SmartBoard.test.ts` | 16 | ✅ | BoardAnalyzer, SmartConspectus, HomeworkGenerator, NotificationSystem |
 | 10 | `smoke-final.test.ts` | 13 | ✅ | Integration: BoardState, Analyzer, Problems, Math, Geometry, Units, Templates, Achievements |
 | 11 | `DeepPolish.test.ts` | 15 | ✅ | FlowchartBlock, Connector, StickyNote, Notebook, Ruler, safeParse, Serialize roundtrip |
+| 12 | `Phase3.test.ts` | 19 | ✅ | Inequality solver, 15 geometry shapes, combinatorics, quality score, Table/VoiceNote/Frame CRUD |
 
-**Итого: 200 тестов, все проходят.**
+**Итого: 224 теста, все проходят.**
 
 ---
 
