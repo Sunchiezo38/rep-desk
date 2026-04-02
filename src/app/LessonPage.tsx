@@ -827,6 +827,10 @@ export function LessonPage({
             boardState.setGridType(id, types[(idx + 1) % types.length])
             bump()
           }}
+          onReorder={(from, to) => {
+            boardState.reorderPages(from, to)
+            bump()
+          }}
         />
       </div>
 

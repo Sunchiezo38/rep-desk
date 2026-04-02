@@ -321,6 +321,13 @@ export class BoardState {
     this.history.set(pageId, { undoStack: [], redoStack: [] })
   }
 
+  reorderPages(fromIndex: number, toIndex: number): void {
+    if (fromIndex < 0 || fromIndex >= this.pages.length || toIndex < 0 || toIndex >= this.pages.length || fromIndex === toIndex) return
+    const [page] = this.pages.splice(fromIndex, 1)
+    this.pages.splice(toIndex, 0, page)
+    this.pages.forEach((p, i) => { p.pageNumber = i + 1 })
+  }
+
   deletePage(pageId: string): boolean {
     if (this.pages.length <= 1) return false
     this.pages = this.pages.filter(p => p.id !== pageId)

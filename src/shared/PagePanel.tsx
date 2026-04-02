@@ -10,6 +10,7 @@ interface PagePanelProps {
   onClear?: (id: string) => void
   onDelete?: (id: string) => void
   onToggleGrid?: (id: string) => void
+  onReorder?: (fromIndex: number, toIndex: number) => void
 }
 
 export const PagePanel = React.memo(function PagePanel({
@@ -21,9 +22,12 @@ export const PagePanel = React.memo(function PagePanel({
   onClear,
   onDelete,
   onToggleGrid,
+  onReorder,
 }: PagePanelProps) {
   const [contextMenu, setContextMenu] = useState<{ pageId: string; x: number; y: number } | null>(null)
   const menuRef = useRef<HTMLDivElement>(null)
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null)
+  const dragFromIndex = useRef<number | null>(null)
 
   useEffect(() => {
     if (!contextMenu) return
@@ -40,28 +44,46 @@ export const PagePanel = React.memo(function PagePanel({
 
   return (
     <div className="relative flex h-18 items-center gap-2 overflow-x-auto px-3" style={{ borderTop: '1px solid var(--border)', backgroundColor: 'var(--bg-page-panel)' }}>
-      {pages.map(p => {
+      {pages.map((p, idx) => {
         const hasContent = p.strokes.length > 0 || p.texts.length > 0 || p.latexObjects.length > 0 || p.shapes.length > 0 || p.images.length > 0
         return (
-          <button
-            key={p.id}
-            className={`relative flex h-11 w-20 shrink-0 flex-col items-center justify-center rounded border text-xs transition-colors ${
-              p.id === currentPageId
-                ? 'border-blue-400 bg-blue-50 font-medium text-blue-700'
-                : 'bg-gray-50 hover:bg-gray-100'
-            }`}
-            style={{ borderColor: p.id === currentPageId ? undefined : 'var(--border)', color: p.id === currentPageId ? undefined : 'var(--text-secondary)' }}
-            onClick={() => onPageSelect(p.id)}
-            onContextMenu={e => {
+          <div key={p.id} className="relative shrink-0" style={{ display: 'inline-flex' }}
+            onDragOver={e => { e.preventDefault(); setDragOverIndex(idx) }}
+            onDragLeave={() => setDragOverIndex(null)}
+            onDrop={e => {
               e.preventDefault()
-              setContextMenu({ pageId: p.id, x: e.clientX, y: e.clientY })
+              setDragOverIndex(null)
+              if (dragFromIndex.current !== null && dragFromIndex.current !== idx) {
+                onReorder?.(dragFromIndex.current, idx)
+              }
+              dragFromIndex.current = null
             }}
           >
-            {p.pageNumber}
-            {hasContent && (
-              <span className="absolute bottom-1 h-1.5 w-1.5 rounded-full bg-blue-400" />
+            {dragOverIndex === idx && (
+              <div style={{ position: 'absolute', left: -2, top: 4, bottom: 4, width: 3, background: '#3b82f6', borderRadius: 2, zIndex: 10 }} />
             )}
-          </button>
+            <button
+              draggable
+              onDragStart={() => { dragFromIndex.current = idx }}
+              onDragEnd={() => { dragFromIndex.current = null; setDragOverIndex(null) }}
+              className={`relative flex h-11 w-20 shrink-0 flex-col items-center justify-center rounded border text-xs transition-colors ${
+                p.id === currentPageId
+                  ? 'border-blue-400 bg-blue-50 font-medium text-blue-700'
+                  : 'bg-gray-50 hover:bg-gray-100'
+              }`}
+              style={{ borderColor: p.id === currentPageId ? undefined : 'var(--border)', color: p.id === currentPageId ? undefined : 'var(--text-secondary)' }}
+              onClick={() => onPageSelect(p.id)}
+              onContextMenu={e => {
+                e.preventDefault()
+                setContextMenu({ pageId: p.id, x: e.clientX, y: e.clientY })
+              }}
+            >
+              {p.pageNumber}
+              {hasContent && (
+                <span className="absolute bottom-1 h-1.5 w-1.5 rounded-full bg-blue-400" />
+              )}
+            </button>
+          </div>
         )
       })}
       {pages.length < 50 && (
