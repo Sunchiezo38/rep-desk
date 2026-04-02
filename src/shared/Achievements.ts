@@ -1,3 +1,5 @@
+import { safeParse } from './safeParse'
+
 export interface Achievement {
   id: string
   name: string
@@ -63,7 +65,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 const STORAGE_KEY = 'achievements_unlocked'
 
 export function getUnlocked(): Set<string> {
-  try { return new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]')) } catch { return new Set() }
+  return new Set(safeParse(localStorage.getItem(STORAGE_KEY), [] as string[]))
 }
 
 export function checkAchievements(stats: AchievementStats): Achievement[] {

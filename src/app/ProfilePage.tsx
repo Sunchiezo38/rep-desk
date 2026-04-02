@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { showToast } from '../shared/Toast'
+import { safeParse } from '../shared/safeParse'
 
 export interface TeacherProfile {
   name: string
@@ -12,11 +13,8 @@ export interface TeacherProfile {
 const STORAGE_KEY = 'teacher_profile'
 
 export function loadProfile(): TeacherProfile {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (raw) return JSON.parse(raw)
-  } catch { /* ignore */ }
-  return { name: '', specialization: '', contact: '', brandColor: '#3b82f6', logoDataUrl: '' }
+  const raw = localStorage.getItem(STORAGE_KEY)
+  return safeParse(raw, null) ?? { name: '', specialization: '', contact: '', brandColor: '#3b82f6', logoDataUrl: '' }
 }
 
 function saveProfile(profile: TeacherProfile) {

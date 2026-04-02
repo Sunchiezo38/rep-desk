@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react'
 import type { LessonManager } from './LessonManager'
+import { safeParse } from '../shared/safeParse'
 
 interface SearchResult {
   type: 'lesson' | 'text' | 'formula'
@@ -25,11 +26,11 @@ export function SearchPage({ lessonManager, onBack, onOpenLesson }: {
         found.push({ type: 'lesson', lessonId: lesson.id, title: lesson.title, snippet: `Урок: ${lesson.title}` })
       }
 
-      try {
+      {
         const raw = localStorage.getItem(`board_${lesson.id}`)
-        if (raw) {
-          const data = JSON.parse(raw)
-          for (const page of data.pages ?? []) {
+        const data = safeParse(raw, null)
+        if (data !== null) {
+          for (const page of (data as { pages?: { texts?: { text: string }[]; latexObjects?: { latex: string }[] }[] }).pages ?? []) {
             for (const t of page.texts ?? []) {
               if (t.text.toLowerCase().includes(q)) {
                 found.push({ type: 'text', lessonId: lesson.id, title: lesson.title, snippet: t.text.slice(0, 80) })
@@ -42,7 +43,7 @@ export function SearchPage({ lessonManager, onBack, onOpenLesson }: {
             }
           }
         }
-      } catch { /* ok */ }
+      }
 
       try {
         const notes = localStorage.getItem(`notes_${lesson.id}`)

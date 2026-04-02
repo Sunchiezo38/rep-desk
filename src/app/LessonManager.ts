@@ -1,5 +1,6 @@
 import type { TranscriptResult } from '../services/SttService'
 import type { Conspectus } from '../services/ConspectusService'
+import { safeParse } from '../shared/safeParse'
 
 export interface Student {
   id: string
@@ -46,17 +47,14 @@ export class LessonManager {
   }
 
   private loadFromStorage(): void {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY)
-      if (!raw) return
-      const stored: StoredLesson[] = JSON.parse(raw)
-      this.lessons = stored.map(s => ({
-        ...s,
-        createdAt: new Date(s.createdAt),
-        startedAt: s.startedAt ? new Date(s.startedAt) : undefined,
-        endedAt: s.endedAt ? new Date(s.endedAt) : undefined,
-      }))
-    } catch { /* ignore corrupt data */ }
+    const raw = localStorage.getItem(STORAGE_KEY)
+    const stored = safeParse(raw, [] as StoredLesson[])
+    this.lessons = stored.map(s => ({
+      ...s,
+      createdAt: new Date(s.createdAt),
+      startedAt: s.startedAt ? new Date(s.startedAt) : undefined,
+      endedAt: s.endedAt ? new Date(s.endedAt) : undefined,
+    }))
   }
 
   private saveToStorage(): void {

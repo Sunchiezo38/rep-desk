@@ -1,5 +1,6 @@
 import { useState, useCallback, useRef } from 'react'
 import { LessonManager } from './LessonManager'
+import { safeParse } from '../shared/safeParse'
 import { DashboardPage } from './DashboardPage'
 import { LessonPage } from './LessonPage'
 import { ConspectusPage } from './ConspectusPage'
@@ -142,23 +143,22 @@ function TeacherApp({
         setProcessingMsg('Генерация конспекта из доски...')
         const boardData = localStorage.getItem(`board_${currentLessonId}`)
         let md = `# ${lesson.title || 'Конспект урока'}\n\n**Дата:** ${new Date().toLocaleDateString('ru')}\n\n---\n\n`
-        if (boardData) {
-          try {
-            const { pages } = JSON.parse(boardData)
-            for (const page of pages) {
-              const items = [
-                ...(page.texts || []).map((t: { y: number; text: string; fontSize: number }) => ({ y: t.y, type: 'text', content: t.text, fontSize: t.fontSize })),
-                ...(page.latexObjects || []).map((f: { y: number; latex: string }) => ({ y: f.y, type: 'formula', content: f.latex })),
-              ].sort((a: { y: number }, b: { y: number }) => a.y - b.y)
-              if (items.length === 0) continue
-              md += `## Страница ${page.pageNumber}\n\n`
-              for (const item of items) {
-                if (item.type === 'formula') md += `$$${item.content}$$\n\n`
-                else if (item.fontSize >= 24) md += `### ${item.content}\n\n`
-                else md += `${item.content}\n\n`
-              }
+        const parsedBoardData = safeParse(boardData, { pages: [] as unknown[] })
+        if (parsedBoardData.pages.length > 0) {
+          const { pages } = parsedBoardData
+          for (const page of pages) {
+            const items = [
+              ...(page.texts || []).map((t: { y: number; text: string; fontSize: number }) => ({ y: t.y, type: 'text', content: t.text, fontSize: t.fontSize })),
+              ...(page.latexObjects || []).map((f: { y: number; latex: string }) => ({ y: f.y, type: 'formula', content: f.latex })),
+            ].sort((a: { y: number }, b: { y: number }) => a.y - b.y)
+            if (items.length === 0) continue
+            md += `## Страница ${page.pageNumber}\n\n`
+            for (const item of items) {
+              if (item.type === 'formula') md += `$$${item.content}$$\n\n`
+              else if (item.fontSize >= 24) md += `### ${item.content}\n\n`
+              else md += `${item.content}\n\n`
             }
-          } catch { /* ignore */ }
+          }
         }
         md += `\n---\n*Сгенерировано автоматически — Rep Desk*\n`
         conspectus = { id: crypto.randomUUID(), lessonId: currentLessonId, topic: lesson.title, markdown: md, keyPoints: [], formulas: [], createdAt: new Date() }

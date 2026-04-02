@@ -1,4 +1,5 @@
 import type { BoardState } from '../board/BoardState'
+import { safeParse } from '../shared/safeParse'
 
 export interface ArchiveManifest {
   lessonId: string
@@ -37,8 +38,8 @@ export async function exportLessonArchive(
   // Build a single JSON archive (since we can't use JSZip without installing it)
   const archive = {
     manifest,
-    board: JSON.parse(boardData),
-    replay: JSON.parse(replay),
+    board: safeParse(boardData, {}),
+    replay: safeParse(replay, []),
     notes,
     conspectus,
   }
@@ -56,10 +57,9 @@ export function importLessonArchive(file: File): Promise<{ manifest: ArchiveMani
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
     reader.onload = () => {
-      try {
-        const data = JSON.parse(reader.result as string)
-        resolve(data)
-      } catch { reject(new Error('Invalid archive file')) }
+      const data = safeParse(reader.result as string, null)
+      if (data === null) { reject(new Error('Invalid archive file')); return }
+      resolve(data as { manifest: ArchiveManifest; board: unknown; replay: unknown; notes: string })
     }
     reader.onerror = () => reject(new Error('Failed to read file'))
     reader.readAsText(file)

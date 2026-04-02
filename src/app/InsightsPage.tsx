@@ -4,6 +4,7 @@ import { SVGPieChart } from '../shared/charts/SVGPieChart'
 import { SVGLineChart } from '../shared/charts/SVGLineChart'
 import { LessonManager } from './LessonManager'
 import { loadMetrics } from '../board/analytics/LessonAnalytics'
+import { safeParse } from '../shared/safeParse'
 
 interface BoardPageData {
   strokes: unknown[]
@@ -13,41 +14,31 @@ interface BoardPageData {
 }
 
 function scanBoardData(lessonId: string): { strokes: number; texts: number; latex: number; shapes: number } | null {
-  try {
-    const raw = localStorage.getItem(`board_${lessonId}`)
-    if (!raw) return null
-    const parsed = JSON.parse(raw)
-    const pages: BoardPageData[] = Array.isArray(parsed) ? parsed : parsed.pages ?? []
-    let strokes = 0, texts = 0, latex = 0, shapes = 0
-    for (const p of pages) {
-      strokes += (p.strokes?.length ?? 0)
-      texts += (p.texts?.length ?? 0)
-      latex += (p.latexObjects?.length ?? 0)
-      shapes += (p.shapes?.length ?? 0)
-    }
-    return { strokes, texts, latex, shapes }
-  } catch {
-    return null
+  const raw = localStorage.getItem(`board_${lessonId}`)
+  const parsed = safeParse(raw, null)
+  if (parsed === null) return null
+  const pages: BoardPageData[] = Array.isArray(parsed) ? parsed : (parsed as { pages?: BoardPageData[] }).pages ?? []
+  let strokes = 0, texts = 0, latex = 0, shapes = 0
+  for (const p of pages) {
+    strokes += (p.strokes?.length ?? 0)
+    texts += (p.texts?.length ?? 0)
+    latex += (p.latexObjects?.length ?? 0)
+    shapes += (p.shapes?.length ?? 0)
   }
+  return { strokes, texts, latex, shapes }
 }
 
 function loadTimingData(lessonId: string): number {
   // Try analytics first, then replay data
-  try {
-    const analyticsRaw = localStorage.getItem(`analytics_${lessonId}`)
-    if (analyticsRaw) {
-      const m = JSON.parse(analyticsRaw)
-      if (m.duration_minutes) return m.duration_minutes
-    }
-    const replayRaw = localStorage.getItem(`replay_${lessonId}`)
-    if (replayRaw) {
-      const events = JSON.parse(replayRaw)
-      if (Array.isArray(events) && events.length > 0) {
-        const lastTimestamp = events[events.length - 1].timestamp ?? 0
-        return Math.round(lastTimestamp / 60_000)
-      }
-    }
-  } catch { /* ignore */ }
+  const analyticsRaw = localStorage.getItem(`analytics_${lessonId}`)
+  const m = safeParse(analyticsRaw, null) as { duration_minutes?: number } | null
+  if (m?.duration_minutes) return m.duration_minutes
+  const replayRaw = localStorage.getItem(`replay_${lessonId}`)
+  const events = safeParse(replayRaw, null)
+  if (Array.isArray(events) && events.length > 0) {
+    const lastTimestamp = (events[events.length - 1] as { timestamp?: number }).timestamp ?? 0
+    return Math.round(lastTimestamp / 60_000)
+  }
   return 0
 }
 
@@ -134,11 +125,11 @@ function buildTopicsByStudentData(insights: LessonInsight[]): { student: string;
     const student = parts.length > 1 ? parts[parts.length - 1] : (parts[0] || 'Ученик')
 
     // Scan board data for topics
-    try {
+    {
       const raw = localStorage.getItem(`board_${lesson.id}`)
-      if (!raw) continue
-      const parsed = JSON.parse(raw)
-      const pages: BoardPageData[] = Array.isArray(parsed) ? parsed : parsed.pages ?? []
+      const parsed = safeParse(raw, null)
+      if (parsed === null) continue
+      const pages: BoardPageData[] = Array.isArray(parsed) ? parsed : (parsed as { pages?: BoardPageData[] }).pages ?? []
       const allText: string[] = []
       for (const p of pages) {
         for (const t of (p.texts as { text: string }[] || [])) allText.push(t.text || '')
@@ -164,7 +155,7 @@ function buildTopicsByStudentData(insights: LessonInsight[]): { student: string;
           topics.set(topic, (topics.get(topic) || 0) + 1)
         }
       }
-    } catch { /* ignore */ }
+    }
   }
 
   return Array.from(studentMap.entries()).map(([student, topics]) => ({

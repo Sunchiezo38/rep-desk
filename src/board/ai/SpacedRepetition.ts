@@ -1,3 +1,5 @@
+import { safeParse } from '../../shared/safeParse'
+
 export interface FlashCard {
   id: string
   formula: string
@@ -65,9 +67,7 @@ export function saveCards(cards: FlashCard[]): void {
 }
 
 export function loadCards(): FlashCard[] {
-  try {
-    return JSON.parse(localStorage.getItem('flashcards') || '[]')
-  } catch { return [] }
+  return safeParse(localStorage.getItem('flashcards'), [])
 }
 
 export function addFormulaCards(boardState: { getPages: () => { latexObjects: { latex: string }[] }[] }, topic: string): FlashCard[] {

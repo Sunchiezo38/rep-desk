@@ -1,3 +1,5 @@
+import { safeParse } from '../../shared/safeParse'
+
 export type QuizQuestionType = 'number' | 'choice' | 'yesno'
 
 export interface QuizQuestion {
@@ -60,14 +62,13 @@ export function checkAnswer(question: QuizQuestion, answer: string): boolean {
 
 export function saveQuizResults(lessonId: string, session: QuizSession): void {
   const key = `quiz_results_${lessonId}`
-  let existing: QuizSession[]
-  try { existing = JSON.parse(localStorage.getItem(key) || '[]') } catch { existing = [] }
+  const existing = safeParse(localStorage.getItem(key), [] as QuizSession[])
   existing.push(session)
   localStorage.setItem(key, JSON.stringify(existing))
 }
 
 export function loadQuizResults(lessonId: string): QuizSession[] {
-  try { return JSON.parse(localStorage.getItem(`quiz_results_${lessonId}`) || '[]') } catch { return [] }
+  return safeParse(localStorage.getItem(`quiz_results_${lessonId}`), [] as QuizSession[])
 }
 
 export function getQuizStats(sessions: QuizSession[]): { total: number; correct: number; accuracy: number } {

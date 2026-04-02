@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from 'react'
 import katex from 'katex'
 import { PROBLEM_TOPICS, type Problem } from '../board/ai/problems/index'
+import { safeParse } from '../shared/safeParse'
 
 interface PracticeSession {
   topic: string
@@ -176,15 +177,13 @@ export function PracticeMode({ topic, onBack }: { topic?: string; onBack: () => 
       // Session complete - save results
       const results = session.answers
       const key = `practice_${session.topic}_results`
-      try {
-        const prev = JSON.parse(localStorage.getItem(key) || '[]')
-        prev.push({
-          date: new Date().toISOString(),
-          difficulty: session.difficulty,
-          answers: results,
-        })
-        localStorage.setItem(key, JSON.stringify(prev))
-      } catch { /* ignore */ }
+      const prev = safeParse(localStorage.getItem(key), [] as unknown[])
+      prev.push({
+        date: new Date().toISOString(),
+        difficulty: session.difficulty,
+        answers: results,
+      })
+      try { localStorage.setItem(key, JSON.stringify(prev)) } catch { /* ignore */ }
       return
     }
     setSession(prev => prev ? { ...prev, currentIndex: nextIndex } : prev)

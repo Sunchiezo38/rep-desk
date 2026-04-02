@@ -3,14 +3,13 @@ import type Konva from 'konva'
 import { useRef } from 'react'
 import { Board } from '../board/Board'
 import { BoardState } from '../board/BoardState'
+import { safeParse } from '../shared/safeParse'
 
 export function EmbedPage({ lessonId }: { lessonId: string }) {
   const [boardState] = useState(() => {
     const bs = new BoardState()
-    try {
-      const saved = localStorage.getItem(`board_${lessonId}`)
-      if (saved) bs.deserialize(JSON.parse(saved))
-    } catch { /* ignore */ }
+    const saved = safeParse(localStorage.getItem(`board_${lessonId}`), null)
+    if (saved !== null) bs.deserialize(saved)
     return bs
   })
   const stageRef = useRef<Konva.Stage | null>(null)

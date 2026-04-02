@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useCallback, useEffect } from 'react'
 import { api } from '../api/httpClient'
 import { authApi } from '../api/authApi'
+import { safeParse } from '../shared/safeParse'
 
 interface User {
   id: string
@@ -25,9 +26,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const token = localStorage.getItem('access_token')
     const saved = localStorage.getItem('user')
-    if (token && saved) {
+    const user = safeParse(saved, null)
+    if (token && user !== null) {
       api.setToken(token)
-      setUser(JSON.parse(saved))
+      setUser(user as User)
     }
   }, [])
 

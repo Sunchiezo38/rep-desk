@@ -1,3 +1,5 @@
+import { safeParse } from '../../shared/safeParse'
+
 export interface ReplayEvent {
   timestamp: number
   type: string
@@ -84,25 +86,19 @@ export class ReplayRecorder {
   saveSnapshot(lessonId: string, pageNumber: number, dataUrl: string) {
     try {
       const key = `snapshots_${lessonId}`
-      const existing = JSON.parse(localStorage.getItem(key) ?? '[]')
+      const existing = safeParse(localStorage.getItem(key), [] as Array<{ timestamp: number; pageNumber: number; dataUrl: string }>)
       existing.push({ timestamp: this.getElapsed(), pageNumber, dataUrl })
       localStorage.setItem(key, JSON.stringify(existing))
     } catch { /* quota */ }
   }
 
   static loadSnapshots(lessonId: string): Array<{ timestamp: number; pageNumber: number; dataUrl: string }> {
-    try {
-      const raw = localStorage.getItem(`snapshots_${lessonId}`)
-      if (raw) return JSON.parse(raw)
-    } catch { /* ignore */ }
-    return []
+    const raw = localStorage.getItem(`snapshots_${lessonId}`)
+    return safeParse(raw, [] as Array<{ timestamp: number; pageNumber: number; dataUrl: string }>)
   }
 
   static load(lessonId: string): ReplayEvent[] {
-    try {
-      const raw = localStorage.getItem(`replay_${lessonId}`)
-      if (raw) return JSON.parse(raw)
-    } catch { /* ignore */ }
-    return []
+    const raw = localStorage.getItem(`replay_${lessonId}`)
+    return safeParse(raw, [] as ReplayEvent[])
   }
 }

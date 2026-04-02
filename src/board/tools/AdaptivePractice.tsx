@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
+import { safeParse } from '../../shared/safeParse'
 
 interface PracticeQuestion {
   id: string
@@ -26,11 +27,8 @@ interface PracticeStats {
 const STORAGE_KEY = 'practice_results'
 
 function loadStats(): PracticeStats {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (raw) return JSON.parse(raw)
-  } catch { /* ignore */ }
-  return { results: [], currentDifficulty: 1, streak: 0, consecutiveCorrect: 0, consecutiveWrong: 0 }
+  const raw = localStorage.getItem(STORAGE_KEY)
+  return safeParse(raw, null) ?? { results: [], currentDifficulty: 1, streak: 0, consecutiveCorrect: 0, consecutiveWrong: 0 }
 }
 
 function saveStats(stats: PracticeStats) {

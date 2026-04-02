@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import type { BoardState } from '../BoardState'
+import { safeParse } from '../../shared/safeParse'
 
 // SM-2 Algorithm implementation
 interface FlashCard {
@@ -16,11 +17,8 @@ interface FlashCard {
 const CARDS_KEY = 'spaced_repetition_cards'
 
 function loadCards(): FlashCard[] {
-  try {
-    const raw = localStorage.getItem(CARDS_KEY)
-    if (raw) return JSON.parse(raw)
-  } catch { /* ignore */ }
-  return []
+  const raw = localStorage.getItem(CARDS_KEY)
+  return safeParse(raw, [] as FlashCard[])
 }
 
 function saveCards(cards: FlashCard[]) {

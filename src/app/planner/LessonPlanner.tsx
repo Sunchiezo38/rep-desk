@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { safeParse } from '../../shared/safeParse'
 
 export interface LessonPlan {
   id: string
@@ -12,7 +13,7 @@ export interface LessonPlan {
 const STORAGE_KEY = 'lesson_plans'
 
 function loadPlans(): LessonPlan[] {
-  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]') } catch { return [] }
+  return safeParse(localStorage.getItem(STORAGE_KEY), [] as LessonPlan[])
 }
 function savePlans(plans: LessonPlan[]) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(plans))

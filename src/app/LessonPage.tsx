@@ -27,6 +27,7 @@ import { SpacedRepetitionModal, getDueCardCount, autoCreateCards } from '../boar
 import { LessonEndSummary } from '../shared/LessonEndSummary'
 import { HomeworkNotification, type HomeworkSubmission } from '../shared/HomeworkUpload'
 import { type HistoryEntry, HistoryPanel } from '../shared/HistoryPanel'
+import { safeParse } from '../shared/safeParse'
 
 export function LessonPage({
   lessonId,
@@ -50,18 +51,15 @@ export function LessonPage({
   const boardHeight = 3000
   const [boardState] = useState(() => {
     const bs = new BoardState()
-    try {
-      const saved = localStorage.getItem(`board_${lessonId}`)
-      if (saved) bs.deserialize(JSON.parse(saved))
-    } catch {
-      // Try backup
-      try {
-        const backup = localStorage.getItem(`board_backup_${lessonId}`)
-        if (backup) {
-          bs.deserialize(JSON.parse(backup))
-          showToast('Восстановлено из резервной копии', 'success')
-        }
-      } catch { /* ignore */ }
+    const saved = safeParse(localStorage.getItem(`board_${lessonId}`), null)
+    if (saved !== null) {
+      bs.deserialize(saved)
+    } else {
+      const backup = safeParse(localStorage.getItem(`board_backup_${lessonId}`), null)
+      if (backup !== null) {
+        bs.deserialize(backup)
+        showToast('Восстановлено из резервной копии', 'success')
+      }
     }
     return bs
   })

@@ -1,3 +1,5 @@
+import { safeParse } from '../../shared/safeParse'
+
 export type WSStatus = 'connecting' | 'connected' | 'disconnected'
 
 export class WebSocketClient {
@@ -31,11 +33,10 @@ export class WebSocketClient {
     }
 
     this.ws.onmessage = (e) => {
-      try {
-        const data = JSON.parse(e.data)
-        if (data.type === 'pong') return
-        this.onMessage(data)
-      } catch { /* ignore malformed */ }
+      const data = safeParse(e.data, null) as Record<string, unknown> | null
+      if (data === null) return
+      if (data.type === 'pong') return
+      this.onMessage(data)
     }
 
     this.ws.onclose = () => {

@@ -1,5 +1,6 @@
 import { BoardState } from '../BoardState'
 import type { TextObject, LatexObject, ShapeObject, Page } from '../types'
+import { safeParse } from '../../shared/safeParse'
 
 export interface LessonTemplate {
   id: string
@@ -225,8 +226,7 @@ export function createLessonFromTemplate(templateId: string): BoardState {
 // ── custom template persistence ──
 
 export function saveCustomTemplate(name: string, boardData: { pages: Page[] }): void {
-  let templates: unknown[]
-  try { templates = JSON.parse(localStorage.getItem('custom_templates') || '[]') } catch { templates = [] }
+  const templates = safeParse(localStorage.getItem('custom_templates'), [] as unknown[])
   templates.push({
     id: crypto.randomUUID(),
     name,
@@ -237,5 +237,5 @@ export function saveCustomTemplate(name: string, boardData: { pages: Page[] }): 
 }
 
 export function loadCustomTemplates(): { id: string; name: string; data: unknown; createdAt: string }[] {
-  try { return JSON.parse(localStorage.getItem('custom_templates') || '[]') } catch { return [] }
+  return safeParse(localStorage.getItem('custom_templates'), [] as { id: string; name: string; data: unknown; createdAt: string }[])
 }

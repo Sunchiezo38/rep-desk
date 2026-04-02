@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react'
 import type { GridType } from '../board/types'
 import { useTheme } from '../shared/ThemeProvider'
 import { showToast } from '../shared/Toast'
+import { safeParse } from '../shared/safeParse'
 
 interface AppSettings {
   theme: 'light' | 'dark' | 'system'
@@ -10,13 +11,9 @@ interface AppSettings {
 }
 
 function loadSettings(): AppSettings {
-  try {
-    const raw = localStorage.getItem('app_settings')
-    if (raw) {
-      return { theme: 'light', defaultGrid: 'dots', compactToolbar: false, ...JSON.parse(raw) }
-    }
-  } catch { /* ignore */ }
-  return { theme: 'light', defaultGrid: 'dots', compactToolbar: false }
+  const raw = localStorage.getItem('app_settings')
+  const parsed = safeParse(raw, {} as Partial<AppSettings>)
+  return { theme: 'light', defaultGrid: 'dots', compactToolbar: false, ...parsed }
 }
 
 function saveSettings(s: AppSettings): void {
@@ -89,17 +86,17 @@ export function SettingsPage({ onBack }: { onBack: () => void }) {
     if (!file) return
     const reader = new FileReader()
     reader.onload = () => {
-      try {
-        const data = JSON.parse(reader.result as string) as Record<string, string>
-        for (const [key, value] of Object.entries(data)) {
-          if (typeof key === 'string' && typeof value === 'string') {
-            localStorage.setItem(key, value)
-          }
-        }
-        showToast('Данные импортированы. Перезагрузите страницу.', 'success')
-      } catch {
+      const data = safeParse(reader.result as string, {} as Record<string, string>)
+      if (!data || Object.keys(data).length === 0) {
         showToast('Ошибка: неверный формат файла', 'error')
+        return
       }
+      for (const [key, value] of Object.entries(data)) {
+        if (typeof key === 'string' && typeof value === 'string') {
+          localStorage.setItem(key, value)
+        }
+      }
+      showToast('Данные импортированы. Перезагрузите страницу.', 'success')
     }
     reader.readAsText(file)
     // Reset input so same file can be re-imported

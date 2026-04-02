@@ -1,5 +1,6 @@
 import type { ReplayEvent } from '../replay/ReplayRecorder'
 import type { BoardState } from '../BoardState'
+import { safeParse } from '../../shared/safeParse'
 
 export interface LessonMetrics {
   duration_minutes: number
@@ -89,9 +90,6 @@ export function saveMetrics(lessonId: string, metrics: LessonMetrics) {
 }
 
 export function loadMetrics(lessonId: string): LessonMetrics | null {
-  try {
-    const raw = localStorage.getItem(`analytics_${lessonId}`)
-    if (raw) return JSON.parse(raw)
-  } catch { /* ok */ }
-  return null
+  const raw = localStorage.getItem(`analytics_${lessonId}`)
+  return safeParse(raw, null)
 }
