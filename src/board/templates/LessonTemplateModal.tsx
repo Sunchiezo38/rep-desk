@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { LESSON_TEMPLATES, loadCustomTemplates } from './LessonTemplates'
 
 export function LessonTemplateModal({ onClose, onSelect }: {

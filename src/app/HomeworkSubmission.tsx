@@ -10,6 +10,12 @@ export function HomeworkUploadModal({
   onSubmit: (dataUrl: string, comment: string) => void
   onCancel: () => void
 }) {
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') onCancel() }
+    window.addEventListener('keydown', h)
+    return () => window.removeEventListener('keydown', h)
+  }, [onCancel])
+
   const [preview, setPreview] = useState<string | null>(null)
   const [comment, setComment] = useState('')
 
@@ -92,6 +98,12 @@ export function HomeworkReviewModal({
   onRevision: (comment: string) => void
   onClose: () => void
 }) {
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', h)
+    return () => window.removeEventListener('keydown', h)
+  }, [onClose])
+
   const [revisionComment, setRevisionComment] = useState('')
 
   return (
