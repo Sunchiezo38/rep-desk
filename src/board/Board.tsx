@@ -1045,6 +1045,10 @@ export function Board({
         e.target instanceof HTMLTextAreaElement
       )
         return
+      // Prevent browser defaults for our shortcuts
+      if ((e.ctrlKey || e.metaKey) && ['d', 'p'].includes(e.key.toLowerCase())) {
+        e.preventDefault()
+      }
       if (e.key === 'Escape') {
         setSelectedId(null)
         setSelectedIds([])

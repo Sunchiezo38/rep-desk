@@ -590,13 +590,16 @@ export function LessonPage({
       )
         return
 
-      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+      // Prevent browser defaults for our shortcuts
+      if ((e.ctrlKey || e.metaKey) && ['s', 'd', 'k', 'p'].includes(e.key.toLowerCase())) {
         e.preventDefault()
+      }
+
+      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
         setShowCommandPalette(p => !p)
         return
       }
       if ((e.ctrlKey || e.metaKey) && e.key === 's') {
-        e.preventDefault()
         handleManualSave()
         return
       }
