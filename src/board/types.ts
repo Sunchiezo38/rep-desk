@@ -174,6 +174,18 @@ export interface VoiceNote {
   label?: string
 }
 
+export interface TableObject {
+  id: string
+  x: number
+  y: number
+  rows: number
+  cols: number
+  cells: string[][]
+  width: number
+  height: number
+  color: string
+}
+
 export interface Page {
   id: string
   pageNumber: number
@@ -194,5 +206,6 @@ export interface Page {
   stickyNotes: StickyNoteObject[]
   connectors: ConnectorObject[]
   flowchartBlocks: FlowchartBlock[]
+  tables: TableObject[]
   backgroundImage?: string
 }

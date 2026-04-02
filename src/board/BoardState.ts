@@ -1,4 +1,4 @@
-import type { Stroke, TextObject, LatexObject, ShapeObject, GraphObject, AnnotationObject, ImageObject, StickerObject, GifObject, NotebookObject, RulerObject, StickyNoteObject, ConnectorObject, FlowchartBlock, Page } from './types'
+import type { Stroke, TextObject, LatexObject, ShapeObject, GraphObject, AnnotationObject, ImageObject, StickerObject, GifObject, NotebookObject, RulerObject, StickyNoteObject, ConnectorObject, FlowchartBlock, VoiceNote, FrameObject, TableObject, Page } from './types'
 
 interface Action {
   doIt: () => void
@@ -38,6 +38,7 @@ export class BoardState {
       stickyNotes: [],
       connectors: [],
       flowchartBlocks: [],
+      tables: [],
       backgroundImage: undefined,
     }
     this.pages.push(page)
@@ -121,6 +122,7 @@ export class BoardState {
       stickyNotes: [],
       connectors: [],
       flowchartBlocks: [],
+      tables: [],
       backgroundImage: undefined,
     }
     this.pages.push(page)
@@ -277,6 +279,7 @@ export class BoardState {
       stickyNotes: src.stickyNotes.map(s => ({ ...s, id: crypto.randomUUID() })),
       connectors: src.connectors.map(c => ({ ...c, id: crypto.randomUUID() })),
       flowchartBlocks: src.flowchartBlocks.map(b => ({ ...b, id: crypto.randomUUID() })),
+      tables: src.tables.map(t => ({ ...t, id: crypto.randomUUID(), cells: t.cells.map(row => [...row]) })),
       backgroundImage: src.backgroundImage,
     }
     this.pages.push(page)
@@ -303,6 +306,7 @@ export class BoardState {
     page.stickyNotes = []
     page.connectors = []
     page.flowchartBlocks = []
+    page.tables = []
     page.backgroundImage = undefined
     this.history.set(pageId, { undoStack: [], redoStack: [] })
   }
@@ -337,6 +341,7 @@ export class BoardState {
         stickyNotes: p.stickyNotes,
         connectors: p.connectors,
         flowchartBlocks: p.flowchartBlocks,
+        tables: p.tables,
         backgroundImage: p.backgroundImage,
       })),
     }
@@ -363,6 +368,7 @@ export class BoardState {
       stickyNotes: (p as Page).stickyNotes ?? [],
       connectors: (p as Page).connectors ?? [],
       flowchartBlocks: (p as Page).flowchartBlocks ?? [],
+      tables: (p as Page).tables ?? [],
       backgroundImage: (p as Page).backgroundImage,
     }))
     this.history.clear()
@@ -669,5 +675,85 @@ export class BoardState {
   updateFlowchartBlockPosition(pageId: string, id: string, x: number, y: number): void {
     const b = this.getPage(pageId)?.flowchartBlocks.find(b => b.id === id)
     if (b) { b.x = x; b.y = y }
+  }
+
+  // ── Voice Notes ──
+  addVoiceNote(pageId: string, note: VoiceNote, skipUndo = false): void {
+    const page = this.getPage(pageId)
+    if (!page) return
+    page.voiceNotes.push(note)
+    if (!skipUndo) {
+      this.pushAction(pageId, {
+        doIt: () => { page.voiceNotes.push(note) },
+        undoIt: () => { page.voiceNotes = page.voiceNotes.filter(v => v.id !== note.id) },
+      })
+    }
+  }
+
+  removeVoiceNote(pageId: string, id: string): void {
+    const page = this.getPage(pageId)
+    if (!page) return
+    const note = page.voiceNotes.find(v => v.id === id)
+    if (!note) return
+    page.voiceNotes = page.voiceNotes.filter(v => v.id !== id)
+    this.pushAction(pageId, {
+      doIt: () => { page.voiceNotes = page.voiceNotes.filter(v => v.id !== id) },
+      undoIt: () => { page.voiceNotes.push(note) },
+    })
+  }
+
+  // ── Frames ──
+  addFrame(pageId: string, frame: FrameObject, skipUndo = false): void {
+    const page = this.getPage(pageId)
+    if (!page) return
+    page.frames.push(frame)
+    if (!skipUndo) {
+      this.pushAction(pageId, {
+        doIt: () => { page.frames.push(frame) },
+        undoIt: () => { page.frames = page.frames.filter(f => f.id !== frame.id) },
+      })
+    }
+  }
+
+  removeFrame(pageId: string, id: string): void {
+    const page = this.getPage(pageId)
+    if (!page) return
+    const frame = page.frames.find(f => f.id === id)
+    if (!frame) return
+    page.frames = page.frames.filter(f => f.id !== id)
+    this.pushAction(pageId, {
+      doIt: () => { page.frames = page.frames.filter(f => f.id !== id) },
+      undoIt: () => { page.frames.push(frame) },
+    })
+  }
+
+  // ── Tables ──
+  addTable(pageId: string, table: TableObject, skipUndo = false): void {
+    const page = this.getPage(pageId)
+    if (!page) return
+    page.tables.push(table)
+    if (!skipUndo) {
+      this.pushAction(pageId, {
+        doIt: () => { page.tables.push(table) },
+        undoIt: () => { page.tables = page.tables.filter(t => t.id !== table.id) },
+      })
+    }
+  }
+
+  removeTable(pageId: string, id: string): void {
+    const page = this.getPage(pageId)
+    if (!page) return
+    const table = page.tables.find(t => t.id === id)
+    if (!table) return
+    page.tables = page.tables.filter(t => t.id !== id)
+    this.pushAction(pageId, {
+      doIt: () => { page.tables = page.tables.filter(t => t.id !== id) },
+      undoIt: () => { page.tables.push(table) },
+    })
+  }
+
+  updateTablePosition(pageId: string, id: string, x: number, y: number): void {
+    const t = this.getPage(pageId)?.tables.find(t => t.id === id)
+    if (t) { t.x = x; t.y = y }
   }
 }
