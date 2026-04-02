@@ -108,10 +108,11 @@ export function QuizCreatorModal({
         )}
 
         <div className="mb-4 flex items-center gap-2">
-          <label className="text-xs text-gray-500">Время (сек):</label>
+          <label className="text-xs" style={{ color: 'var(--text-muted)' }}>Время (сек):</label>
           <input
             type="number"
-            className="w-20 rounded border border-gray-300 px-2 py-1 text-xs focus:outline-none"
+            className="w-20 rounded border px-2 py-1 text-xs focus:outline-none"
+            style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)' }}
             value={timeLimit}
             onChange={e => setTimeLimit(Number(e.target.value) || 120)}
             onKeyDown={e => e.stopPropagation()}
@@ -126,7 +127,9 @@ export function QuizCreatorModal({
           >
             Отправить ученику
           </button>
-          <button className="rounded border px-4 py-2 text-sm text-gray-600 hover:bg-gray-50" onClick={onCancel}>
+          <button className="rounded border px-4 py-2 text-sm hover:bg-[var(--bg-hover)]"
+            style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }}
+            onClick={onCancel}>
             Отмена
           </button>
         </div>
