@@ -156,7 +156,6 @@ export function ReplayPage({
     return () => playerRef.current?.destroy()
   }, [])
 
-  void _handleSeek
   const pages = boardState.getPages()
 
   if (events.current.length === 0) {
