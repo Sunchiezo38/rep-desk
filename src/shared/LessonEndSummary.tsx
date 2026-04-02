@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import type { BoardState } from '../board/BoardState'
 import { analyzeLessonQuality, getScoreLabel } from '../board/analytics/BoardAnalyzer'
 
@@ -24,6 +25,12 @@ export function LessonEndSummary({
   onClose: () => void
   onEndLesson: () => void
 }) {
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', h)
+    return () => window.removeEventListener('keydown', h)
+  }, [onClose])
+
   const score = analyzeLessonQuality(boardState)
   const { label, color } = getScoreLabel(score.total)
 

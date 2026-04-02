@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import type { ShapeObject, TextObject } from '../types'
 
 interface TemplateResult {
@@ -113,6 +114,12 @@ export function TemplatesModal({
   onApply: (result: TemplateResult) => void
   onCancel: () => void
 }) {
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') onCancel() }
+    window.addEventListener('keydown', h)
+    return () => window.removeEventListener('keydown', h)
+  }, [onCancel])
+
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40" onClick={onCancel}>
       <div className="max-h-[80vh] w-[500px] overflow-y-auto rounded-lg p-6 shadow-xl" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }} onClick={e => e.stopPropagation()}>

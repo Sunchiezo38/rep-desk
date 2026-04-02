@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useEffect } from 'react'
 import katex from 'katex'
 import type { BoardState } from '../board/BoardState'
 
@@ -40,6 +40,12 @@ export function FormulaSheetModal({
   boardState: BoardState
   onClose: () => void
 }) {
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', h)
+    return () => window.removeEventListener('keydown', h)
+  }, [onClose])
+
   const formulas = useMemo(() => collectFormulas(boardState), [boardState])
 
   const grouped = useMemo(() => {

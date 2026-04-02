@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { showToast } from './Toast'
 
 export function InviteLinkModal({
@@ -8,6 +8,12 @@ export function InviteLinkModal({
   lessonId: string
   onClose: () => void
 }) {
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', h)
+    return () => window.removeEventListener('keydown', h)
+  }, [onClose])
+
   const [copied, setCopied] = useState(false)
   const [showQR, setShowQR] = useState(false)
   const url = `${window.location.origin}/?lesson=${lessonId}&role=student`

@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import type { Page } from '../board/types'
 
 export function SplitPageSelector({
@@ -11,6 +12,12 @@ export function SplitPageSelector({
   onSelect: (pageId: string) => void
   onClose: () => void
 }) {
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', h)
+    return () => window.removeEventListener('keydown', h)
+  }, [onClose])
+
   const others = pages.filter(p => p.id !== currentPageId)
 
   return (

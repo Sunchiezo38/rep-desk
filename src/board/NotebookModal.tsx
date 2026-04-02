@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 type NotebookBg = 'grid' | 'lined' | 'blank'
 
@@ -22,6 +22,12 @@ const BACKGROUNDS: { value: NotebookBg; label: string }[] = [
 export function NotebookModal({ onInsert, onCancel }: NotebookModalProps) {
   const [format, setFormat] = useState(0)
   const [bg, setBg] = useState<NotebookBg>('grid')
+
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') onCancel() }
+    window.addEventListener('keydown', h)
+    return () => window.removeEventListener('keydown', h)
+  }, [onCancel])
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40" onClick={onCancel}>

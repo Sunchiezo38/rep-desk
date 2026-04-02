@@ -9,6 +9,12 @@ export function ManimLibraryModal({
   onInsertGif: (url: string, width: number, height: number) => void
   onClose: () => void
 }) {
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', h)
+    return () => window.removeEventListener('keydown', h)
+  }, [onClose])
+
   const [tab, setTab] = useState<'library' | 'custom'>('library')
   const [scenes, setScenes] = useState<ManimScene[]>([])
   const [rendering, setRendering] = useState<string | null>(null)

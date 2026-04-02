@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from 'react'
+import React, { useState, useMemo, useCallback, useEffect } from 'react'
 import type {
   MultipleChoiceConfig,
   MatchPairsConfig,
@@ -570,6 +570,12 @@ export function ExerciseBuilderModal({
   onClose: () => void
   onCreate: (config: ExerciseConfig) => void
 }) {
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', h)
+    return () => window.removeEventListener('keydown', h)
+  }, [onClose])
+
   const [step, setStep] = useState<1 | 2 | 3>(1)
   const [selectedType, setSelectedType] = useState<BuilderExerciseType | null>(null)
 

@@ -72,6 +72,12 @@ function generateQuestion(difficulty: number): PracticeQuestion {
 }
 
 export function AdaptivePracticeModal({ onClose }: { onClose: () => void }) {
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', h)
+    return () => window.removeEventListener('keydown', h)
+  }, [onClose])
+
   const [stats, setStats] = useState<PracticeStats>(loadStats)
   const [question, setQuestion] = useState<PracticeQuestion>(() => generateQuestion(loadStats().currentDifficulty))
   const [userAnswer, setUserAnswer] = useState('')

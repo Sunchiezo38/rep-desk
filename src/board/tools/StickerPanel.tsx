@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 type Tab = 'grades' | 'math' | 'arrows'
 
@@ -21,6 +21,12 @@ export function StickerPanel({
   onSelect: (emoji: string) => void
   onClose: () => void
 }) {
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', h)
+    return () => window.removeEventListener('keydown', h)
+  }, [onClose])
+
   const [tab, setTab] = useState<Tab>('grades')
 
   return (

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 export interface QuizQuestion {
   id: string
@@ -24,6 +24,12 @@ export function QuizCreatorModal({
   onSend: (quiz: QuizQuestion) => void
   onCancel: () => void
 }) {
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') onCancel() }
+    window.addEventListener('keydown', h)
+    return () => window.removeEventListener('keydown', h)
+  }, [onCancel])
+
   const [question, setQuestion] = useState('')
   const [type, setType] = useState<QuizQuestion['type']>('number')
   const [correctAnswer, setCorrectAnswer] = useState('')

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import type { Page } from '../board/types'
 import { loadProfile } from '../app/ProfilePage'
 
@@ -11,6 +11,12 @@ export function HomeworkExportModal({
   stageRef: React.RefObject<{ toDataURL: (opts: { pixelRatio: number }) => string } | null>
   onClose: () => void
 }) {
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', h)
+    return () => window.removeEventListener('keydown', h)
+  }, [onClose])
+
   const [selected, setSelected] = useState<Set<string>>(() => new Set(pages.map(p => p.id)))
   const [comments, setComments] = useState<Record<string, string>>({})
 

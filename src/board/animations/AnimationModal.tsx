@@ -12,6 +12,12 @@ export function AnimationModal({ onClose }: { onClose: () => void }) {
   const scene = ALL_SCENES.find(s => s.id === selectedId)!
 
   useEffect(() => {
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', h)
+    return () => window.removeEventListener('keydown', h)
+  }, [onClose])
+
+  useEffect(() => {
     if (!canvasRef.current) return
     playerRef.current?.destroy()
     const player = new AnimationPlayer(canvasRef.current, scene, () => {

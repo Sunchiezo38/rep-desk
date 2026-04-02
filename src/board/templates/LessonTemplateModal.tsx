@@ -5,6 +5,12 @@ export function LessonTemplateModal({ onClose, onSelect }: {
   onClose: () => void
   onSelect: (templateId: string) => void
 }) {
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', h)
+    return () => window.removeEventListener('keydown', h)
+  }, [onClose])
+
   const [customTemplates] = useState(() => loadCustomTemplates())
 
   return (

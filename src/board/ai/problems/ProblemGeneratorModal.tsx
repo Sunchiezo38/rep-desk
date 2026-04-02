@@ -1,8 +1,14 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import katex from 'katex'
 import { PROBLEM_TOPICS, type Problem } from './index'
 
 export function ProblemGeneratorModal({ onClose }: { onClose: () => void }) {
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', h)
+    return () => window.removeEventListener('keydown', h)
+  }, [onClose])
+
   const [topicId, setTopicId] = useState(PROBLEM_TOPICS[0].id)
   const [difficulty, setDifficulty] = useState(1)
   const [problems, setProblems] = useState<Problem[]>([])

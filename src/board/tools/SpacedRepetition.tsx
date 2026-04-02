@@ -98,6 +98,12 @@ export function autoCreateCards(boardState: BoardState): number {
 }
 
 export function SpacedRepetitionModal({ boardState, onClose }: { boardState?: BoardState; onClose: () => void }) {
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', h)
+    return () => window.removeEventListener('keydown', h)
+  }, [onClose])
+
   const [cards, setCards] = useState<FlashCard[]>(loadCards)
   const [currentIndex, setCurrentIndex] = useState(0)
   const [showAnswer, setShowAnswer] = useState(false)

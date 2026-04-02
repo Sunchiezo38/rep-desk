@@ -184,6 +184,12 @@ export function MathAnimationModal({
   onClose: () => void
   onCreate: (steps: AnimationStep[], speed: number) => void
 }) {
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', h)
+    return () => window.removeEventListener('keydown', h)
+  }, [onClose])
+
   const [stepsText, setStepsText] = useState(DEFAULT_EXAMPLE)
   const [speed, setSpeed] = useState(1500)
   const [previewSteps, setPreviewSteps] = useState<AnimationStep[]>([])
