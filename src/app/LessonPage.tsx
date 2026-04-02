@@ -67,7 +67,7 @@ export function LessonPage({
     () => boardState.getPages()[0].id,
   )
   const [activeTool, setActiveTool] = useState<Tool>('pen')
-  const [activeColor, setActiveColor] = useState('#000000')
+  const [activeColor, setActiveColor] = useState(() => theme === 'dark' ? '#FFFFFF' : '#000000')
   const [activeWidth, setActiveWidth] = useState(2)
   const [activeFontSize, setActiveFontSize] = useState(20)
   const [activeFontFamily, setActiveFontFamily] = useState('sans-serif')
