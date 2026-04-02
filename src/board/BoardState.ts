@@ -658,6 +658,11 @@ export class BoardState {
     })
   }
 
+  updateConnectorLabel(pageId: string, id: string, label: string): void {
+    const c = this.getPage(pageId)?.connectors.find(c => c.id === id)
+    if (c) { c.label = label || undefined }
+  }
+
   removeConnector(pageId: string, id: string): void {
     const page = this.getPage(pageId)
     if (!page) return

@@ -1660,6 +1660,7 @@ export function Board({
                     case 'line': case 'arrow': { const p = s.params as LineParams; return { x: (p.x1 + p.x2) / 2, y: (p.y1 + p.y2) / 2 } }
                   }
                 }
+                const fb = currentPage.flowchartBlocks.find(b => b.id === id); if (fb) return { x: fb.x + fb.width / 2, y: fb.y + fb.height / 2 }
                 const nb = notebooks.find(n => n.id === id); if (nb) return { x: nb.x + nb.width / 2, y: nb.y + nb.height / 2 }
                 const stk = stickers.find(s => s.id === id); if (stk) return { x: stk.x + stk.size / 2, y: stk.y + stk.size / 2 }
                 const img = images.find(i => i.id === id); if (img) return { x: img.x + img.width / 2, y: img.y + img.height / 2 }
@@ -1671,19 +1672,56 @@ export function Board({
               if (!from || !to) return null
               const dash = c.style === 'dashed' ? [8, 4] : c.style === 'dotted' ? [2, 4] : undefined
               const pts = [from.x, from.y, to.x, to.y]
+              const midX = (from.x + to.x) / 2
+              const midY = (from.y + to.y) / 2
               return (
                 <React.Fragment key={c.id}>
                   {c.arrowHead === false
-                    ? <Line points={pts} stroke={c.color} strokeWidth={c.width} dash={dash} listening={false} />
-                    : <Arrow points={pts} stroke={c.color} strokeWidth={c.width} fill={c.color} pointerLength={8} pointerWidth={6} dash={dash} listening={false} />
+                    ? <Line points={pts} stroke={c.color} strokeWidth={c.width} dash={dash} hitStrokeWidth={15}
+                        onClick={() => { if (activeTool === 'select') setSelectedId(c.id) }}
+                        onDblClick={() => {
+                          if (activeTool !== 'select') return
+                          const container = document.querySelector('[data-board-container]')
+                          if (!container) return
+                          const input = document.createElement('input')
+                          input.type = 'text'
+                          input.value = c.label || ''
+                          input.placeholder = 'Label...'
+                          input.style.cssText = `position:absolute;left:${midX * scale - 40}px;top:${midY * scale - 14}px;width:80px;font-size:12px;padding:2px 4px;border:2px solid #3b82f6;border-radius:4px;z-index:20;background:var(--bg-input,#fff);text-align:center;`
+                          container.appendChild(input)
+                          requestAnimationFrame(() => { input.focus(); input.select() })
+                          const submit = () => { boardState.updateConnectorLabel(currentPageId, c.id, input.value.trim()); bump(); if (input.parentNode) input.remove() }
+                          input.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter') submit(); if (ev.key === 'Escape') input.remove() })
+                          input.addEventListener('blur', submit)
+                        }}
+                      />
+                    : <Arrow points={pts} stroke={c.color} strokeWidth={c.width} fill={c.color} pointerLength={8} pointerWidth={6} dash={dash} hitStrokeWidth={15}
+                        onClick={() => { if (activeTool === 'select') setSelectedId(c.id) }}
+                        onDblClick={() => {
+                          if (activeTool !== 'select') return
+                          const container = document.querySelector('[data-board-container]')
+                          if (!container) return
+                          const input = document.createElement('input')
+                          input.type = 'text'
+                          input.value = c.label || ''
+                          input.placeholder = 'Label...'
+                          input.style.cssText = `position:absolute;left:${midX * scale - 40}px;top:${midY * scale - 14}px;width:80px;font-size:12px;padding:2px 4px;border:2px solid #3b82f6;border-radius:4px;z-index:20;background:var(--bg-input,#fff);text-align:center;`
+                          container.appendChild(input)
+                          requestAnimationFrame(() => { input.focus(); input.select() })
+                          const submit = () => { boardState.updateConnectorLabel(currentPageId, c.id, input.value.trim()); bump(); if (input.parentNode) input.remove() }
+                          input.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter') submit(); if (ev.key === 'Escape') input.remove() })
+                          input.addEventListener('blur', submit)
+                        }}
+                      />
                   }
                   {c.label && (
                     <KonvaText
-                      x={(from.x + to.x) / 2 - 20}
-                      y={(from.y + to.y) / 2 - 8}
+                      x={midX - 20}
+                      y={midY - 8}
                       text={c.label}
                       fontSize={11}
                       fill={c.color}
+                      padding={2}
                       listening={false}
                     />
                   )}
