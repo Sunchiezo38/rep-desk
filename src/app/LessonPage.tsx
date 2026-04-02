@@ -15,6 +15,7 @@ import { Minimap } from '../shared/Minimap'
 import { TouchHandler } from '../board/input/TouchHandler'
 import { useTheme } from '../shared/ThemeProvider'
 import { ManimLibraryModal } from '../board/manim/ManimLibraryModal'
+import { exportAllPagesHTML } from '../services/MultiPageHtmlExport'
 import { NotebookModal } from '../board/NotebookModal'
 import type { AudioRecorder } from '../audio/AudioRecorder'
 import type { Tool } from '../board/types'
@@ -97,6 +98,7 @@ export function LessonPage({
   const [showNotes, setShowNotes] = useState(false)
   const pointerTrailRef = useRef<number[]>([])
   const [pointerTrail, setPointerTrail] = useState<number[]>([])
+  const [showExportMenu, setShowExportMenu] = useState(false)
   const [wsStatus, setWsStatus] = useState<WSStatus>('disconnected')
   // ── Lesson timer (persists across refresh) ──
   const [recSeconds, setRecSeconds] = useState(() => {
@@ -720,7 +722,15 @@ export function LessonPage({
               <span className="text-gray-300">|</span>
             </>
           )}
-          <button className="rounded px-2 py-1 text-xs hover:bg-gray-100" style={{ color: 'var(--text-secondary)' }} onClick={handleExport} title="Экспорт PNG">📥</button>
+          <div className="relative">
+            <button className="rounded px-2 py-1 text-xs hover:bg-gray-100" style={{ color: 'var(--text-secondary)' }} onClick={() => setShowExportMenu(m => !m)} title="Экспорт">📥</button>
+            {showExportMenu && (
+              <div className="absolute right-0 top-full mt-1 z-[200] w-48 rounded-lg border shadow-lg py-1" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+                <button className="flex w-full items-center gap-2 px-3 py-2 text-xs hover:bg-gray-100" style={{ color: 'var(--text-primary)' }} onClick={() => { handleExport(); setShowExportMenu(false) }}>PNG текущей страницы</button>
+                <button className="flex w-full items-center gap-2 px-3 py-2 text-xs hover:bg-gray-100" style={{ color: 'var(--text-primary)' }} onClick={() => { exportAllPagesHTML(boardState, lessonTitle || 'Урок'); setShowExportMenu(false) }}>HTML все страницы</button>
+              </div>
+            )}
+          </div>
           <button className="rounded px-2 py-1 text-xs hover:bg-gray-100" style={{ color: 'var(--text-secondary)' }} onClick={() => { setPresentationMode(true); document.documentElement.requestFullscreen?.() }} title="Презентация">▶️</button>
           {!readOnly && onEndLesson && (
             <button
