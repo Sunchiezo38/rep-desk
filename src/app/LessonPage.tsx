@@ -110,7 +110,7 @@ export function LessonPage({
   const [showFlashcards, setShowFlashcards] = useState(false)
   const [showEndSummary, setShowEndSummary] = useState(false)
   const [showHistoryPanel, setShowHistoryPanel] = useState(false)
-  const [historyEntries] = useState<HistoryEntry[]>([])
+  const [historyEntries, setHistoryEntries] = useState<HistoryEntry[]>([])
   const [historyIndex, setHistoryIndex] = useState(-1)
   const [dueCards, setDueCards] = useState(() => getDueCardCount())
   const [homeworkSubmissions, setHomeworkSubmissions] = useState<HomeworkSubmission[]>([])

@@ -203,7 +203,7 @@ export function ReplayPage({
       </div>
 
       {/* Board */}
-      <div className="absolute bottom-[100px] left-0 right-0 top-10 overflow-x-hidden overflow-y-auto bg-gradient-to-br from-slate-100 to-slate-200">
+      <div className="absolute bottom-[120px] left-0 right-0 top-10 overflow-x-hidden overflow-y-auto bg-gradient-to-br from-slate-100 to-slate-200">
         <div className="flex justify-center py-4">
           <Board
             width={boardWidth}
@@ -224,7 +224,7 @@ export function ReplayPage({
       </div>
 
       {/* Page panel */}
-      <div className="fixed bottom-[52px] left-0 right-0 z-50">
+      <div className="fixed bottom-[72px] left-0 right-0 z-50">
         <PagePanel
           pages={pages}
           currentPageId={currentPageId}
@@ -234,37 +234,72 @@ export function ReplayPage({
       </div>
 
       {/* Player controls */}
-      <div className="fixed bottom-0 left-0 right-0 z-50 flex h-[52px] items-center gap-3 px-4" style={{ borderTop: '1px solid var(--border)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }}>
-        <button
-          className="flex h-8 w-8 items-center justify-center rounded hover:bg-[var(--bg-hover)]"
-          style={{ color: 'var(--text-secondary)' }}
-          onClick={playing ? handlePause : handlePlay}
-        >
-          {playing ? '⏸' : '▶'}
-        </button>
-
-        <div
-          className="relative flex-1 cursor-pointer rounded-full"
-          style={{ backgroundColor: 'var(--bg-tertiary)', height: 6 }}
-          onClick={handleSeek}
-        >
-          <div
-            className="absolute left-0 top-0 h-full rounded-full bg-blue-500"
-            style={{ width: `${pct}%` }}
+      <div className="fixed bottom-0 left-0 right-0 z-50 flex h-[72px] flex-col gap-1 px-4 py-2" style={{ borderTop: '1px solid var(--border)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }}>
+        {/* Seek bar with markers */}
+        <div className="relative w-full" style={{ height: 16 }}>
+          <input
+            type="range"
+            min={0}
+            max={progress.total || 1}
+            value={progress.current}
+            onChange={e => {
+              const targetTime = Number(e.target.value)
+              boardState.deserialize({ pages: [{ id: boardState.getPages()[0].id, pageNumber: 1, gridType: 'grid', strokes: [], texts: [], latexObjects: [], shapes: [], graphs: [], annotations: [], images: [], voiceNotes: [], stickers: [], frames: [], gifs: [], notebooks: [], rulers: [], stickyNotes: [], connectors: [], flowchartBlocks: [], tables: [] }] })
+              playerRef.current?.seek(0)
+              for (const evt of events.current) {
+                if (evt.timestamp > targetTime) break
+                applyEvent(evt)
+              }
+              playerRef.current?.seek(targetTime)
+              setProgress(p => ({ ...p, current: targetTime }))
+              bump()
+            }}
+            className="w-full"
+            style={{ accentColor: '#3b82f6' }}
           />
+          {/* Key moment markers */}
+          {progress.total > 0 && keyMoments.map((m, i) => (
+            <div
+              key={i}
+              className="absolute top-0 h-3 w-0.5"
+              style={{
+                left: `${(m.time / progress.total) * 100}%`,
+                backgroundColor: m.type === 'page_switch' ? '#f59e0b' : m.type === 'latex_add' ? '#ec4899' : '#3b82f6',
+                opacity: 0.6,
+              }}
+              title={`${m.type} at ${formatTime(m.time)}`}
+            />
+          ))}
         </div>
 
-        <span className="text-xs tabular-nums" style={{ color: 'var(--text-muted)' }}>
-          {formatTime(progress.current)} / {formatTime(progress.total)}
-        </span>
+        {/* Controls row */}
+        <div className="flex items-center gap-3">
+          <button
+            className="flex h-8 w-8 items-center justify-center rounded hover:bg-[var(--bg-hover)]"
+            style={{ color: 'var(--text-secondary)' }}
+            onClick={playing ? handlePause : handlePlay}
+          >
+            {playing ? '⏸' : '▶'}
+          </button>
 
-        <button
-          className="rounded border px-2 py-1 text-xs hover:bg-[var(--bg-hover)]"
-          style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }}
-          onClick={handleSpeedChange}
-        >
-          {speed}x
-        </button>
+          <span className="text-xs tabular-nums" style={{ color: 'var(--text-muted)' }}>
+            {formatTime(progress.current)} / {formatTime(progress.total)}
+          </span>
+
+          {/* Speed buttons */}
+          <div className="flex items-center gap-1">
+            {SPEEDS.map(s => (
+              <button
+                key={s}
+                className={`rounded px-2 py-0.5 text-xs font-medium transition-colors ${speed === s ? 'bg-blue-100 text-blue-700' : 'hover:bg-[var(--bg-hover)]'}`}
+                style={{ color: speed === s ? undefined : 'var(--text-muted)' }}
+                onClick={() => handleSetSpeed(s)}
+              >
+                {s}x
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   )

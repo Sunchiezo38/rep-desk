@@ -36,7 +36,13 @@ export class ReplayPlayer {
         this.currentIndex < this.events.length &&
         this.events[this.currentIndex].timestamp <= targetTime
       ) {
-        this.onEvent(this.events[this.currentIndex])
+        const evt = this.events[this.currentIndex]
+        // Skip stroke_point events at 4x+ speed for performance
+        if (this.speed >= 4 && evt.type === 'stroke_point') {
+          this.currentIndex++
+          continue
+        }
+        this.onEvent(evt)
         this.currentIndex++
       }
 
