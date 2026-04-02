@@ -5,6 +5,7 @@ import { BoardState } from '../board/BoardState'
 import { PagePanel } from '../shared/PagePanel'
 import { WebSocketClient, type WSStatus } from '../board/sync/WebSocketClient'
 import type { Tool } from '../board/types'
+import { useTheme } from '../shared/ThemeProvider'
 
 const TOOLBAR_WIDTH = 56
 
@@ -63,8 +64,9 @@ function StudentBoard({
   const [currentPageId, setCurrentPageId] = useState(
     () => boardState.getPages()[0].id,
   )
+  const { theme } = useTheme()
   const [activeTool, setActiveTool] = useState<Tool>('pen')
-  const [activeColor, setActiveColor] = useState('#000000')
+  const [activeColor, setActiveColor] = useState(() => theme === 'dark' ? '#FFFFFF' : '#000000')
   const [activeWidth, setActiveWidth] = useState(2)
   const [isSpaceHeld, setIsSpaceHeld] = useState(false)
   const [zoomLevel, setZoomLevel] = useState(100)

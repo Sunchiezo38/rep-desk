@@ -142,12 +142,22 @@ export function ReplayPage({
     bump()
   }, [progress.total, boardState, applyEvent, bump])
 
-  const handleSpeedChange = useCallback(() => {
-    const speeds = [0.5, 1, 2, 4]
-    const next = speeds[(speeds.indexOf(speed) + 1) % speeds.length]
-    setSpeed(next)
-    playerRef.current?.setSpeed(next)
-  }, [speed])
+  const SPEEDS = [0.5, 1, 2, 4, 8] as const
+  const handleSetSpeed = useCallback((s: number) => {
+    setSpeed(s)
+    playerRef.current?.setSpeed(s)
+  }, [])
+
+  // Key moments: detect significant events for seek bar markers
+  const keyMoments = useMemo(() => {
+    const moments: Array<{ time: number; type: string }> = []
+    for (const evt of events.current) {
+      if (['stroke_end', 'text_add', 'latex_add', 'shape_add', 'page_switch'].includes(evt.type)) {
+        moments.push({ time: evt.timestamp, type: evt.type })
+      }
+    }
+    return moments
+  }, [events.current.length]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleExport = useCallback(() => {
     const blob = new Blob([JSON.stringify(events.current)], { type: 'application/json' })

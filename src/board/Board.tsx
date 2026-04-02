@@ -630,6 +630,8 @@ export function Board({
     [scale, width, height],
   )
 
+  const currentPage = boardState.getPage(currentPageId)
+
   // ── Snap guides helper (reserved for drag alignment) ──
   const SNAP_THRESHOLD = 5; void SNAP_THRESHOLD
   const _computeSnapGuides = useCallback((draggedId: string, newX: number, newY: number) => {
@@ -686,8 +688,6 @@ export function Board({
   )
   // ── Graph modal state ──
   const [graphPos, setGraphPos] = useState<{ x: number; y: number } | null>(null)
-
-  const currentPage = boardState.getPage(currentPageId)
 
   // ── Background image for homework checker ──
   const [bgImage, setBgImage] = useState<HTMLImageElement | null>(null)
