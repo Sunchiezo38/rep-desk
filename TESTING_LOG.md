@@ -1,13 +1,14 @@
 # Rep Desk — Полная инвентаризация проекта
 
-**Дата:** 2026-04-02 (v1.0 final)  
-**Файлов:** 187 (149 TS/TSX + 38 Python)  
-**Строк кода:** 22 862 (21 552 frontend + 1 209 backend + 101 CSS)  
-**Тестов:** 185 (10 тест-файлов)  
-**Build:** ✅ pass (2.9s, 872KB gzip total)  
+**Дата:** 2026-04-02 (deep polish final)  
+**Файлов:** 189 (150 TS/TSX + 38 Python + 1 YAML)  
+**Строк кода:** 22 029 (21 719 frontend + 1 209 backend + 101 CSS)  
+**Тестов:** 200 (11 тест-файлов)  
+**Build:** ✅ pass (3s, 872KB gzip total)  
 **TSC:** ✅ pass (0 errors)  
-**Vitest:** ✅ 185/185 pass (1.4s)  
+**Vitest:** ✅ 200/200 pass (1.4s)  
 **CI:** ✅ GitHub Actions (tsc + build + vitest)  
+**Ctrl+K:** ✅ Command Palette connected (41 commands)  
 
 ---
 
@@ -428,8 +429,9 @@ FastAPI backend в `backend/app/`. Требует: PostgreSQL, Redis, OpenAI API
 | 8 | `NewModules.test.ts` | 22 | ✅ | Quiz, hints, spaced rep, voice, screen, video, formulas, achievements |
 | 9 | `SmartBoard.test.ts` | 16 | ✅ | BoardAnalyzer, SmartConspectus, HomeworkGenerator, NotificationSystem |
 | 10 | `smoke-final.test.ts` | 13 | ✅ | Integration: BoardState, Analyzer, Problems, Math, Geometry, Units, Templates, Achievements |
+| 11 | `DeepPolish.test.ts` | 15 | ✅ | FlowchartBlock, Connector, StickyNote, Notebook, Ruler, safeParse, Serialize roundtrip |
 
-**Итого: 185 тестов, все проходят.**
+**Итого: 200 тестов, все проходят.**
 
 ---
 
