@@ -1,12 +1,12 @@
 # Rep Desk — Полная инвентаризация проекта
 
-**Дата:** 2026-04-02 (финальная полировка)  
-**Файлов:** 183 (145 TS/TSX + 38 Python)  
-**Строк кода:** 22 098 (20 788 frontend + 1 209 backend + 101 CSS)  
-**Тестов:** 172 (9 тест-файлов)  
-**Build:** ✅ pass  
+**Дата:** 2026-04-02 (v1.0 final)  
+**Файлов:** 187 (149 TS/TSX + 38 Python)  
+**Строк кода:** 22 862 (21 552 frontend + 1 209 backend + 101 CSS)  
+**Тестов:** 185 (10 тест-файлов)  
+**Build:** ✅ pass (2.9s, 872KB gzip total)  
 **TSC:** ✅ pass (0 errors)  
-**Vitest:** ✅ 172/172 pass  
+**Vitest:** ✅ 185/185 pass (1.4s)  
 **CI:** ✅ GitHub Actions (tsc + build + vitest)  
 
 ---
@@ -407,6 +407,10 @@ FastAPI backend в `backend/app/`. Требует: PostgreSQL, Redis, OpenAI API
 | 48 | Settings Page | `app/SettingsPage.tsx` | ⚠️ | Нет | Тема, сетка, данные, экспорт/импорт |
 | 49 | Shortcut Cheat Sheet | `shared/ShortcutCheatSheet.ts` | ✅ | Нет | Printable HTML с горячими клавишами |
 | 50 | Onboarding Tour | `app/OnboardingTour.tsx` | ⚠️ | Нет | 7-step spotlight тур по доске |
+| 51 | Connectors v2 | `types.ts` + `Board.tsx` | ✅ | Нет | Labels, dash/dotted, arrowHead toggle |
+| 52 | Flowchart Blocks | `tools/FlowchartTool.tsx` | ⚠️ | Нет | 5 типов блоков (process/condition/terminal/io/comment) |
+| 53 | Math Animations | `tools/MathAnimation.tsx` | ⚠️ | Нет | CSS step-by-step с play/pause/reset |
+| 54 | safeParse Utility | `shared/safeParse.ts` | ✅ | Нет | JSON safety для всех localStorage операций |
 
 ---
 
@@ -423,8 +427,9 @@ FastAPI backend в `backend/app/`. Требует: PostgreSQL, Redis, OpenAI API
 | 7 | `Templates.test.ts` | 16 | ✅ | 10 advanced templates + 5 lesson templates + meta |
 | 8 | `NewModules.test.ts` | 22 | ✅ | Quiz, hints, spaced rep, voice, screen, video, formulas, achievements |
 | 9 | `SmartBoard.test.ts` | 16 | ✅ | BoardAnalyzer, SmartConspectus, HomeworkGenerator, NotificationSystem |
+| 10 | `smoke-final.test.ts` | 13 | ✅ | Integration: BoardState, Analyzer, Problems, Math, Geometry, Units, Templates, Achievements |
 
-**Итого: 172 теста, все проходят.**
+**Итого: 185 тестов, все проходят.**
 
 ---
 
