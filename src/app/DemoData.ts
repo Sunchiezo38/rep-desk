@@ -41,7 +41,7 @@ export function createDemoBoard(): { pages: Page[] } {
           // Box around the roots formula
           { id: 'sh1', shapeType: 'rect', params: { x: 85, y: 355, w: 320, h: 65 }, color: '#3b82f6', width: 2 },
         ],
-        graphs: [], annotations: [], images: [], voiceNotes: [], stickers: [], frames: [], gifs: [], notebooks: [], rulers: [], stickyNotes: [], connectors: [], flowchartBlocks: [],
+        graphs: [], annotations: [], images: [], voiceNotes: [], stickers: [], frames: [], gifs: [], notebooks: [], rulers: [], stickyNotes: [], connectors: [], flowchartBlocks: [], tables: [],
       },
       {
         id: 'demo-page-2',
@@ -65,7 +65,7 @@ export function createDemoBoard(): { pages: Page[] } {
           { id: 'l8', latex: 'x_1 = 1, \\quad x_2 = 1.5', x: 120, y: 400 },
         ],
         shapes: [],
-        graphs: [], annotations: [], images: [], voiceNotes: [], stickers: [], frames: [], gifs: [], notebooks: [], rulers: [], stickyNotes: [], connectors: [], flowchartBlocks: [],
+        graphs: [], annotations: [], images: [], voiceNotes: [], stickers: [], frames: [], gifs: [], notebooks: [], rulers: [], stickyNotes: [], connectors: [], flowchartBlocks: [], tables: [],
       },
     ],
   }

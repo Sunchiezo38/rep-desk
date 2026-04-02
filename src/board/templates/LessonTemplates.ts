@@ -52,6 +52,7 @@ function emptyPage(pageNumber: number): Page {
     stickyNotes: [],
     connectors: [],
     flowchartBlocks: [],
+    tables: [],
   }
 }
 
