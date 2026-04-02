@@ -831,6 +831,10 @@ export function LessonPage({
             boardState.reorderPages(from, to)
             bump()
           }}
+          onSetBackground={(id, color) => {
+            boardState.setPageBackgroundColor(id, color)
+            bump()
+          }}
         />
       </div>
 

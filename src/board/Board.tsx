@@ -1351,7 +1351,7 @@ export function Board({
               y={0}
               width={width}
               height={height}
-              fill={document.documentElement.getAttribute('data-theme') === 'dark' ? '#1e1e2e' : '#ffffff'}
+              fill={currentPage.pageBackgroundColor || (document.documentElement.getAttribute('data-theme') === 'dark' ? '#1e1e2e' : '#ffffff')}
             />
             {gridElement}
           </Layer>

@@ -11,6 +11,7 @@ interface PagePanelProps {
   onDelete?: (id: string) => void
   onToggleGrid?: (id: string) => void
   onReorder?: (fromIndex: number, toIndex: number) => void
+  onSetBackground?: (id: string, color: string | undefined) => void
 }
 
 export const PagePanel = React.memo(function PagePanel({
@@ -23,6 +24,7 @@ export const PagePanel = React.memo(function PagePanel({
   onDelete,
   onToggleGrid,
   onReorder,
+  onSetBackground,
 }: PagePanelProps) {
   const [contextMenu, setContextMenu] = useState<{ pageId: string; x: number; y: number } | null>(null)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -103,6 +105,32 @@ export const PagePanel = React.memo(function PagePanel({
         >
           <MenuBtn label="Дублировать" onClick={() => { onDuplicate?.(contextMenu.pageId); setContextMenu(null) }} />
           <MenuBtn label={page.gridType === 'grid' ? 'Без сетки' : 'Сетка'} onClick={() => { onToggleGrid?.(contextMenu.pageId); setContextMenu(null) }} />
+          {onSetBackground && (
+            <div className="px-4 py-1.5">
+              <div className="text-xs text-gray-500 mb-1">Фон</div>
+              <div className="flex gap-1">
+                {[
+                  { color: '#ffffff', label: 'Белый' },
+                  { color: '#FFF8E7', label: 'Кремовый' },
+                  { color: '#E3F2FD', label: 'Голубой' },
+                  { color: '#E8F5E9', label: 'Зеленый' },
+                  { color: '#ECEFF1', label: 'Серый' },
+                ].map(bg => (
+                  <button
+                    key={bg.color}
+                    title={bg.label}
+                    className="w-5 h-5 rounded border border-gray-300 hover:ring-2 hover:ring-blue-400"
+                    style={{
+                      backgroundColor: bg.color,
+                      outline: page.pageBackgroundColor === bg.color || (!page.pageBackgroundColor && bg.color === '#ffffff') ? '2px solid #3b82f6' : 'none',
+                      outlineOffset: 1,
+                    }}
+                    onClick={() => { onSetBackground(contextMenu.pageId, bg.color === '#ffffff' ? undefined : bg.color); setContextMenu(null) }}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
           <MenuBtn label="Очистить" onClick={() => { if (confirm('Очистить страницу?')) { onClear?.(contextMenu.pageId); setContextMenu(null) } }} />
           {pages.length > 1 && (
             <MenuBtn label="Удалить" danger onClick={() => { if (confirm('Удалить страницу?')) { onDelete?.(contextMenu.pageId); setContextMenu(null) } }} />

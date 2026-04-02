@@ -266,6 +266,11 @@ export class BoardState {
     if (page) page.gridType = gridType
   }
 
+  setPageBackgroundColor(pageId: string, color: string | undefined): void {
+    const page = this.getPage(pageId)
+    if (page) page.pageBackgroundColor = color
+  }
+
   duplicatePage(pageId: string): Page | null {
     const src = this.getPage(pageId)
     if (!src || this.pages.length >= 50) return null
@@ -360,6 +365,7 @@ export class BoardState {
         flowchartBlocks: p.flowchartBlocks,
         tables: p.tables,
         backgroundImage: p.backgroundImage,
+        pageBackgroundColor: p.pageBackgroundColor,
       })),
     }
   }
@@ -387,6 +393,7 @@ export class BoardState {
       flowchartBlocks: (p as Page).flowchartBlocks ?? [],
       tables: (p as Page).tables ?? [],
       backgroundImage: (p as Page).backgroundImage,
+      pageBackgroundColor: (p as Page).pageBackgroundColor,
     }))
     this.history.clear()
     for (const p of this.pages) {

@@ -209,4 +209,5 @@ export interface Page {
   flowchartBlocks: FlowchartBlock[]
   tables: TableObject[]
   backgroundImage?: string
+  pageBackgroundColor?: string
 }
