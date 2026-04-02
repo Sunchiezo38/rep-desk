@@ -18,6 +18,7 @@ import { ManimLibraryModal } from '../board/manim/ManimLibraryModal'
 import { NotebookModal } from '../board/NotebookModal'
 import type { AudioRecorder } from '../audio/AudioRecorder'
 import type { Tool } from '../board/types'
+import { CommandPaletteV2, createDefaultCommands } from '../shared/CommandPaletteV2'
 
 const BOARD_SIZE = 3000
 
@@ -83,6 +84,7 @@ export function LessonPage({
   const [, setVersion] = useState(0)
   const bump = useCallback(() => setVersion(v => v + 1), [])
   const [showShortcuts, setShowShortcuts] = useState(false)
+  const [showCommandPalette, setShowCommandPalette] = useState(false)
   const [showInvite, setShowInvite] = useState(false)
   const [showManim, setShowManim] = useState(false)
   const [showNotebookModal, setShowNotebookModal] = useState(false)
@@ -548,6 +550,11 @@ export function LessonPage({
       )
         return
 
+      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+        e.preventDefault()
+        setShowCommandPalette(p => !p)
+        return
+      }
       if ((e.ctrlKey || e.metaKey) && e.key === 's') {
         e.preventDefault()
         handleManualSave()
@@ -920,6 +927,18 @@ export function LessonPage({
       )}
 
       {showShortcuts && <ShortcutsModal onClose={() => setShowShortcuts(false)} />}
+      {showCommandPalette && <CommandPaletteV2 commands={createDefaultCommands({
+        pen: () => setActiveTool('pen'), eraser: () => setActiveTool('eraser'), text: () => setActiveTool('text'),
+        formula: () => setActiveTool('latex'), select: () => setActiveTool('select'), hand: () => setActiveTool('hand'),
+        highlighter: () => setActiveTool('highlighter'), line: () => setActiveTool('line'), arrow: () => setActiveTool('arrow'),
+        circle: () => setActiveTool('circle'), rect: () => setActiveTool('rect'), graph: () => setActiveTool('graph'),
+        image: () => handleImageImport(), undo: handleUndo, redo: handleRedo, save: handleManualSave,
+        export_png: handleExport, new_page: handleAddPage, zoom_reset: () => setZoomLevel(100),
+        shortcuts: () => setShowShortcuts(true), invite: () => setShowInvite(true),
+        notes: () => setShowNotes(n => !n), presentation: () => { setPresentationMode(true); document.documentElement.requestFullscreen?.() },
+        dark_theme: () => { if (theme === 'light') toggleTheme() }, light_theme: () => { if (theme === 'dark') toggleTheme() },
+        dashboard: onBack, notebook: () => setShowNotebookModal(true),
+      })} onClose={() => setShowCommandPalette(false)} />}
       {showInvite && <InviteLinkModal lessonId={lessonId} onClose={() => setShowInvite(false)} />}
       {showMinimap && !presentationMode && (
         <Minimap
