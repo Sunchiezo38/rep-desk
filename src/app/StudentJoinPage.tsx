@@ -6,6 +6,7 @@ import { PagePanel } from '../shared/PagePanel'
 import { WebSocketClient, type WSStatus } from '../board/sync/WebSocketClient'
 import type { Tool } from '../board/types'
 import { useTheme } from '../shared/ThemeProvider'
+import { StudentHomeworkButton } from '../shared/HomeworkUpload'
 
 const TOOLBAR_WIDTH = 56
 
@@ -324,6 +325,18 @@ function StudentBoard({
             <div className="rounded-full bg-gray-700" style={{ width: 24, height: w }} />
           </button>
         ))}
+
+        <div className="my-1 w-8 border-t" style={{ borderColor: 'var(--border)' }} />
+
+        <StudentHomeworkButton
+          studentName={studentName}
+          onSubmit={(imageDataUrl) => {
+            wsRef.current?.send({
+              type: 'homework_submit',
+              payload: { studentName, imageDataUrl },
+            })
+          }}
+        />
       </div>
 
       {/* Page panel */}

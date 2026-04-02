@@ -634,7 +634,7 @@ export function Board({
 
   // ── Snap guides helper (reserved for drag alignment) ──
   const SNAP_THRESHOLD = 5; void SNAP_THRESHOLD
-  const __computeSnapGuides = useCallback((draggedId: string, newX: number, newY: number) => {
+  const computeSnapGuides = useCallback((draggedId: string, newX: number, newY: number) => {
     if (!currentPage) { setSnapGuides([]); return { x: newX, y: newY } }
     const guides: Array<{ x1: number; y1: number; x2: number; y2: number }> = []
     const targets: Array<{ x: number; y: number }> = []
@@ -660,7 +660,6 @@ export function Board({
   }, [currentPage, height, width])
 
   const clearSnapGuides = useCallback(() => setSnapGuides([]), [])
-  void __computeSnapGuides; void _clearSnapGuides
 
   // ── Pen refs ──
   const [textareaOpen, setTextareaOpen] = useState(false)
@@ -1582,11 +1581,11 @@ export function Board({
                       if (activeTool === 'select') editTextInput(t)
                     }}
                     onDragMove={e => {
-                      const snapped = _computeSnapGuides(t.id, e.target.x(), e.target.y())
+                      const snapped = computeSnapGuides(t.id, e.target.x(), e.target.y())
                       e.target.position(snapped)
                     }}
                     onDragEnd={e => {
-                      _clearSnapGuides()
+                      clearSnapGuides()
                       boardState.updateTextPosition(currentPageId, t.id, e.target.x(), e.target.y())
                     }}
                   />
@@ -1799,9 +1798,9 @@ export function Board({
             {/* Sticky Notes */}
             {stickyNotes.map(sn => (
               <Group key={sn.id} x={sn.x} y={sn.y} draggable={canDrag}
-                onDragMove={e => { const s = _computeSnapGuides(sn.id, e.target.x(), e.target.y()); e.target.position(s) }}
+                onDragMove={e => { const s = computeSnapGuides(sn.id, e.target.x(), e.target.y()); e.target.position(s) }}
                 onDragEnd={e => {
-                  _clearSnapGuides()
+                  clearSnapGuides()
                   boardState.updateStickyNotePosition(currentPageId, sn.id, e.target.x(), e.target.y()); bump()
                 }} onClick={() => { if (activeTool === 'select') setSelectedId(sn.id) }}>
                 <Rect width={sn.width} height={sn.height} fill={sn.color} cornerRadius={8}
