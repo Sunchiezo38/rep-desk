@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { BookOpen } from 'lucide-react'
 import type { LessonManager, Lesson } from './LessonManager'
 import { loadMetrics } from '../board/analytics/LessonAnalytics'
 
@@ -64,10 +65,12 @@ export function DashboardPage({
 
         {lessons.length === 0 ? (
           <div className="rounded-lg p-16 text-center" style={{ backgroundColor: 'var(--bg-card)', boxShadow: 'var(--shadow)' }}>
-            <div className="mb-4 text-5xl">📝</div>
-            <p className="text-lg font-medium" style={{ color: 'var(--text-primary)' }}>Создайте первый урок</p>
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-blue-50">
+              <BookOpen size={32} className="text-blue-500" />
+            </div>
+            <p className="text-lg font-medium" style={{ color: 'var(--text-primary)' }}>У вас пока нет уроков</p>
             <p className="mt-2 text-sm" style={{ color: 'var(--text-muted)' }}>
-              Тетрадная доска, запись, формулы — всё в одном месте
+              Создайте первый урок — интерактивная доска, запись, формулы и конспект в одном месте
             </p>
             <button
               className="mt-6 rounded-lg bg-blue-500 px-6 py-2.5 text-sm font-medium text-white shadow hover:bg-blue-600"
@@ -178,7 +181,8 @@ function LessonCard({
         )}
         {(lesson.status === 'draft' || lesson.status === 'active') && (
           <button
-            className="flex-1 rounded bg-gray-100 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-200"
+            className="flex-1 rounded py-1.5 text-xs font-medium hover:bg-[var(--bg-hover)]"
+            style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)' }}
             onClick={onOpen}
           >
             {lesson.status === 'active' ? 'Продолжить' : 'Начать'}

@@ -22,6 +22,11 @@ import { NotebookModal } from '../board/NotebookModal'
 import type { AudioRecorder } from '../audio/AudioRecorder'
 import type { Tool } from '../board/types'
 import { CommandPaletteV2, createDefaultCommands } from '../shared/CommandPaletteV2'
+import { AdaptivePracticeModal } from '../board/tools/AdaptivePractice'
+import { SpacedRepetitionModal, getDueCardCount, autoCreateCards } from '../board/tools/SpacedRepetition'
+import { LessonEndSummary } from '../shared/LessonEndSummary'
+import { HomeworkNotification, type HomeworkSubmission } from '../shared/HomeworkUpload'
+import { type HistoryEntry, HistoryPanel } from '../shared/HistoryPanel'
 
 const BOARD_SIZE = 3000
 
@@ -103,6 +108,14 @@ export function LessonPage({
   const [showExportMenu, setShowExportMenu] = useState(false)
   const [showCalculator, setShowCalculator] = useState(false)
   const [showTimer, setShowTimer] = useState(false)
+  const [showPractice, setShowPractice] = useState(false)
+  const [showFlashcards, setShowFlashcards] = useState(false)
+  const [showEndSummary, setShowEndSummary] = useState(false)
+  const [showHistoryPanel, setShowHistoryPanel] = useState(false)
+  const [historyEntries, setHistoryEntries] = useState<HistoryEntry[]>([])
+  const [historyIndex, setHistoryIndex] = useState(-1)
+  const [dueCards, setDueCards] = useState(() => getDueCardCount())
+  const [homeworkSubmissions, setHomeworkSubmissions] = useState<HomeworkSubmission[]>([])
   const [wsStatus, setWsStatus] = useState<WSStatus>('disconnected')
   // ── Lesson timer (persists across refresh) ──
   const [recSeconds, setRecSeconds] = useState(() => {
@@ -301,6 +314,16 @@ export function LessonPage({
         } else if (type === 'page_add') {
           bs.addPage()
           bump()
+        } else if (type === 'homework_submit') {
+          const payload = data.payload as { studentName: string; imageDataUrl: string }
+          setHomeworkSubmissions(prev => [...prev, {
+            id: crypto.randomUUID(),
+            studentName: payload.studentName,
+            imageDataUrl: payload.imageDataUrl,
+            timestamp: Date.now(),
+            status: 'pending',
+          }])
+          showToast(`Homework from ${payload.studentName}`, 'success')
         } else if (type === 'participant_joined' || type === 'participant_left') {
           // no-op: handled silently
         }
@@ -641,7 +664,7 @@ export function LessonPage({
       {/* Top bar */}
       <div className={`fixed ${readOnly ? 'top-8' : 'top-0'} left-14 right-0 h-10 z-50 flex items-center justify-between px-4`} style={{ borderBottom: '1px solid var(--border)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }}>
         <div className="flex items-center gap-3">
-          <span className="text-sm font-semibold text-gray-700">Rep Desk</span>
+          <span className="text-sm font-semibold" style={{ color: 'var(--text-secondary)' }}>Rep Desk</span>
           {!readOnly && (
             <>
               {isRecording ? (
@@ -652,7 +675,8 @@ export function LessonPage({
                 </div>
               ) : (
                 <button
-                  className="flex items-center gap-1 rounded px-1.5 py-0.5 text-xs text-gray-500 hover:bg-gray-100"
+                  className="flex items-center gap-1 rounded px-1.5 py-0.5 text-xs hover:bg-[var(--bg-hover)]"
+                  style={{ color: 'var(--text-muted)' }}
                   onClick={async () => {
                     if (audioRecorder) {
                       const ok = await audioRecorder.start()
@@ -671,8 +695,8 @@ export function LessonPage({
               )}
               <div className="flex items-center gap-1">
                 <span className={`text-xs tabular-nums ${timerPaused ? 'animate-pulse text-amber-500' : ''}`} style={{ color: timerPaused ? undefined : 'var(--text-muted)' }}>{timerStr}</span>
-                <button className="text-[10px] px-1 rounded hover:bg-gray-100" style={{ color: 'var(--text-muted)' }} onClick={() => setTimerPaused(p => !p)} title={timerPaused ? 'Продолжить' : 'Пауза'}>{timerPaused ? '▶' : '⏸'}</button>
-                <button className="text-[10px] px-1 rounded hover:bg-gray-100" style={{ color: 'var(--text-muted)' }} onClick={() => {
+                <button className="text-[10px] px-1 rounded hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-muted)' }} onClick={() => setTimerPaused(p => !p)} title={timerPaused ? 'Продолжить' : 'Пауза'}>{timerPaused ? '▶' : '⏸'}</button>
+                <button className="text-[10px] px-1 rounded hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-muted)' }} onClick={() => {
                   const min = prompt('Минут на задачу:', '5')
                   if (min) setCountdown(parseInt(min) * 60)
                 }} title="Таймер на задачу">⏱</button>
@@ -684,8 +708,8 @@ export function LessonPage({
                 </div>
               )}
               <div className="flex items-center gap-1" title={wsStatus === 'connected' ? 'Online' : 'Offline'}>
-                <span className={`h-2 w-2 rounded-full ${wsStatus === 'connected' ? 'bg-green-500' : 'bg-gray-400'}`} />
-                <span className={`text-xs ${wsStatus === 'connected' ? 'text-green-600' : 'text-gray-400'}`}>
+                <span className={`h-2 w-2 rounded-full ${wsStatus === 'connected' ? 'bg-green-500' : ''}`} style={wsStatus !== 'connected' ? { backgroundColor: 'var(--text-muted)' } : undefined} />
+                <span className={`text-xs ${wsStatus === 'connected' ? 'text-green-600' : ''}`} style={wsStatus !== 'connected' ? { color: 'var(--text-muted)' } : undefined}>
                   {wsStatus === 'connected' ? 'Online' : 'Offline'}
                 </span>
               </div>
@@ -693,7 +717,8 @@ export function LessonPage({
           )}
           {!readOnly && (
             <button
-              className={`rounded px-1.5 py-0.5 text-xs ${pointerMode ? 'bg-red-100 text-red-600' : 'text-gray-400 hover:bg-gray-100'}`}
+              className={`rounded px-1.5 py-0.5 text-xs ${pointerMode ? 'bg-red-100 text-red-600' : 'hover:bg-[var(--bg-hover)]'}`}
+              style={!pointerMode ? { color: 'var(--text-muted)' } : undefined}
               onClick={() => { setPointerMode(p => !p); pointerTrailRef.current = []; setPointerTrail([]) }}
               title="Режим указки"
             >
@@ -701,7 +726,7 @@ export function LessonPage({
             </button>
           )}
           <button
-            className="rounded px-1.5 py-0.5 text-xs hover:bg-gray-100"
+            className="rounded px-1.5 py-0.5 text-xs hover:bg-[var(--bg-hover)]"
             style={{ color: 'var(--text-secondary)' }}
             onClick={toggleTheme}
             title={theme === 'light' ? 'Тёмная тема' : 'Светлая тема'}
@@ -713,49 +738,51 @@ export function LessonPage({
         <div className="flex items-center gap-1.5">
           {!readOnly && (
             <>
-              <button className="rounded px-2 py-1 text-xs hover:bg-gray-100" style={{ color: 'var(--text-secondary)' }} onClick={handleManualSave} title="Сохранить (Ctrl+S)">
+              <button className="rounded px-2 py-1 text-xs hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-secondary)' }} onClick={handleManualSave} title="Сохранить (Ctrl+S)">
                 💾{' '}
                 <span className={`text-[10px] ${saveStatus === 'saved' ? '' : saveStatus === 'saving' ? 'animate-pulse text-amber-500' : 'text-red-500'}`}>
                   {saveStatus === 'saved' ? '✓' : saveStatus === 'saving' ? '⏳' : '!'}
                 </span>
               </button>
-              <span className="text-gray-300">|</span>
+              <span style={{ color: 'var(--border)' }}>|</span>
               <button className="rounded px-2 py-1 text-xs text-blue-600 hover:bg-blue-50" onClick={() => setShowInvite(true)} title="Пригласить ученика">🔗</button>
-              <button className={`rounded px-2 py-1 text-xs ${showNotes ? 'bg-amber-100 text-amber-700' : ''} hover:bg-gray-100`} style={{ color: showNotes ? undefined : 'var(--text-secondary)' }} onClick={() => setShowNotes(n => !n)} title="Заметки">📝</button>
+              <button className={`rounded px-2 py-1 text-xs ${showNotes ? 'bg-amber-100 text-amber-700' : ''} hover:bg-[var(--bg-hover)]`} style={{ color: showNotes ? undefined : 'var(--text-secondary)' }} onClick={() => setShowNotes(n => !n)} title="Заметки">📝</button>
               <button className="rounded px-2 py-1 text-xs text-purple-600 hover:bg-purple-50" onClick={() => setShowManim(true)} title="Manim анимации">🎬</button>
-              <button className={`rounded px-2 py-1 text-xs ${showCalculator ? 'bg-blue-100 text-blue-700' : ''} hover:bg-gray-100`} style={{ color: showCalculator ? undefined : 'var(--text-secondary)' }} onClick={() => setShowCalculator(c => !c)} title="Калькулятор">🧮</button>
-              <button className={`rounded px-2 py-1 text-xs ${showTimer ? 'bg-blue-100 text-blue-700' : ''} hover:bg-gray-100`} style={{ color: showTimer ? undefined : 'var(--text-secondary)' }} onClick={() => setShowTimer(t => !t)} title="Таймер">⏱️</button>
-              <span className="text-gray-300">|</span>
+              <button className={`rounded px-2 py-1 text-xs ${showCalculator ? 'bg-blue-100 text-blue-700' : ''} hover:bg-[var(--bg-hover)]`} style={{ color: showCalculator ? undefined : 'var(--text-secondary)' }} onClick={() => setShowCalculator(c => !c)} title="Калькулятор">🧮</button>
+              <button className={`rounded px-2 py-1 text-xs ${showTimer ? 'bg-blue-100 text-blue-700' : ''} hover:bg-[var(--bg-hover)]`} style={{ color: showTimer ? undefined : 'var(--text-secondary)' }} onClick={() => setShowTimer(t => !t)} title="Таймер">⏱️</button>
+              <button className="rounded px-2 py-1 text-xs hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-secondary)' }} onClick={() => setShowPractice(true)} title="Adaptive Practice">🎯</button>
+              <button className="relative rounded px-2 py-1 text-xs hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-secondary)' }} onClick={() => { setDueCards(getDueCardCount()); setShowFlashcards(true) }} title="Spaced Repetition">
+                🃏{dueCards > 0 && <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white">{dueCards}</span>}
+              </button>
+              <button className={`rounded px-2 py-1 text-xs ${showHistoryPanel ? 'bg-blue-100 text-blue-700' : ''} hover:bg-[var(--bg-hover)]`} style={{ color: showHistoryPanel ? undefined : 'var(--text-secondary)' }} onClick={() => setShowHistoryPanel(h => !h)} title="History">🕐</button>
+              <span style={{ color: 'var(--border)' }}>|</span>
             </>
           )}
           <div className="relative">
-            <button className="rounded px-2 py-1 text-xs hover:bg-gray-100" style={{ color: 'var(--text-secondary)' }} onClick={() => setShowExportMenu(m => !m)} title="Экспорт">📥</button>
+            <button className="rounded px-2 py-1 text-xs hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-secondary)' }} onClick={() => setShowExportMenu(m => !m)} title="Экспорт">📥</button>
             {showExportMenu && (
               <div className="absolute right-0 top-full mt-1 z-[200] w-48 rounded-lg border shadow-lg py-1" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
-                <button className="flex w-full items-center gap-2 px-3 py-2 text-xs hover:bg-gray-100" style={{ color: 'var(--text-primary)' }} onClick={() => { handleExport(); setShowExportMenu(false) }}>PNG текущей страницы</button>
-                <button className="flex w-full items-center gap-2 px-3 py-2 text-xs hover:bg-gray-100" style={{ color: 'var(--text-primary)' }} onClick={() => { exportAllPagesHTML(boardState, lessonTitle || 'Урок'); setShowExportMenu(false) }}>HTML все страницы</button>
+                <button className="flex w-full items-center gap-2 px-3 py-2 text-xs hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-primary)' }} onClick={() => { handleExport(); setShowExportMenu(false) }}>PNG текущей страницы</button>
+                <button className="flex w-full items-center gap-2 px-3 py-2 text-xs hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-primary)' }} onClick={() => { exportAllPagesHTML(boardState, lessonTitle || 'Урок'); setShowExportMenu(false) }}>HTML все страницы</button>
               </div>
             )}
           </div>
-          <button className="rounded px-2 py-1 text-xs hover:bg-gray-100" style={{ color: 'var(--text-secondary)' }} onClick={() => { setPresentationMode(true); document.documentElement.requestFullscreen?.() }} title="Презентация">▶️</button>
+          <button className="rounded px-2 py-1 text-xs hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-secondary)' }} onClick={() => { setPresentationMode(true); document.documentElement.requestFullscreen?.() }} title="Презентация">▶️</button>
           {!readOnly && onEndLesson && (
             <button
               className="rounded bg-red-500 px-3 py-1 text-xs font-medium text-white hover:bg-red-600"
               onClick={() => {
-                if (!confirm('Завершить урок? Запись остановится и будет сгенерирован конспект.')) return
-                const stage = stageRef.current
-                const snapshots: string[] = []
-                if (stage) {
-                  snapshots.push(stage.toDataURL({ pixelRatio: 1 }))
-                }
-                onEndLesson(snapshots)
+                autoCreateCards(boardState)
+                setDueCards(getDueCardCount())
+                setShowEndSummary(true)
               }}
             >
               Завершить урок
             </button>
           )}
           <button
-            className="rounded px-2 py-1 text-xs text-gray-600 hover:bg-gray-100"
+            className="rounded px-2 py-1 text-xs hover:bg-[var(--bg-hover)]"
+            style={{ color: 'var(--text-secondary)' }}
             onClick={onBack}
           >
             &larr;
@@ -919,6 +946,9 @@ export function LessonPage({
         </div>
       </div>
 
+      {/* Empty board hint */}
+      {!readOnly && (() => { const p = boardState.getPage(currentPageId); if (!p) return null; const empty = p.strokes.length === 0 && p.texts.length === 0 && p.latexObjects.length === 0 && p.shapes.length === 0 && p.images.length === 0 && p.notebooks.length === 0 && p.graphs.length === 0; if (!empty) return null; return (<div className='fixed z-30 pointer-events-none' style={{ left: 'calc(56px + 50%)', top: '50%', transform: 'translate(-50%, -50%)' }}><div className='text-center opacity-30'><div className='text-4xl mb-2'>✏️</div><p className='text-sm font-medium' style={{ color: 'var(--text-primary)' }}>Начните рисовать или нажмите T для текста</p><p className='text-xs mt-1' style={{ color: 'var(--text-muted)' }}>F — формула · N — новая страница · ? — подсказки</p></div></div>) })()}
+
       {/* WS reconnect banner */}
       {!readOnly && wsStatus === 'connecting' && (
         <div className="fixed top-10 left-14 right-0 z-40 flex items-center justify-center bg-amber-100 py-1 text-xs font-medium text-amber-800">
@@ -926,7 +956,7 @@ export function LessonPage({
         </div>
       )}
       {!readOnly && wsStatus === 'disconnected' && (
-        <div className="fixed top-10 left-14 right-0 z-40 flex items-center justify-center bg-gray-200 py-1 text-xs text-gray-500">
+        <div className="fixed top-10 left-14 right-0 z-40 flex items-center justify-center py-1 text-xs" style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-muted)' }}>
           Работа в оффлайн-режиме
         </div>
       )}
