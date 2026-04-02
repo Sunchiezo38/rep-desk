@@ -630,9 +630,9 @@ export function Board({
     [scale, width, height],
   )
 
-  // ── Snap guides helper ──
-  const SNAP_THRESHOLD = 5
-  const computeSnapGuides = useCallback((draggedId: string, newX: number, newY: number) => {
+  // ── Snap guides helper (reserved for drag alignment) ──
+  const SNAP_THRESHOLD = 5; void SNAP_THRESHOLD
+  const _computeSnapGuides = useCallback((draggedId: string, newX: number, newY: number) => {
     if (!currentPage) { setSnapGuides([]); return { x: newX, y: newY } }
     const guides: Array<{ x1: number; y1: number; x2: number; y2: number }> = []
     const targets: Array<{ x: number; y: number }> = []
@@ -657,7 +657,8 @@ export function Board({
     return { x: snappedX, y: snappedY }
   }, [currentPage, height, width])
 
-  const clearSnapGuides = useCallback(() => setSnapGuides([]), [])
+  const _clearSnapGuides = useCallback(() => setSnapGuides([]), [])
+  void _computeSnapGuides; void _clearSnapGuides
 
   // ── Pen refs ──
   const [textareaOpen, setTextareaOpen] = useState(false)
@@ -1587,7 +1588,7 @@ export function Board({
                     onDragEnd={e => {
                       clearSnapGuides()
                       boardState.updateTextPosition(currentPageId, t.id, e.target.x(), e.target.y())
-                    }
+                    }}
                   />
                   {isSelected && (
                     <Rect

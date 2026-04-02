@@ -350,6 +350,19 @@ export function LessonPage({
     const page = pages.find(p => p.id === currentPageIdRef.current)
     if (!page) return
     ws.sendBoardEvent(eventType, payload, page.pageNumber)
+
+    // Track history entries
+    setHistoryEntries(prev => {
+      const entry: HistoryEntry = {
+        id: crypto.randomUUID(),
+        index: prev.length,
+        type: eventType,
+        label: eventType.replace(/_/g, ' '),
+        timestamp: Date.now(),
+      }
+      return [...prev, entry]
+    })
+    setHistoryIndex(prev => prev + 1)
   }, [boardState])
 
   // ── Cursor move (throttled 50ms) ──
