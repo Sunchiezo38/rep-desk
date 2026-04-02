@@ -496,6 +496,11 @@ export class BoardState {
     if (i) { i.x = x; i.y = y }
   }
 
+  updateImageSize(pageId: string, id: string, width: number, height: number): void {
+    const i = this.getPage(pageId)?.images.find(i => i.id === id)
+    if (i) { i.width = width; i.height = height }
+  }
+
   // ── Stickers ──
   addSticker(pageId: string, sticker: StickerObject, skipUndo = false): void {
     const page = this.getPage(pageId)

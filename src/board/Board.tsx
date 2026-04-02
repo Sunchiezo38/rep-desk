@@ -214,6 +214,7 @@ function DraggableImage({
   selected,
   onSelect,
   onDrop,
+  onResize,
 }: {
   img: { id: string; dataUrl: string; x: number; y: number; width: number; height: number }
   scale: number
@@ -221,10 +222,12 @@ function DraggableImage({
   selected: boolean
   onSelect: () => void
   onDrop: (x: number, y: number) => void
+  onResize?: (w: number, h: number) => void
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const dragging = useRef(false)
-  const startPos = useRef({ cx: 0, cy: 0, ox: 0, oy: 0 })
+  const resizingCorner = useRef<number | null>(null)
+  const startPos = useRef({ cx: 0, cy: 0, ox: 0, oy: 0, ow: 0, oh: 0 })
 
   return (
     <div
@@ -239,18 +242,20 @@ function DraggableImage({
         pointerEvents: canDrag ? 'auto' : 'none',
         cursor: canDrag ? 'grab' : 'default',
         borderRadius: 4,
-        overflow: 'hidden',
+        overflow: 'visible',
         border: selected ? '2px solid #3b82f6' : '1px solid transparent',
         userSelect: 'none',
       }}
       onClick={onSelect}
       onPointerDown={canDrag ? e => {
+        if (resizingCorner.current !== null) return
         e.stopPropagation()
         dragging.current = true
-        startPos.current = { cx: e.clientX, cy: e.clientY, ox: img.x, oy: img.y }
+        startPos.current = { cx: e.clientX, cy: e.clientY, ox: img.x, oy: img.y, ow: img.width, oh: img.height }
         e.currentTarget.setPointerCapture(e.pointerId)
       } : undefined}
       onPointerMove={canDrag ? e => {
+        if (resizingCorner.current !== null) return
         if (!dragging.current) return
         const dx = (e.clientX - startPos.current.cx) / scale
         const dy = (e.clientY - startPos.current.cy) / scale
@@ -260,6 +265,7 @@ function DraggableImage({
         }
       } : undefined}
       onPointerUp={canDrag ? e => {
+        if (resizingCorner.current !== null) return
         if (!dragging.current) return
         dragging.current = false
         const dx = (e.clientX - startPos.current.cx) / scale
@@ -268,6 +274,55 @@ function DraggableImage({
       } : undefined}
     >
       <img src={img.dataUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} draggable={false} />
+      {selected && onResize && (
+        [['nwse-resize', 'right:-5px;bottom:-5px'], ['nesw-resize', 'left:-5px;bottom:-5px'], ['nesw-resize', 'right:-5px;top:-5px'], ['nwse-resize', 'left:-5px;top:-5px']].map(([cur, pos], i) => (
+          <div
+            key={i}
+            style={{
+              position: 'absolute',
+              width: 10, height: 10,
+              background: '#fff', border: '1.5px solid #3b82f6', cursor: cur, borderRadius: 1,
+              ...Object.fromEntries(pos.split(';').map(s => { const [k, v] = s.split(':'); return [k, v] })),
+            }}
+            onPointerDown={e => {
+              e.stopPropagation()
+              e.preventDefault()
+              resizingCorner.current = i
+              startPos.current = { cx: e.clientX, cy: e.clientY, ox: img.x, oy: img.y, ow: img.width, oh: img.height }
+              e.currentTarget.setPointerCapture(e.pointerId)
+            }}
+            onPointerMove={e => {
+              if (resizingCorner.current !== i) return
+              const dx = (e.clientX - startPos.current.cx) / scale
+              const dy = (e.clientY - startPos.current.cy) / scale
+              let nw = startPos.current.ow, nh = startPos.current.oh
+              if (i === 0) { nw += dx; nh += dy }        // bottom-right
+              else if (i === 1) { nw -= dx; nh += dy }   // bottom-left
+              else if (i === 2) { nw += dx; nh -= dy }   // top-right
+              else { nw -= dx; nh -= dy }                 // top-left
+              if (e.shiftKey) { const ratio = startPos.current.ow / startPos.current.oh; nh = nw / ratio }
+              nw = Math.max(20, nw); nh = Math.max(20, nh)
+              if (ref.current) {
+                ref.current.style.width = `${nw * scale}px`
+                ref.current.style.height = `${nh * scale}px`
+              }
+            }}
+            onPointerUp={e => {
+              if (resizingCorner.current !== i) return
+              resizingCorner.current = null
+              const dx = (e.clientX - startPos.current.cx) / scale
+              const dy = (e.clientY - startPos.current.cy) / scale
+              let nw = startPos.current.ow, nh = startPos.current.oh
+              if (i === 0) { nw += dx; nh += dy }
+              else if (i === 1) { nw -= dx; nh += dy }
+              else if (i === 2) { nw += dx; nh -= dy }
+              else { nw -= dx; nh -= dy }
+              if (e.shiftKey) { const ratio = startPos.current.ow / startPos.current.oh; nh = nw / ratio }
+              onResize(Math.max(20, nw), Math.max(20, nh))
+            }}
+          />
+        ))
+      )}
     </div>
   )
 }
@@ -1765,6 +1820,10 @@ export function Board({
             onSelect={() => { if (activeTool === 'select') setSelectedId(img.id) }}
             onDrop={(x, y) => {
               boardState.updateImagePosition(currentPageId, img.id, x, y)
+              bump()
+            }}
+            onResize={(w, h) => {
+              boardState.updateImageSize(currentPageId, img.id, w, h)
               bump()
             }}
           />
