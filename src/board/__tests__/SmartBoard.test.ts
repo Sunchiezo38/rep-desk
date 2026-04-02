@@ -95,7 +95,7 @@ describe('HomeworkGenerator', () => {
     const analysis = {
       totalPages: 1, totalStrokes: 0, totalTexts: 1, totalFormulas: 1,
       topics: ['Квадратные уравнения'], formulas: ['x^2'], textContent: ['Тест'],
-      complexity: 'medium' as const, estimatedGrade: '8-9 класс',
+      complexity: 'medium' as const, estimatedGrade: '8-9 класс', hasHomework: false, homeworkItems: [],
     }
     const hw = generateHomeworkFromAnalysis(analysis, 2, 5)
     expect(hw.problems.length).toBe(5)
@@ -106,7 +106,7 @@ describe('HomeworkGenerator', () => {
     const analysis = {
       totalPages: 1, totalStrokes: 0, totalTexts: 0, totalFormulas: 0,
       topics: ['Общая математика'], formulas: [], textContent: [],
-      complexity: 'basic' as const, estimatedGrade: '5-6 класс',
+      complexity: 'basic' as const, estimatedGrade: '5-6 класс', hasHomework: false, homeworkItems: [],
     }
     const hw = generateHomeworkFromAnalysis(analysis, 1, 3)
     expect(hw.problems.length).toBe(3)
@@ -116,7 +116,7 @@ describe('HomeworkGenerator', () => {
     const analysis = {
       totalPages: 1, totalStrokes: 0, totalTexts: 0, totalFormulas: 0,
       topics: ['Линейные уравнения'], formulas: [], textContent: [],
-      complexity: 'basic' as const, estimatedGrade: '5-7 класс',
+      complexity: 'basic' as const, estimatedGrade: '5-7 класс', hasHomework: false, homeworkItems: [],
     }
     const hw = generateHomeworkFromAnalysis(analysis, 2, 3)
     const md = homeworkToMarkdown(hw)
@@ -128,7 +128,7 @@ describe('HomeworkGenerator', () => {
     const analysis = {
       totalPages: 1, totalStrokes: 0, totalTexts: 0, totalFormulas: 0,
       topics: ['Дроби'], formulas: [], textContent: [],
-      complexity: 'basic' as const, estimatedGrade: '5-7 класс',
+      complexity: 'basic' as const, estimatedGrade: '5-7 класс', hasHomework: false, homeworkItems: [],
     }
     const hw = generateHomeworkFromAnalysis(analysis, 1, 2)
     const html = homeworkToHTML(hw, 'Иван', 'Учитель')

@@ -115,21 +115,22 @@ export function TemplatesModal({
 }) {
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40" onClick={onCancel}>
-      <div className="max-h-[80vh] w-[500px] overflow-y-auto rounded-lg bg-white p-6 shadow-xl" onClick={e => e.stopPropagation()}>
-        <h2 className="mb-4 text-lg font-semibold text-gray-800">Шаблоны доски</h2>
+      <div className="max-h-[80vh] w-[500px] overflow-y-auto rounded-lg p-6 shadow-xl" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }} onClick={e => e.stopPropagation()}>
+        <h2 className="mb-4 text-lg font-semibold" style={{ color: 'var(--text-primary)' }}>Шаблоны доски</h2>
         <div className="grid grid-cols-2 gap-3">
           {TEMPLATES.map(t => (
             <button
               key={t.name}
-              className="rounded-lg border border-gray-200 p-4 text-left transition-shadow hover:shadow-md"
+              className="rounded-lg border p-4 text-left transition-shadow hover:shadow-md hover:border-blue-400"
+              style={{ borderColor: 'var(--border)' }}
               onClick={() => onApply(t.generate())}
             >
-              <div className="text-sm font-medium text-gray-700">{t.name}</div>
-              <div className="text-xs text-gray-400">{t.description}</div>
+              <div className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>{t.name}</div>
+              <div className="text-xs" style={{ color: 'var(--text-muted)' }}>{t.description}</div>
             </button>
           ))}
         </div>
-        <button className="mt-4 w-full rounded py-2 text-sm text-gray-500 hover:bg-gray-100" onClick={onCancel}>
+        <button className="mt-4 w-full rounded py-2 text-sm hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-muted)' }} onClick={onCancel}>
           Закрыть
         </button>
       </div>

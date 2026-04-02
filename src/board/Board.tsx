@@ -612,6 +612,7 @@ export function Board({
   const isSelecting = useRef(false)
   const selStart = useRef({ x: 0, y: 0 })
   const [selBox, setSelBox] = useState<{ x: number; y: number; w: number; h: number } | null>(null)
+  const [snapGuides, setSnapGuides] = useState<Array<{ x1: number; y1: number; x2: number; y2: number }>>([])
 
   // ── Pointer position: logical coords (clamped to board bounds, snap if Ctrl) ──
   const getPos = useCallback(
@@ -628,6 +629,35 @@ export function Board({
     },
     [scale, width, height],
   )
+
+  // ── Snap guides helper ──
+  const SNAP_THRESHOLD = 5
+  const computeSnapGuides = useCallback((draggedId: string, newX: number, newY: number) => {
+    if (!currentPage) { setSnapGuides([]); return { x: newX, y: newY } }
+    const guides: Array<{ x1: number; y1: number; x2: number; y2: number }> = []
+    const targets: Array<{ x: number; y: number }> = []
+    for (const t of currentPage.texts) { if (t.id !== draggedId) targets.push({ x: t.x, y: t.y }) }
+    for (const l of currentPage.latexObjects) { if (l.id !== draggedId) targets.push({ x: l.x, y: l.y }) }
+    for (const a of currentPage.annotations) { if (a.id !== draggedId) targets.push({ x: a.x, y: a.y }) }
+    for (const sn of currentPage.stickyNotes) { if (sn.id !== draggedId) targets.push({ x: sn.x, y: sn.y }) }
+    for (const img of currentPage.images) { if (img.id !== draggedId) targets.push({ x: img.x, y: img.y }) }
+
+    let snappedX = newX, snappedY = newY
+    for (const t of targets) {
+      if (Math.abs(t.x - newX) < SNAP_THRESHOLD) {
+        snappedX = t.x
+        guides.push({ x1: t.x, y1: 0, x2: t.x, y2: height })
+      }
+      if (Math.abs(t.y - newY) < SNAP_THRESHOLD) {
+        snappedY = t.y
+        guides.push({ x1: 0, y1: t.y, x2: width, y2: t.y })
+      }
+    }
+    setSnapGuides(guides)
+    return { x: snappedX, y: snappedY }
+  }, [currentPage, height, width])
+
+  const clearSnapGuides = useCallback(() => setSnapGuides([]), [])
 
   // ── Pen refs ──
   const [textareaOpen, setTextareaOpen] = useState(false)
@@ -1550,13 +1580,13 @@ export function Board({
                     onDblClick={() => {
                       if (activeTool === 'select') editTextInput(t)
                     }}
-                    onDragEnd={e =>
-                      boardState.updateTextPosition(
-                        currentPageId,
-                        t.id,
-                        e.target.x(),
-                        e.target.y(),
-                      )
+                    onDragMove={e => {
+                      const snapped = computeSnapGuides(t.id, e.target.x(), e.target.y())
+                      e.target.position(snapped)
+                    }}
+                    onDragEnd={e => {
+                      clearSnapGuides()
+                      boardState.updateTextPosition(currentPageId, t.id, e.target.x(), e.target.y())
                     }
                   />
                   {isSelected && (
@@ -1767,9 +1797,12 @@ export function Board({
 
             {/* Sticky Notes */}
             {stickyNotes.map(sn => (
-              <Group key={sn.id} x={sn.x} y={sn.y} draggable={canDrag} onDragEnd={e => {
-                boardState.updateStickyNotePosition(currentPageId, sn.id, e.target.x(), e.target.y()); bump()
-              }} onClick={() => { if (activeTool === 'select') setSelectedId(sn.id) }}>
+              <Group key={sn.id} x={sn.x} y={sn.y} draggable={canDrag}
+                onDragMove={e => { const s = computeSnapGuides(sn.id, e.target.x(), e.target.y()); e.target.position(s) }}
+                onDragEnd={e => {
+                  clearSnapGuides()
+                  boardState.updateStickyNotePosition(currentPageId, sn.id, e.target.x(), e.target.y()); bump()
+                }} onClick={() => { if (activeTool === 'select') setSelectedId(sn.id) }}>
                 <Rect width={sn.width} height={sn.height} fill={sn.color} cornerRadius={8}
                   shadowColor="rgba(0,0,0,0.15)" shadowBlur={8} shadowOffsetY={3}
                   stroke={selectedId === sn.id ? '#3b82f6' : 'transparent'} strokeWidth={2} />
@@ -1817,6 +1850,19 @@ export function Board({
                 listening={false}
               />
             )}
+
+            {/* Snap alignment guides */}
+            {snapGuides.map((g, i) => (
+              <Line
+                key={`snap-${i}`}
+                points={[g.x1, g.y1, g.x2, g.y2]}
+                stroke="#ff4444"
+                strokeWidth={1}
+                dash={[4, 4]}
+                opacity={0.7}
+                listening={false}
+              />
+            ))}
 
             {/* Pointer trail */}
             {pointerTrail && pointerTrail.length >= 4 && (

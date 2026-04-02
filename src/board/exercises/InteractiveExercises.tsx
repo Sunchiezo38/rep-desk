@@ -56,7 +56,7 @@ export function MultipleChoiceExercise({
             } else if (i === selected) {
               optClass += ' border-red-500 bg-red-50 text-red-800'
             } else {
-              optClass += ' border-gray-200 text-gray-400'
+              optClass += ''
             }
           } else if (i === selected) {
             optClass += ' border-blue-500 bg-blue-50 text-blue-800'
@@ -64,7 +64,12 @@ export function MultipleChoiceExercise({
             optClass += ' hover:border-blue-300 hover:bg-blue-50/50'
           }
 
-          const optStyle = (!submitted && i !== selected) ? { borderColor: 'var(--border)', color: 'var(--text-primary)' } : undefined
+          const isSubmittedInactive = submitted && i !== config.correctIndex && i !== selected
+          const optStyle = isSubmittedInactive
+            ? { borderColor: 'var(--border)', color: 'var(--text-muted)' }
+            : (!submitted && i !== selected)
+            ? { borderColor: 'var(--border)', color: 'var(--text-primary)' }
+            : undefined
           return (
             <label key={i} className={optClass} style={optStyle}>
               <input
@@ -204,7 +209,8 @@ export function MatchPairsExercise({
                 </div>
                 {pairs[i] !== undefined && !submitted && (
                   <button
-                    className="text-xs text-gray-400 hover:text-red-500"
+                    className="text-xs hover:text-red-500"
+                    style={{ color: 'var(--text-muted)' }}
                     onClick={() => removePair(i)}
                     title="Удалить связь"
                   >
@@ -242,8 +248,7 @@ export function MatchPairsExercise({
                   ? ' border-green-500 bg-green-50'
                   : ' border-red-500 bg-red-50'
               } else {
-                cls += ' text-gray-400'
-                rightItemStyle = { borderColor: 'var(--border)' }
+                rightItemStyle = { borderColor: 'var(--border)', color: 'var(--text-muted)' }
               }
             } else if (isPaired) {
               cls += ' border-blue-300 bg-blue-50/50'

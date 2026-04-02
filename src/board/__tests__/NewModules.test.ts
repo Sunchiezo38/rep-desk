@@ -208,6 +208,7 @@ describe('Achievements v2', () => {
       maxLessonMinutes: 20, consecutiveLessons: 1, consecutiveQuizCorrect: 0,
       totalGeneratedTasks: 0, shapesInLesson: 0, colorsInLesson: 3,
       lateNightLessons: 0, earlyMorningLessons: 0, insightsOpened: 0, darkThemeDays: 0, languageSwitched: false,
+      distinctToolsUsed: 3, viewportWidth: 1920, lessonsThisWeek: 1, perfectStreakTasks: 0,
     })
     expect(unlocked.some(a => a.id === 'first_lesson')).toBe(true)
   })
