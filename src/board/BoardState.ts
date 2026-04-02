@@ -400,6 +400,12 @@ export class BoardState {
     }
   }
 
+  updateShapeSize(pageId: string, id: string, params: Partial<import('./types').LineParams> | Partial<import('./types').CircleParams> | Partial<import('./types').RectParams>): void {
+    const shape = this.getPage(pageId)?.shapes.find(s => s.id === id)
+    if (!shape) return
+    Object.assign(shape.params, params)
+  }
+
   // ── Graphs ──
   addGraph(pageId: string, graph: GraphObject, skipUndo = false): void {
     const page = this.getPage(pageId)

@@ -239,12 +239,14 @@ function ShapeNode({
   selected,
   onDragEnd,
   onClick,
+  onResize,
 }: {
   shape: ShapeObject
   draggable: boolean
   selected: boolean
   onDragEnd: (dx: number, dy: number) => void
   onClick: () => void
+  onResize?: (params: Partial<LineParams> | Partial<CircleParams> | Partial<RectParams>) => void
 }) {
   const handleDragEnd = (e: Konva.KonvaEventObject<MouseEvent>) => {
     let dx: number
@@ -286,6 +288,15 @@ function ShapeNode({
 
   const fillColor = shape.fill || undefined
 
+  // Resize handle helper
+  const HS = 8
+  const handleProps = (cursor: string) => ({
+    width: HS, height: HS, fill: '#ffffff', stroke: '#3b82f6', strokeWidth: 1.5,
+    draggable: true, hitStrokeWidth: 10,
+    onMouseEnter: (e: Konva.KonvaEventObject<MouseEvent>) => { e.target.getStage()!.container().style.cursor = cursor },
+    onMouseLeave: (e: Konva.KonvaEventObject<MouseEvent>) => { e.target.getStage()!.container().style.cursor = 'default' },
+  })
+
   switch (shape.shapeType) {
     case 'line': {
       const p = shape.params as LineParams
@@ -311,11 +322,57 @@ function ShapeNode({
     }
     case 'circle': {
       const p = shape.params as CircleParams
-      return <Circle x={p.cx} y={p.cy} radius={p.radius} fill={fillColor} {...common} />
+      const bb = { x: p.cx - p.radius, y: p.cy - p.radius, w: p.radius * 2, h: p.radius * 2 }
+      return (
+        <>
+          <Circle x={p.cx} y={p.cy} radius={p.radius} fill={fillColor} {...common} />
+          {selected && onResize && ([
+            [bb.x, bb.y, 'nwse-resize'] as const,
+            [bb.x + bb.w, bb.y, 'nesw-resize'] as const,
+            [bb.x, bb.y + bb.h, 'nesw-resize'] as const,
+            [bb.x + bb.w, bb.y + bb.h, 'nwse-resize'] as const,
+          ]).map(([hx, hy, cur], i) => (
+            <Rect key={i} x={hx - HS / 2} y={hy - HS / 2} {...handleProps(cur)}
+              onDragEnd={(e) => {
+                const nx = e.target.x() + HS / 2
+                const ny = e.target.y() + HS / 2
+                const dist = Math.hypot(nx - p.cx, ny - p.cy)
+                onResize({ radius: Math.max(5, dist) } as Partial<CircleParams>)
+                e.target.position({ x: hx - HS / 2, y: hy - HS / 2 })
+              }}
+            />
+          ))}
+        </>
+      )
     }
     case 'rect': {
       const p = shape.params as RectParams
-      return <Rect x={p.x} y={p.y} width={p.w} height={p.h} fill={fillColor} {...common} />
+      const corners = [
+        [p.x, p.y, 'nwse-resize'] as const,
+        [p.x + p.w, p.y, 'nesw-resize'] as const,
+        [p.x, p.y + p.h, 'nesw-resize'] as const,
+        [p.x + p.w, p.y + p.h, 'nwse-resize'] as const,
+      ]
+      return (
+        <>
+          <Rect x={p.x} y={p.y} width={p.w} height={p.h} fill={fillColor} {...common} />
+          {selected && onResize && corners.map(([cx, cy, cur], i) => (
+            <Rect key={i} x={cx - HS / 2} y={cy - HS / 2} {...handleProps(cur)}
+              onDragEnd={(e) => {
+                const nx = e.target.x() + HS / 2
+                const ny = e.target.y() + HS / 2
+                let newX = p.x, newY = p.y, newW = p.w, newH = p.h
+                if (i === 0) { newX = nx; newY = ny; newW = p.x + p.w - nx; newH = p.y + p.h - ny }
+                else if (i === 1) { newY = ny; newW = nx - p.x; newH = p.y + p.h - ny }
+                else if (i === 2) { newX = nx; newW = p.x + p.w - nx; newH = ny - p.y }
+                else { newW = nx - p.x; newH = ny - p.y }
+                onResize({ x: newX, y: newY, w: Math.max(10, newW), h: Math.max(10, newH) } as Partial<RectParams>)
+                e.target.position({ x: cx - HS / 2, y: cy - HS / 2 })
+              }}
+            />
+          ))}
+        </>
+      )
     }
   }
 }
@@ -1384,6 +1441,10 @@ export function Board({
                 }}
                 onClick={() => {
                   if (activeTool === 'select') setSelectedId(s.id)
+                }}
+                onResize={(params) => {
+                  boardState.updateShapeSize(currentPageId, s.id, params)
+                  bump()
                 }}
               />
             ))}
