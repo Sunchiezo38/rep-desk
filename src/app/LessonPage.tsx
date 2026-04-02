@@ -1152,6 +1152,64 @@ export function LessonPage({
           onClose={() => setShowManim(false)}
         />
       )}
+      {showPractice && (
+        <AdaptivePracticeModal onClose={() => setShowPractice(false)} />
+      )}
+      {showFlashcards && (
+        <SpacedRepetitionModal boardState={boardState} onClose={() => { setShowFlashcards(false); setDueCards(getDueCardCount()) }} />
+      )}
+      {showEndSummary && onEndLesson && (
+        <LessonEndSummary
+          boardState={boardState}
+          onClose={() => setShowEndSummary(false)}
+          onEndLesson={() => {
+            setShowEndSummary(false)
+            const stage = stageRef.current
+            const snapshots: string[] = []
+            if (stage) snapshots.push(stage.toDataURL({ pixelRatio: 1 }))
+            onEndLesson(snapshots)
+          }}
+        />
+      )}
+      {!readOnly && homeworkSubmissions.filter(s => s.status === 'pending').length > 0 && (
+        <HomeworkNotification
+          submissions={homeworkSubmissions}
+          onPutOnBoard={(sub) => {
+            boardState.addImage(currentPageId, {
+              id: crypto.randomUUID(),
+              dataUrl: sub.imageDataUrl,
+              x: 100, y: 100, width: 400, height: 300,
+            })
+            setHomeworkSubmissions(prev => prev.map(s => s.id === sub.id ? { ...s, status: 'on_board' as const } : s))
+            bump()
+          }}
+          onAccept={(id) => setHomeworkSubmissions(prev => prev.map(s => s.id === id ? { ...s, status: 'accepted' as const } : s))}
+          onRequestRevision={(id) => {
+            setHomeworkSubmissions(prev => prev.map(s => s.id === id ? { ...s, status: 'revision' as const } : s))
+            wsRef.current?.send({ type: 'homework_feedback', payload: { submissionId: id, status: 'revision' } })
+          }}
+          onDismiss={(id) => setHomeworkSubmissions(prev => prev.filter(s => s.id !== id))}
+        />
+      )}
+      {showHistoryPanel && (
+        <div className="fixed bottom-[72px] left-14 right-0 z-[55]">
+          <HistoryPanel
+            entries={historyEntries}
+            currentIndex={historyIndex}
+            onSeekTo={(idx) => {
+              const diff = idx - historyIndex
+              if (diff > 0) {
+                for (let i = 0; i < diff; i++) boardState.redo(currentPageId)
+              } else {
+                for (let i = 0; i < -diff; i++) boardState.undo(currentPageId)
+              }
+              setHistoryIndex(idx)
+              bump()
+            }}
+            onClose={() => setShowHistoryPanel(false)}
+          />
+        </div>
+      )}
     </div>
   )
 }
