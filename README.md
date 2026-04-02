@@ -94,7 +94,7 @@ npm run build
 
 - **Frontend:** React 18, TypeScript, Vite 6, Konva.js, KaTeX, Tailwind CSS 4, Lucide
 - **Backend (опционально):** FastAPI, PostgreSQL, Redis, Manim, Deepgram STT, GPT-4o-mini
-- **Tests:** Vitest — 185 тестов, 10 тест-файлов
+- **Tests:** Vitest — 333 тестов, 13 тест-файлов
 - **CI:** GitHub Actions (tsc + build + vitest)
 
 ## Горячие клавиши
@@ -116,7 +116,7 @@ npm run build
 ## Тесты
 
 ```bash
-npx vitest run    # 185 тестов
+npx vitest run    # 333 тестов
 npx tsc --noEmit  # 0 ошибок
 npm run build     # production build
 ```

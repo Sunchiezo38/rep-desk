@@ -1,14 +1,20 @@
 # Rep Desk — Полная инвентаризация проекта
 
-**Дата:** 2026-04-02 (overnight build final)  
-**Файлов:** 190 (151 TS/TSX + 38 Python + 1 YAML)  
-**Строк кода:** 24 063 (22 753 frontend + 1 209 backend + 101 CSS)  
-**Тестов:** 224 (12 тест-файлов)  
+**Дата:** 2026-04-02 (final polish)  
+**Файлов:** 202 (164 TS/TSX + 38 Python + 1 YAML)  
+**Строк кода:** ~25 000 (23 500 frontend + 1 209 backend + 110 CSS)  
+**Тестов:** 333 (13 тест-файлов)  
 **Build:** ✅ pass (3s, 872KB gzip total)  
 **TSC:** ✅ pass (0 errors)  
-**Vitest:** ✅ 224/224 pass (1.5s)  
+**Vitest:** ✅ 333/333 pass (1.73s)  
 **CI:** ✅ GitHub Actions (tsc + build + vitest)  
 **Ctrl+K:** ✅ Command Palette connected (41 commands)  
+**Dark mode:** ✅ CSS variables everywhere, no hardcoded colors  
+**Responsive:** ✅ 1280x720 (modals max-h-80vh, toolbar overflow-y-auto)  
+**Keyboard safety:** ✅ Ctrl+S/D/K/P preventDefault  
+**JSON safety:** ✅ safeParse utility, all JSON.parse replaced  
+**Memory leaks:** ✅ all useEffect cleanups verified  
+**Modal UX:** ✅ Escape + backdrop close on all modals  
 
 ---
 
