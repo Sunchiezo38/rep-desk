@@ -16,6 +16,7 @@ import { TouchHandler } from '../board/input/TouchHandler'
 import { useTheme } from '../shared/ThemeProvider'
 import { ManimLibraryModal } from '../board/manim/ManimLibraryModal'
 import { exportAllPagesHTML } from '../services/MultiPageHtmlExport'
+import { CalculatorWidget } from '../shared/CalculatorWidget'
 import { NotebookModal } from '../board/NotebookModal'
 import type { AudioRecorder } from '../audio/AudioRecorder'
 import type { Tool } from '../board/types'
@@ -99,6 +100,7 @@ export function LessonPage({
   const pointerTrailRef = useRef<number[]>([])
   const [pointerTrail, setPointerTrail] = useState<number[]>([])
   const [showExportMenu, setShowExportMenu] = useState(false)
+  const [showCalculator, setShowCalculator] = useState(false)
   const [wsStatus, setWsStatus] = useState<WSStatus>('disconnected')
   // ── Lesson timer (persists across refresh) ──
   const [recSeconds, setRecSeconds] = useState(() => {
@@ -719,6 +721,7 @@ export function LessonPage({
               <button className="rounded px-2 py-1 text-xs text-blue-600 hover:bg-blue-50" onClick={() => setShowInvite(true)} title="Пригласить ученика">🔗</button>
               <button className={`rounded px-2 py-1 text-xs ${showNotes ? 'bg-amber-100 text-amber-700' : ''} hover:bg-gray-100`} style={{ color: showNotes ? undefined : 'var(--text-secondary)' }} onClick={() => setShowNotes(n => !n)} title="Заметки">📝</button>
               <button className="rounded px-2 py-1 text-xs text-purple-600 hover:bg-purple-50" onClick={() => setShowManim(true)} title="Manim анимации">🎬</button>
+              <button className={`rounded px-2 py-1 text-xs ${showCalculator ? 'bg-blue-100 text-blue-700' : ''} hover:bg-gray-100`} style={{ color: showCalculator ? undefined : 'var(--text-secondary)' }} onClick={() => setShowCalculator(c => !c)} title="Калькулятор">🧮</button>
               <span className="text-gray-300">|</span>
             </>
           )}
@@ -1049,6 +1052,19 @@ export function LessonPage({
             setShowNotebookModal(false)
           }}
           onCancel={() => setShowNotebookModal(false)}
+        />
+      )}
+      {showCalculator && (
+        <CalculatorWidget
+          onInsertToBoard={(text) => {
+            const c = scrollContainerRef.current; const scale = zoomLevel / 100
+            const x = c ? (c.scrollLeft + c.clientWidth / 2) / scale : 1500
+            const y = c ? (c.scrollTop + c.clientHeight / 2) / scale : 1500
+            boardState.addText(currentPageId, { id: crypto.randomUUID(), text, x, y, fontSize: 28, color: activeColor, fontFamily: 'monospace' })
+            bump()
+            showToast('Результат добавлен на доску', 'success')
+          }}
+          onClose={() => setShowCalculator(false)}
         />
       )}
       {showManim && (
