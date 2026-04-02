@@ -34,9 +34,9 @@ function loadTimingData(lessonId: string): number {
   const m = safeParse(analyticsRaw, null) as { duration_minutes?: number } | null
   if (m?.duration_minutes) return m.duration_minutes
   const replayRaw = localStorage.getItem(`replay_${lessonId}`)
-  const events = safeParse(replayRaw, null)
+  const events = safeParse<Array<{ timestamp?: number }> | null>(replayRaw, null)
   if (Array.isArray(events) && events.length > 0) {
-    const lastTimestamp = (events[events.length - 1] as { timestamp?: number }).timestamp ?? 0
+    const lastTimestamp = events[events.length - 1].timestamp ?? 0
     return Math.round(lastTimestamp / 60_000)
   }
   return 0
