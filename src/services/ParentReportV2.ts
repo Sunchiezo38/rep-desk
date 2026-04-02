@@ -8,7 +8,15 @@ export interface ReportOptions {
   quizAccuracy?: number
   strengths?: string[]
   improvements?: string[]
+  homework?: { title: string; problemCount: number; completedCount?: number }
+  resources?: { name: string; url: string }[]
 }
+
+const DEFAULT_RESOURCES = [
+  { name: 'Khan Academy (русский)', url: 'https://ru.khanacademy.org/' },
+  { name: '3Blue1Brown (YouTube)', url: 'https://www.youtube.com/@3blue1brown' },
+  { name: 'Математика — Pair of Socks', url: 'https://www.youtube.com/@mathpairofsoucks' },
+]
 
 export function generateParentReportHTML(options: ReportOptions): string {
   const {
@@ -184,6 +192,27 @@ ${improvementsList ? `
 </ul>
 ` : ''}
 
+<!-- Homework -->
+${options.homework ? `
+<h2>Домашнее задание</h2>
+<div style="background:#f8fafc;border-radius:10px;padding:16px;border-left:3px solid ${brandColor};">
+  <p style="font-size:14px;font-weight:600;color:#1e293b;margin-bottom:6px;">${escapeHtml(options.homework.title)}</p>
+  <p style="font-size:13px;color:#475569;">
+    Задач: <strong>${options.homework.problemCount}</strong>${options.homework.completedCount != null ? ` &middot; Выполнено: <strong>${options.homework.completedCount}</strong> из ${options.homework.problemCount}` : ''}
+  </p>
+</div>
+` : ''}
+
+<!-- Resources -->
+${(() => {
+  const res = options.resources ?? DEFAULT_RESOURCES
+  return `
+<h2>Рекомендуемые ресурсы</h2>
+<ul style="padding-left:20px;">
+  ${res.map(r => `<li style="margin-bottom:6px;font-size:13px;"><a href="${escapeHtml(r.url)}" style="color:${brandColor};text-decoration:none;">${escapeHtml(r.name)}</a></li>`).join('')}
+</ul>`
+})()}
+
 <!-- Footer -->
 <div style="margin-top:36px;border-top:1px solid #e2e8f0;padding-top:16px;text-align:center;">
   <p style="font-size:12px;color:#94a3b8;">
@@ -241,7 +270,7 @@ export function generateWhatsAppReport(options: ReportOptions): string {
 }
 
 export function generateTelegramReport(options: ReportOptions): string {
-  const { studentName, period, lessons, quizAccuracy, strengths, improvements, teacherName } = options
+  const { studentName, period, lessons, quizAccuracy, strengths, improvements, teacherName, homework } = options
 
   const totalLessons = lessons.length
   const totalMinutes = lessons.reduce((s, l) => s + l.duration, 0)
@@ -276,6 +305,10 @@ export function generateTelegramReport(options: ReportOptions): string {
     for (const imp of improvements) {
       text += `  • ${escapeHtml(imp)}\n`
     }
+  }
+
+  if (homework) {
+    text += `\n📝 <b>Домашнее задание:</b> ${escapeHtml(homework.title)} (${homework.problemCount} задач)\n`
   }
 
   text += `\n— <i>${escapeHtml(teacherName)}</i>`

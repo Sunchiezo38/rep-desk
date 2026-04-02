@@ -1,5 +1,6 @@
-import { analyzeBoard, type BoardAnalysis } from './BoardAnalyzer'
+import { analyzeBoard, BoardAnalyzer, type BoardAnalysis } from './BoardAnalyzer'
 import { PROBLEM_TOPICS, type Problem } from './problems/index'
+import { randomInt } from './problems/utils'
 import type { BoardState } from '../BoardState'
 
 export interface HomeworkSet {
@@ -100,6 +101,7 @@ export function homeworkToHTML(hw: HomeworkSet, studentName?: string, teacherNam
   .meta{text-align:center;color:#666;font-size:12px;margin-bottom:20px}
   .problem{margin:16px 0;padding:12px 16px;border-left:3px solid #3b82f6;background:#f8fafc;border-radius:0 8px 8px 0}
   .problem-num{font-weight:700;color:#3b82f6;margin-right:8px}
+  .badge-similar{display:inline-block;background:#f0fdf4;color:#16a34a;font-size:10px;font-weight:600;padding:2px 8px;border-radius:9999px;border:1px solid #bbf7d0;margin-left:8px;vertical-align:middle}
   .solution-space{border:1px dashed #ccc;border-radius:8px;min-height:80px;margin:8px 0;padding:8px;color:#999;font-size:12px}
   .answers{page-break-before:always;margin-top:30px;padding-top:20px;border-top:2px solid #e2e8f0}
   .answers h2{font-size:14px;color:#666}
@@ -113,7 +115,8 @@ export function homeworkToHTML(hw: HomeworkSet, studentName?: string, teacherNam
   html += `${new Date().toLocaleDateString('ru')} &middot; ~${hw.estimatedMinutes} мин</div>\n`
 
   hw.problems.forEach((p, i) => {
-    html += `<div class="problem"><span class="problem-num">${i + 1}.</span> ${p.problem.replace(/\$/g, '')}</div>\n`
+    const badge = p.topic === 'Похожая задача' ? '<span class="badge-similar">Похожие задачи</span>' : ''
+    html += `<div class="problem"><span class="problem-num">${i + 1}.</span> ${p.problem.replace(/\$/g, '')}${badge}</div>\n`
     html += `<div class="solution-space">Решение:</div>\n`
   })
 
@@ -138,4 +141,66 @@ export function homeworkToMarkdown(hw: HomeworkSet): string {
     md += `${i + 1}. ${p.answer}\n`
   })
   return md
+}
+
+export function generateSimilarProblems(boardState: BoardState, count = 5): Problem[] {
+  const pages = boardState.getPages()
+  const formulas: string[] = []
+  for (const page of pages) {
+    for (const l of page.latexObjects) formulas.push(l.latex)
+  }
+
+  const problems: Problem[] = []
+
+  for (const formula of formulas) {
+    if (problems.length >= count) break
+
+    // Detect type and generate similar
+    if (/x\^2|x\^{2}/.test(formula)) {
+      // Quadratic — generate with different coefficients
+      const a = randomInt(1, 5)
+      const x1 = randomInt(-8, 8), x2 = randomInt(-8, 8)
+      const b = -a * (x1 + x2), c = a * x1 * x2
+      problems.push({
+        topic: 'Похожая задача',
+        difficulty: 3,
+        problem: `Решите: $${a === 1 ? '' : a}x^2 ${b >= 0 ? '+' : ''}${b}x ${c >= 0 ? '+' : ''}${c} = 0$`,
+        steps: [`$D = ${b}^2 - 4 \\cdot ${a} \\cdot ${c} = ${b*b - 4*a*c}$`],
+        answer: `$x_1 = ${Math.min(x1,x2)},\\ x_2 = ${Math.max(x1,x2)}$`,
+      })
+    } else if (/\\frac/.test(formula) && !/\\int/.test(formula)) {
+      // Fraction problem
+      const a = randomInt(1, 9), b = randomInt(2, 9)
+      const c = randomInt(1, 9), d = randomInt(2, 9)
+      problems.push({
+        topic: 'Похожая задача',
+        difficulty: 2,
+        problem: `Вычислите: $\\frac{${a}}{${b}} + \\frac{${c}}{${d}}$`,
+        steps: [`Общий знаменатель: ${b * d}`, `$\\frac{${a*d} + ${c*b}}{${b*d}}$`],
+        answer: `$\\frac{${a*d + c*b}}{${b*d}}$`,
+      })
+    } else if (/\\sin|\\cos/.test(formula)) {
+      // Trig
+      const angles = [0, 30, 45, 60, 90]
+      const funcs = ['\\sin', '\\cos']
+      const f = funcs[randomInt(0, 1)]
+      const angle = angles[randomInt(0, 4)]
+      problems.push({
+        topic: 'Похожая задача',
+        difficulty: 2,
+        problem: `Найдите $${f} ${angle}°$`,
+        steps: ['По таблице значений'],
+        answer: `Значение из таблицы`,
+      })
+    }
+  }
+
+  // Fill remaining with topic-based problems
+  if (problems.length < count) {
+    const analysis = new BoardAnalyzer().analyze(boardState)
+    const hw = generateHomeworkFromAnalysis(analysis, 3, count - problems.length)
+    problems.push(...hw.problems)
+  }
+
+  return problems.slice(0, count)
 }
