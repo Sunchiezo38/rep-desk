@@ -16,11 +16,12 @@ function buildConspectusFromBoard(
   lessonTitle: string,
   transcript: TranscriptResult,
   _pageSnapshots: string[],
+  lessonId?: string,
 ): Conspectus {
   const topic = lessonTitle || 'Урок'
   const durationMin = Math.round(transcript.durationSeconds / 60)
 
-  // Try to load real board data from localStorage
+  // Load board data strictly for the given lessonId
   let boardPages: Array<{
     pageNumber?: number
     strokes?: Array<{ id: string }>
@@ -30,18 +31,12 @@ function buildConspectusFromBoard(
     annotations?: Array<{ type: string }>
   }> = []
   try {
-    // Find the most recent board in localStorage
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i)
-      if (key?.startsWith('board_')) {
-        const raw = localStorage.getItem(key)
-        if (raw) {
-          const parsed = JSON.parse(raw)
-          if (parsed?.pages?.length > 0) {
-            boardPages = parsed.pages
-            break
-          }
-        }
+    const key = lessonId ? `board_${lessonId}` : null
+    const raw = key ? localStorage.getItem(key) : null
+    if (raw) {
+      const parsed = JSON.parse(raw)
+      if (parsed?.pages?.length > 0) {
+        boardPages = parsed.pages
       }
     }
   } catch { /* ignore parse errors */ }
@@ -159,5 +154,5 @@ export async function generateConspectus(
 
   // Build from real board data
   await new Promise(r => setTimeout(r, 1000))
-  return buildConspectusFromBoard(lessonTitle, transcript, pageSnapshots)
+  return buildConspectusFromBoard(lessonTitle, transcript, pageSnapshots, lessonId)
 }
