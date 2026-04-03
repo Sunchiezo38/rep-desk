@@ -7,6 +7,7 @@ import { WebSocketClient, type WSStatus } from '../board/sync/WebSocketClient'
 import type { Tool } from '../board/types'
 import { useTheme } from '../shared/ThemeProvider'
 import { StudentHomeworkButton } from '../shared/HomeworkUpload'
+import { safeParse } from '../shared/safeParse'
 
 const TOOLBAR_WIDTH = 56
 
@@ -61,7 +62,17 @@ function StudentBoard({
   studentName: string
   lessonId: string
 }) {
-  const [boardState] = useState(() => new BoardState())
+  const [boardLoaded, setBoardLoaded] = useState(false)
+  const [boardState] = useState(() => {
+    const bs = new BoardState()
+    // Try to load teacher's board from localStorage
+    const saved = safeParse(localStorage.getItem(`board_${lessonId}`), null)
+    if (saved !== null) {
+      bs.deserialize(saved)
+      setBoardLoaded(true)
+    }
+    return bs
+  })
   const [currentPageId, setCurrentPageId] = useState(
     () => boardState.getPages()[0].id,
   )
@@ -269,9 +280,16 @@ function StudentBoard({
         <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>{studentName}</span>
       </div>
 
-      {wsStatus === 'disconnected' && (
+      {wsStatus === 'disconnected' && !boardLoaded && (
+        <div className="fixed top-10 left-14 right-0 z-40 flex flex-col items-center justify-center gap-1 py-3" style={{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text-muted)' }}>
+          <span className="text-lg">⏳</span>
+          <span className="text-xs font-medium">Ожидание преподавателя...</span>
+          <span className="text-[10px]">Доска появится когда преподаватель начнёт урок</span>
+        </div>
+      )}
+      {wsStatus === 'disconnected' && boardLoaded && (
         <div className="fixed top-10 left-14 right-0 z-40 flex items-center justify-center py-1 text-xs font-medium" style={{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text-muted)' }}>
-          Ожидание преподавателя...
+          Оффлайн — показана последняя версия доски
         </div>
       )}
 

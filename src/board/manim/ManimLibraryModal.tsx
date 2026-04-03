@@ -75,7 +75,14 @@ export function ManimLibraryModal({
         </div>
 
         {tab === 'library' && (
-          <div className="grid grid-cols-2 gap-3">
+          scenes.length === 0 ? (
+            <div className="rounded-xl border border-dashed p-8 text-center" style={{ borderColor: 'var(--border)' }}>
+              <div className="mb-3 text-4xl">🎬</div>
+              <p className="mb-2 text-sm font-medium" style={{ color: 'var(--text-primary)' }}>Анимации доступны при запуске backend-сервера</p>
+              <p className="text-xs font-mono px-4 py-2 rounded-lg inline-block" style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)' }}>docker compose up</p>
+              <p className="mt-3 text-xs" style={{ color: 'var(--text-muted)' }}>После запуска здесь появятся 8 готовых анимаций: производная, интеграл, Пифагор и другие</p>
+            </div>
+          ) : <div className="grid grid-cols-2 gap-3">
             {scenes.map(scene => (
               <div key={scene.id} className="rounded-lg border p-3 transition hover:border-blue-400 hover:shadow-md" style={{ borderColor: 'var(--border)' }}>
                 <div className="mb-1 text-2xl">{scene.icon}</div>
