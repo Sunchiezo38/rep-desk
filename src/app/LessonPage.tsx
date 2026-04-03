@@ -294,19 +294,22 @@ export function LessonPage({
         const type = data.type as string
         if (type === 'board_event') {
           const eventType = data.event_type as string
-          const payload = data.payload as Record<string, unknown>
+          const payload = data.payload
+          if (!payload || typeof payload !== 'object') return
+          const p = payload as Record<string, unknown>
+          if (!p.id || typeof p.id !== 'string') return
           const pages = bs.getPages()
           const pageNum = data.page_number as number
-          const page = pages.find(p => p.pageNumber === pageNum)
+          const page = pages.find(pg => pg.pageNumber === pageNum)
           if (!page) return
           if (eventType === 'add_stroke') {
-            bs.addStroke(page.id, payload as never, true)
+            bs.addStroke(page.id, p as Parameters<typeof bs.addStroke>[1], true)
           } else if (eventType === 'add_text') {
-            bs.addText(page.id, payload as never, true)
+            bs.addText(page.id, p as Parameters<typeof bs.addText>[1], true)
           } else if (eventType === 'add_latex') {
-            bs.addLatex(page.id, payload as never, true)
+            bs.addLatex(page.id, p as Parameters<typeof bs.addLatex>[1], true)
           } else if (eventType === 'add_shape') {
-            bs.addShape(page.id, payload as never, true)
+            bs.addShape(page.id, p as Parameters<typeof bs.addShape>[1], true)
           }
           bump()
         } else if (type === 'page_switch') {
