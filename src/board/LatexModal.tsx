@@ -9,15 +9,16 @@ interface LatexModalProps {
 interface Template {
   label: string
   insert: string
-  category: 'algebra' | 'geometry' | 'advanced'
+  category: 'basic' | 'algebra' | 'geometry' | 'advanced'
 }
 
 const TEMPLATES: Template[] = [
+  // Базовые
+  { label: 'Дробь', insert: '\\frac{a}{b}', category: 'basic' },
+  { label: 'Степень', insert: 'a^{2}', category: 'basic' },
+  { label: 'Корень', insert: '\\sqrt{a}', category: 'basic' },
+  { label: 'Корень n', insert: '\\sqrt[n]{a}', category: 'basic' },
   // Алгебра
-  { label: 'Дробь', insert: '\\frac{a}{b}', category: 'algebra' },
-  { label: 'Степень', insert: 'a^{2}', category: 'algebra' },
-  { label: 'Корень', insert: '\\sqrt{a}', category: 'algebra' },
-  { label: 'Корень n', insert: '\\sqrt[n]{a}', category: 'algebra' },
   { label: 'Линейное', insert: 'ax+b=0', category: 'algebra' },
   { label: 'Квадратное', insert: 'ax^2+bx+c=0', category: 'algebra' },
   { label: 'Дискриминант', insert: 'D=b^2-4ac', category: 'algebra' },
@@ -33,7 +34,7 @@ const TEMPLATES: Template[] = [
   { label: 'P прямоуг.', insert: 'P=2(a+b)', category: 'geometry' },
   { label: 'Пифагор', insert: 'c^2=a^2+b^2', category: 'geometry' },
   { label: 'V параллел.', insert: 'V=abc', category: 'geometry' },
-  // Расширенные
+  // Анализ
   { label: 'Сумма', insert: '\\sum_{i=1}^{n}', category: 'advanced' },
   { label: 'Интеграл', insert: '\\int_{a}^{b}', category: 'advanced' },
   { label: 'Предел', insert: '\\lim_{x\\to\\infty}', category: 'advanced' },
@@ -41,9 +42,18 @@ const TEMPLATES: Template[] = [
 ]
 
 const CATEGORY_LABELS: Record<string, string> = {
+  basic: 'Базовые',
   algebra: 'Алгебра',
   geometry: 'Геометрия',
-  advanced: 'Расширенные',
+  advanced: 'Анализ',
+
+}
+
+const CATEGORY_SEARCH_KEYWORDS: Record<string, string[]> = {
+  basic: ['базовые', 'основные', 'дробь', 'степень', 'корень'],
+  algebra: ['алгебра', 'уравнение', 'формула', 'квадратное'],
+  geometry: ['геометрия', 'площадь', 'периметр', 'объём', 'теорема'],
+  advanced: ['анализ', 'интеграл', 'предел', 'сумма', 'матрица'],
 }
 
 export function LatexModal({ onInsert, onCancel }: LatexModalProps) {
@@ -124,25 +134,44 @@ export function LatexModal({ onInsert, onCancel }: LatexModalProps) {
           onChange={e => setSearch(e.target.value)}
           onKeyDown={e => e.stopPropagation()}
         />
-        <div className="mb-2 max-h-40 overflow-y-auto">
-          {(['algebra', 'geometry', 'advanced'] as const).map(cat => {
-            const filtered = TEMPLATES.filter(t => t.category === cat && (!search || t.label.toLowerCase().includes(search.toLowerCase()) || t.insert.toLowerCase().includes(search.toLowerCase())))
+        <div className="mb-2 max-h-52 overflow-y-auto">
+          {(['basic', 'algebra', 'geometry', 'advanced'] as const).map(cat => {
+            const s = search.toLowerCase()
+            const catKeywords = CATEGORY_SEARCH_KEYWORDS[cat] || []
+            const catMatch = s && catKeywords.some(kw => kw.includes(s))
+            const filtered = TEMPLATES.filter(t => t.category === cat && (!search || catMatch || t.label.toLowerCase().includes(s) || t.insert.toLowerCase().includes(s) || CATEGORY_LABELS[cat].toLowerCase().includes(s)))
             if (filtered.length === 0) return null
             return (
-              <div key={cat} className="mb-1.5">
+              <div key={cat} className="mb-2">
                 <div className="mb-1 text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>{CATEGORY_LABELS[cat]}</div>
-                <div className="flex flex-wrap gap-1">
-                  {filtered.map(t => (
-                    <button key={t.label} type="button" className="rounded border px-2 py-1 text-xs hover:bg-[var(--bg-hover)]" style={{ borderColor: 'var(--border)', color: 'var(--text-primary)' }} onClick={() => insertTemplate(t.insert)} title={t.insert}>
-                      {t.label}
-                    </button>
-                  ))}
+                <div className="flex flex-wrap gap-1.5">
+                  {filtered.map(t => {
+                    let html = ''
+                    try { html = katex.renderToString(t.insert, { throwOnError: false }) } catch { html = t.insert }
+                    return (
+                      <button
+                        key={t.label}
+                        type="button"
+                        className="flex flex-col items-center justify-center rounded-lg border px-1 py-1 transition-colors hover:bg-[var(--bg-hover)] hover:shadow-sm"
+                        style={{ borderColor: 'var(--border)', color: 'var(--text-primary)', width: 60, minHeight: 48 }}
+                        onClick={() => insertTemplate(t.insert)}
+                        title={t.insert}
+                      >
+                        <span className="overflow-hidden text-center" style={{ fontSize: 11, maxWidth: 56, maxHeight: 28 }} dangerouslySetInnerHTML={{ __html: html }} />
+                        <span className="mt-0.5 truncate text-center" style={{ fontSize: 8, color: 'var(--text-muted)', maxWidth: 56 }}>{t.label}</span>
+                      </button>
+                    )
+                  })}
                 </div>
               </div>
             )
           })}
-          {search && TEMPLATES.filter(t => t.label.toLowerCase().includes(search.toLowerCase()) || t.insert.toLowerCase().includes(search.toLowerCase())).length === 0 && (
-            <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Ничего не найдено. Введите формулу вручную ↑</p>
+          {search && TEMPLATES.filter(t => {
+            const s = search.toLowerCase()
+            const catKeywords = CATEGORY_SEARCH_KEYWORDS[t.category] || []
+            return t.label.toLowerCase().includes(s) || t.insert.toLowerCase().includes(s) || CATEGORY_LABELS[t.category].toLowerCase().includes(s) || catKeywords.some(kw => kw.includes(s))
+          }).length === 0 && (
+            <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Ничего не найдено. Введите формулу вручную</p>
           )}
         </div>
         <div
