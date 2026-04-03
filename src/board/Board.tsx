@@ -1333,20 +1333,20 @@ export function Board({
         if (dx !== 0 || dy !== 0) {
           for (const id of activeSelection) {
             const stroke = currentPage.strokes.find(s => s.id === id)
-            if (stroke) { boardState.updateStrokePosition(currentPageId, id, dx, dy) }
+            if (stroke) { for (let pi = 0; pi < stroke.points.length; pi += 2) { stroke.points[pi] += dx; stroke.points[pi + 1] += dy } }
             const text = currentPage.texts.find(t => t.id === id)
             if (text) { boardState.updateTextPosition(currentPageId, id, text.x + dx, text.y + dy) }
             const latex = currentPage.latexObjects.find(l => l.id === id)
             if (latex) { boardState.updateLatexPosition(currentPageId, id, latex.x + dx, latex.y + dy) }
             const ann = currentPage.annotations.find(a => a.id === id)
-            if (ann) { boardState.updateAnnotationPosition(currentPageId, id, ann.x + dx, ann.y + dy) }
+            if (ann) { ann.x += dx; ann.y += dy }
             if (currentPage.shapes.some(s => s.id === id)) { boardState.updateShapePosition(currentPageId, id, dx, dy) }
             const img = currentPage.images.find(i => i.id === id)
             if (img) { boardState.updateImagePosition(currentPageId, id, img.x + dx, img.y + dy) }
             const sn = (currentPage.stickyNotes ?? []).find(s => s.id === id)
             if (sn) { boardState.updateStickyNotePosition(currentPageId, id, sn.x + dx, sn.y + dy) }
             const stk = (currentPage.stickers ?? []).find(s => s.id === id)
-            if (stk) { boardState.updateStickerPosition(currentPageId, id, stk.x + dx, stk.y + dy) }
+            if (stk) { stk.x += dx; stk.y += dy }
             const gif = (currentPage.gifs ?? []).find(g => g.id === id)
             if (gif) { boardState.updateGifPosition(currentPageId, id, gif.x + dx, gif.y + dy) }
           }

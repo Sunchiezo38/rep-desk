@@ -303,13 +303,13 @@ export function LessonPage({
           const page = pages.find(pg => pg.pageNumber === pageNum)
           if (!page) return
           if (eventType === 'add_stroke') {
-            bs.addStroke(page.id, p as Parameters<typeof bs.addStroke>[1], true)
+            bs.addStroke(page.id, p as unknown as Parameters<typeof bs.addStroke>[1], true)
           } else if (eventType === 'add_text') {
-            bs.addText(page.id, p as Parameters<typeof bs.addText>[1], true)
+            bs.addText(page.id, p as unknown as Parameters<typeof bs.addText>[1], true)
           } else if (eventType === 'add_latex') {
-            bs.addLatex(page.id, p as Parameters<typeof bs.addLatex>[1], true)
+            bs.addLatex(page.id, p as unknown as Parameters<typeof bs.addLatex>[1], true)
           } else if (eventType === 'add_shape') {
-            bs.addShape(page.id, p as Parameters<typeof bs.addShape>[1], true)
+            bs.addShape(page.id, p as unknown as Parameters<typeof bs.addShape>[1], true)
           }
           bump()
         } else if (type === 'page_switch') {
@@ -679,8 +679,6 @@ export function LessonPage({
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [boardState, currentPageId, switchPage, handleAddPage, handleUndo, handleRedo, handleManualSave])
-
-  const pages = boardState.getPages()
 
   const paletteCommands = useMemo(() => createDefaultCommands({
     pen: () => setActiveTool('pen'), eraser: () => setActiveTool('eraser'), text: () => setActiveTool('text'),
