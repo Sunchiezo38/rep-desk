@@ -12,6 +12,10 @@ export interface Conspectus {
 
 const API_BASE = '/api'
 
+function escapeHtml(s: string): string {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+}
+
 function buildConspectusFromBoard(
   lessonTitle: string,
   transcript: TranscriptResult,
@@ -68,11 +72,12 @@ function buildConspectusFromBoard(
           totalFormulas++
         } else {
           totalTexts++
+          const safe = escapeHtml(item.content)
           if (item.fontSize >= 24) {
-            md += `### ${item.content}\n\n`
-            allKeyPoints.push(item.content)
+            md += `### ${safe}\n\n`
+            allKeyPoints.push(safe)
           } else {
-            md += `${item.content}\n\n`
+            md += `${safe}\n\n`
           }
         }
       }
