@@ -233,6 +233,7 @@ export function ConspectusPage({
                     <img
                       src={snap.dataUrl}
                       alt={`Страница ${snap.pageNumber}`}
+                      loading="lazy"
                       className="mx-auto rounded border shadow-sm"
                       style={{ maxWidth: '100%' }}
                     />
