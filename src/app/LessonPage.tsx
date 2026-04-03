@@ -122,12 +122,18 @@ export function LessonPage({
   const [showHistoryPanel, setShowHistoryPanel] = useState(false)
   const [historyEntries, setHistoryEntries] = useState<HistoryEntry[]>([])
   const [historyIndex, setHistoryIndex] = useState(-1)
+  const [showFractionModal, setShowFractionModal] = useState(false)
+  const [showMultTable, setShowMultTable] = useState(false)
   const [showCoordAxes, setShowCoordAxes] = useState(false)
   const [coordAxesPos, setCoordAxesPos] = useState({ x: 200, y: 100 })
   const [showNumberLine, setShowNumberLine] = useState(false)
   const [numberLinePos, setNumberLinePos] = useState({ x: 200, y: 300 })
   const [numberLinePoints, setNumberLinePoints] = useState<number[]>([])
   const [showVersions, setShowVersions] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [searchResults, setSearchResults] = useState<Array<{type: string, id: string, text: string}>>([])
+  const [searchIndex, setSearchIndex] = useState(0)
   const [dueCards, setDueCards] = useState(() => getDueCardCount())
   const [homeworkSubmissions, setHomeworkSubmissions] = useState<HomeworkSubmission[]>([])
   const [desmosEmbeds, setDesmosEmbeds] = useState<Array<{id: string; x: number; y: number; w: number; h: number}>>([])
@@ -725,10 +731,17 @@ export function LessonPage({
         return
 
       // Prevent browser defaults for our shortcuts
-      if ((e.ctrlKey || e.metaKey) && ['s', 'd', 'k', 'p'].includes(e.key.toLowerCase())) {
+      if ((e.ctrlKey || e.metaKey) && ['s', 'd', 'k', 'p', 'f'].includes(e.key.toLowerCase())) {
         e.preventDefault()
       }
 
+      if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+        setSearchOpen(prev => !prev)
+        setSearchQuery('')
+        setSearchResults([])
+        setSearchIndex(0)
+        return
+      }
       if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
         setShowCommandPalette(p => !p)
         return
@@ -940,6 +953,8 @@ export function LessonPage({
               <button className={`rounded px-2 py-1 text-xs ${showCoordAxes ? 'bg-blue-100 text-blue-700' : ''} hover:bg-[var(--bg-hover)]`} style={{ color: showCoordAxes ? undefined : 'var(--text-secondary)' }} onClick={() => setShowCoordAxes(c => !c)} title="Координатные оси">📐 Оси</button>
               <button className={`rounded px-2 py-1 text-xs ${showNumberLine ? 'bg-blue-100 text-blue-700' : ''} hover:bg-[var(--bg-hover)]`} style={{ color: showNumberLine ? undefined : 'var(--text-secondary)' }} onClick={() => setShowNumberLine(n => !n)} title="Числовая прямая">↔</button>
               <button className={`rounded px-2 py-1 text-xs ${showVersions ? 'bg-blue-100 text-blue-700' : ''} hover:bg-[var(--bg-hover)]`} style={{ color: showVersions ? undefined : 'var(--text-secondary)' }} onClick={() => setShowVersions(v => !v)} title="Версии доски">📸</button>
+              <button className="rounded px-2 py-1 text-xs hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-secondary)' }} onClick={() => setShowFractionModal(true)} title="Визуализация дроби">&#189;</button>
+              <button className={`rounded px-2 py-1 text-xs ${showMultTable ? 'bg-blue-100 text-blue-700' : ''} hover:bg-[var(--bg-hover)]`} style={{ color: showMultTable ? undefined : 'var(--text-secondary)' }} onClick={() => setShowMultTable(m => !m)} title="Таблица умножения">&#215;&#8801;</button>
               <span style={{ color: 'var(--border)' }}>|</span>
             </>
           )}
@@ -1355,6 +1370,19 @@ export function LessonPage({
       )}
       {showFlashcards && (
         <SpacedRepetitionModal boardState={boardState} onClose={() => { setShowFlashcards(false); setDueCards(getDueCardCount()) }} />
+      )}
+      {showFractionModal && (
+        <FractionModal
+          onInsert={(latex) => {
+            const c = scrollContainerRef.current; const scale = zoomLevel / 100
+            const x = c ? (c.scrollLeft + c.clientWidth / 2) / scale : 1500
+            const y = c ? (c.scrollTop + c.clientHeight / 2) / scale : 1500
+            boardState.addLatex(currentPageId, { id: crypto.randomUUID(), latex, x, y })
+            bump()
+            setShowFractionModal(false)
+          }}
+          onCancel={() => setShowFractionModal(false)}
+        />
       )}
       {showEndSummary && onEndLesson && (
         <LessonEndSummary
