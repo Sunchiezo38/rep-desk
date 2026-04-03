@@ -661,6 +661,11 @@ export class BoardState {
     if (n) { n.text = text }
   }
 
+  updateStickyNoteColor(pageId: string, id: string, color: string): void {
+    const n = this.getPage(pageId)?.stickyNotes.find(n => n.id === id)
+    if (n) { n.color = color }
+  }
+
   // ── Connectors ──
   addConnector(pageId: string, conn: ConnectorObject): void {
     const page = this.getPage(pageId)

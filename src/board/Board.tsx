@@ -1974,7 +1974,73 @@ export function Board({
                 onDragEnd={e => {
                   clearSnapGuides()
                   boardState.updateStickyNotePosition(currentPageId, sn.id, e.target.x(), e.target.y()); bump()
-                }} onClick={() => { if (activeTool === 'select') setSelectedId(sn.id) }}>
+                }} onClick={() => { if (activeTool === 'select') setSelectedId(sn.id) }}
+                onDblClick={() => {
+                  const container = document.querySelector('[data-board-container]')
+                  if (!container) return
+                  container.querySelectorAll('.sticky-text-input').forEach(el => el.remove())
+                  const ta = document.createElement('textarea')
+                  ta.className = 'sticky-text-input'
+                  ta.value = sn.text
+                  ta.style.cssText = `
+                    position:absolute;
+                    left:${sn.x * scale}px;
+                    top:${sn.y * scale}px;
+                    width:${sn.width * scale}px;
+                    height:${sn.height * scale}px;
+                    font-size:${14 * scale}px;
+                    color:#333;
+                    background:${sn.color};
+                    border:2px solid #3b82f6;
+                    outline:none;
+                    resize:none;
+                    font-family:sans-serif;
+                    line-height:1.4;
+                    padding:${10 * scale}px;
+                    z-index:20;
+                    border-radius:8px;
+                    box-shadow:0 2px 8px rgba(0,0,0,0.15);
+                  `
+                  container.appendChild(ta)
+                  requestAnimationFrame(() => ta.focus())
+                  let done = false
+                  const submit = () => {
+                    if (done) return; done = true
+                    const value = ta.value.trim()
+                    if (value) { boardState.updateStickyNoteText(currentPageId, sn.id, value); bump() }
+                    if (ta.parentNode) ta.remove()
+                  }
+                  ta.addEventListener('keydown', e => {
+                    e.stopPropagation()
+                    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit() }
+                    if (e.key === 'Escape') { done = true; ta.remove() }
+                  })
+                  ta.addEventListener('blur', () => { if (!done) submit() })
+                }}
+                onContextMenu={(e) => {
+                  e.evt.preventDefault()
+                  const container = document.querySelector('[data-board-container]')
+                  if (!container) return
+                  container.querySelectorAll('.sticky-color-picker').forEach(el => el.remove())
+                  const inp = document.createElement('input')
+                  inp.type = 'color'
+                  inp.className = 'sticky-color-picker'
+                  inp.value = sn.color
+                  inp.style.cssText = `
+                    position:absolute;
+                    left:${(sn.x + sn.width) * scale + 4}px;
+                    top:${sn.y * scale}px;
+                    z-index:20;
+                    width:36px;height:36px;border:none;padding:0;cursor:pointer;
+                  `
+                  container.appendChild(inp)
+                  inp.addEventListener('input', () => {
+                    boardState.updateStickyNoteColor(currentPageId, sn.id, inp.value); bump()
+                  })
+                  inp.addEventListener('change', () => { setTimeout(() => { if (inp.parentNode) inp.remove() }, 100) })
+                  inp.addEventListener('blur', () => { setTimeout(() => { if (inp.parentNode) inp.remove() }, 200) })
+                  requestAnimationFrame(() => inp.click())
+                }}>
                 <Rect width={sn.width} height={sn.height} fill={sn.color} cornerRadius={8}
                   shadowColor="rgba(0,0,0,0.15)" shadowBlur={8} shadowOffsetY={3}
                   stroke={selectedId === sn.id ? '#3b82f6' : 'transparent'} strokeWidth={2} />
