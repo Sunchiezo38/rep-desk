@@ -343,6 +343,30 @@ export function LessonPage({
     return () => clearInterval(id)
   }, [readOnly, lessonId, boardState, currentPageId, replayRecorder])
 
+  // ── Board versioning: auto-snapshots every 5 min ──
+  useEffect(() => {
+    if (readOnly) return
+    const id = setInterval(() => {
+      try {
+        const data = JSON.stringify(boardState.serialize())
+        const versionKey = `board_v_${lessonId}_${Date.now()}`
+        localStorage.setItem(versionKey, data)
+        // Keep max 10 versions
+        const allKeys: string[] = []
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i)
+          if (k && k.startsWith(`board_v_${lessonId}_`)) allKeys.push(k)
+        }
+        allKeys.sort()
+        while (allKeys.length > 10) {
+          const oldest = allKeys.shift()
+          if (oldest) localStorage.removeItem(oldest)
+        }
+      } catch { /* localStorage full */ }
+    }, 5 * 60 * 1000)
+    return () => clearInterval(id)
+  }, [readOnly, lessonId, boardState])
+
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const scrollPositions = useRef(new Map<string, { left: number; top: number }>())
   const isPanning = useRef(false)
@@ -914,6 +938,7 @@ export function LessonPage({
               <button className={`rounded px-2 py-1 text-xs ${showHistoryPanel ? 'bg-blue-100 text-blue-700' : ''} hover:bg-[var(--bg-hover)]`} style={{ color: showHistoryPanel ? undefined : 'var(--text-secondary)' }} onClick={() => setShowHistoryPanel(h => !h)} title="История">🕐</button>
               <button className={`rounded px-2 py-1 text-xs ${showCoordAxes ? 'bg-blue-100 text-blue-700' : ''} hover:bg-[var(--bg-hover)]`} style={{ color: showCoordAxes ? undefined : 'var(--text-secondary)' }} onClick={() => setShowCoordAxes(c => !c)} title="Координатные оси">📐 Оси</button>
               <button className={`rounded px-2 py-1 text-xs ${showNumberLine ? 'bg-blue-100 text-blue-700' : ''} hover:bg-[var(--bg-hover)]`} style={{ color: showNumberLine ? undefined : 'var(--text-secondary)' }} onClick={() => setShowNumberLine(n => !n)} title="Числовая прямая">↔</button>
+              <button className={`rounded px-2 py-1 text-xs ${showVersions ? 'bg-blue-100 text-blue-700' : ''} hover:bg-[var(--bg-hover)]`} style={{ color: showVersions ? undefined : 'var(--text-secondary)' }} onClick={() => setShowVersions(v => !v)} title="Версии доски">📸</button>
               <span style={{ color: 'var(--border)' }}>|</span>
             </>
           )}
