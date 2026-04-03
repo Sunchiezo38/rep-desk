@@ -925,9 +925,9 @@ export function LessonPage({
             className="rounded px-1.5 py-0.5 text-xs hover:bg-[var(--bg-hover)]"
             style={{ color: 'var(--text-secondary)' }}
             onClick={toggleTheme}
-            title={theme === 'light' ? 'Тёмная тема' : 'Светлая тема'}
+            title={theme === 'light' ? 'Тёмная тема' : theme === 'dark' ? 'Гибридная тема' : 'Светлая тема'}
           >
-            {theme === 'light' ? '\uD83C\uDF19' : '\u2600\uFE0F'}
+            {theme === 'light' ? '\uD83C\uDF19' : theme === 'dark' ? '\uD83C\uDF13' : '\u2600\uFE0F'}
           </button>
         </div>
         <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>{lessonTitle || 'Без названия'}</span>

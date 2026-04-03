@@ -44,6 +44,28 @@
   --shadow: 0 1px 3px rgba(0,0,0,0.4);
 }
 
+[data-theme="hybrid"] {
+  --bg-toolbar: #0f3460;
+  --bg-primary: #1a1a2e;
+  --text-primary: #e0e0e0;
+  --text-secondary: #a0a0a0;
+  --text-muted: #6a6a8a;
+  --border: #2a2a4a;
+  --border-light: #2a2a4a;
+  --accent: #4f8fef;
+  --bg-secondary: #f8fafc;
+  --bg-tertiary: #1e2a4a;
+  --bg-canvas: #ffffff;
+  --bg-card: #ffffff;
+  --bg-input: #ffffff;
+  --bg-hover: #f3f4f6;
+  --bg-page-panel: #16213e;
+  --grid-minor: #e2e8f0;
+  --grid-major: #cbd5e1;
+  --grid-dot: #d0d0d0;
+  --shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
 * {
   margin: 0;
   padding: 0;

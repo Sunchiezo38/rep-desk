@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useCallback, useEffect } from 'react'
 
-type Theme = 'light' | 'dark'
+type Theme = 'light' | 'dark' | 'hybrid'
 
 interface ThemeContextType {
   theme: Theme
@@ -20,7 +20,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, [theme])
 
   const toggleTheme = useCallback(() => {
-    setTheme(t => (t === 'light' ? 'dark' : 'light'))
+    setTheme(t => t === 'light' ? 'dark' : t === 'dark' ? 'hybrid' : 'light')
   }, [])
 
   return (
