@@ -3,11 +3,6 @@ import { BookOpen } from 'lucide-react'
 import type { LessonManager, Lesson } from './LessonManager'
 import { loadMetrics } from '../board/analytics/LessonAnalytics'
 
-const STATUS_STYLES: Record<string, string> = {
-  draft: 'bg-gray-100 text-gray-600',
-  active: 'bg-green-100 text-green-700 animate-pulse',
-  completed: 'bg-emerald-100 text-emerald-700',
-}
 const STATUS_LABELS: Record<string, string> = {
   draft: 'Черновик',
   active: 'В процессе',
@@ -119,81 +114,118 @@ function LessonCard({
   onReplay?: () => void
   onDelete: () => void
 }) {
+  const metrics = loadMetrics(lesson.id)
+  const duration = metrics?.duration_minutes ?? (lesson.startedAt && lesson.endedAt ? Math.round((lesson.endedAt.getTime() - lesson.startedAt.getTime()) / 60000) : null)
+  const objectCount = metrics ? (metrics.total_strokes ?? 0) + (metrics.total_texts ?? 0) + (metrics.total_formulas ?? 0) + (metrics.total_shapes ?? 0) : null
+  const [showReport, setShowReport] = useState(false)
+
   return (
-    <div className="flex flex-col rounded-lg p-5 transition-shadow hover:shadow-md" style={{ backgroundColor: 'var(--bg-card)', boxShadow: 'var(--shadow)' }}>
-      <div className="mb-3 flex items-start justify-between">
-        <h3 className="font-medium">
-          {lesson.title || 'Без темы'}
-        </h3>
-        <span
-          className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_STYLES[lesson.status]}`}
-        >
-          {STATUS_LABELS[lesson.status]}
-        </span>
-      </div>
-
-      <div className="mb-4 space-y-1 text-xs" style={{ color: 'var(--text-muted)' }}>
-        <p>{lesson.createdAt.toLocaleDateString('ru-RU')}</p>
-        {studentName && <p>Ученик: {studentName}</p>}
-        {lesson.status === 'completed' && (() => {
-          const m = loadMetrics(lesson.id)
-          return m ? <p>{m.duration_minutes} мин, {m.pages_used} стр.</p> : null
-        })()}
-        {lesson.startedAt && lesson.endedAt && (
-          <p>
-            {Math.round(
-              (lesson.endedAt.getTime() - lesson.startedAt.getTime()) / 60000,
-            )}{' '}
-            мин
-          </p>
-        )}
-      </div>
-
-      <div className="mt-auto flex gap-2">
-        {lesson.status === 'completed' && lesson.conspectus && (
-          <button
-            className="flex-1 rounded bg-blue-50 py-1.5 text-xs font-medium text-blue-600 hover:bg-blue-100"
-            onClick={onConspectus}
-          >
-            Конспект
-          </button>
-        )}
-        {lesson.status === 'completed' && (
-          <button
-            className="rounded bg-green-50 px-3 py-1.5 text-xs font-medium text-green-600 hover:bg-green-100"
-            onClick={() => {
-              const text = `📚 Отчёт об уроке\n\n📅 ${lesson.createdAt.toLocaleDateString('ru-RU')}\n📝 Тема: ${lesson.title || 'Урок'}\n\n✏️ Конспект прилагается.\n\nС уважением, преподаватель`
-              navigator.clipboard.writeText(text)
-              alert('Текст для WhatsApp скопирован!')
+    <>
+      <div className="group flex flex-col rounded-xl border p-4 transition-all hover:shadow-md" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+        <div className="mb-2 flex items-start justify-between">
+          <h3 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+            {lesson.title || 'Без названия'}
+          </h3>
+          <span
+            className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium"
+            style={{
+              backgroundColor: lesson.status === 'completed' ? 'color-mix(in srgb, #22c55e 15%, transparent)' : 'color-mix(in srgb, var(--accent) 15%, transparent)',
+              color: lesson.status === 'completed' ? '#16a34a' : 'var(--accent)',
             }}
-            title="Скопировать отчёт для WhatsApp"
           >
-            📨
-          </button>
-        )}
-        {lesson.status === 'completed' && onReplay && (
+            {STATUS_LABELS[lesson.status]}
+          </span>
+        </div>
+
+        <div className="mb-3 space-y-0.5 text-xs" style={{ color: 'var(--text-muted)' }}>
+          <div>📅 {lesson.createdAt.toLocaleDateString('ru-RU')}</div>
+          {studentName && <div>👤 {studentName}</div>}
+          {duration != null && <div>⏱ {duration} мин</div>}
+          {objectCount != null && objectCount > 0 && <div>✏️ {objectCount} объектов</div>}
+        </div>
+
+        <div className="mt-auto flex gap-1.5 opacity-0 transition-opacity group-hover:opacity-100">
+          {(lesson.status === 'draft' || lesson.status === 'active') && (
+            <button
+              className="flex-1 rounded-lg py-1.5 text-xs font-medium transition-colors"
+              style={{ backgroundColor: 'var(--accent)', color: '#fff' }}
+              onClick={onOpen}
+            >
+              {lesson.status === 'active' ? 'Продолжить' : 'Начать'}
+            </button>
+          )}
+          {lesson.status === 'completed' && lesson.conspectus && (
+            <button className="flex-1 rounded-lg py-1.5 text-xs font-medium transition-colors" style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)' }} onClick={onConspectus}>
+              Конспект
+            </button>
+          )}
+          {lesson.status === 'completed' && (
+            <button className="rounded-lg px-2.5 py-1.5 text-xs transition-colors" style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)' }} onClick={() => setShowReport(true)} title="Отчёт родителю">
+              📨
+            </button>
+          )}
+          {lesson.status === 'completed' && onReplay && (
+            <button className="rounded-lg px-2.5 py-1.5 text-xs transition-colors" style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)' }} onClick={onReplay} title="Воспроизвести">
+              ▶
+            </button>
+          )}
           <button
-            className="rounded bg-purple-50 px-3 py-1.5 text-xs font-medium text-purple-600 hover:bg-purple-100"
-            onClick={onReplay}
+            className="ml-auto rounded-lg px-2 py-1.5 text-xs text-red-400 transition-colors hover:bg-red-50"
+            onClick={onDelete}
+            title="Удалить"
           >
-            Replay
+            🗑
           </button>
-        )}
-        {(lesson.status === 'draft' || lesson.status === 'active') && (
-          <button
-            className="flex-1 rounded py-1.5 text-xs font-medium hover:bg-[var(--bg-hover)]"
-            style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)' }}
-            onClick={onOpen}
-          >
-            {lesson.status === 'active' ? 'Продолжить' : 'Начать'}
+        </div>
+      </div>
+
+      {/* Parent Report Modal */}
+      {showReport && (
+        <ParentReportModal lesson={lesson} onClose={() => setShowReport(false)} />
+      )}
+    </>
+  )
+}
+
+function ParentReportModal({ lesson, onClose }: { lesson: Lesson; onClose: () => void }) {
+  const [copied, setCopied] = useState(false)
+  const metrics = loadMetrics(lesson.id)
+  const date = lesson.createdAt.toLocaleDateString('ru-RU')
+  const topic = lesson.title || 'Урок'
+  const duration = metrics?.duration_minutes ?? ''
+  const formulaCount = metrics?.total_formulas ?? 0
+
+  const reportText = `📚 Отчёт о занятии\n\n📅 Дата: ${date}\n📝 Тема: ${topic}\n⏱ Длительность: ${duration} мин\n📐 Формул изучено: ${formulaCount}\n\nС уважением, преподаватель`
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(reportText)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
+  }
+
+  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(reportText)}`
+  const telegramUrl = `https://t.me/share/url?text=${encodeURIComponent(reportText)}`
+
+  return (
+    <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/40 backdrop-blur-sm" onClick={onClose}>
+      <div className="w-96 rounded-xl p-5 shadow-2xl" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }} onClick={e => e.stopPropagation()}>
+        <h2 className="mb-4 text-base font-semibold">Отчёт для родителя</h2>
+        <pre className="mb-4 whitespace-pre-wrap rounded-lg p-3 text-xs leading-relaxed" style={{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text-secondary)' }}>
+          {reportText}
+        </pre>
+        <div className="grid grid-cols-3 gap-2 mb-3">
+          <button className="rounded-lg py-2 text-xs font-medium text-white transition-colors" style={{ backgroundColor: 'var(--accent)' }} onClick={handleCopy}>
+            {copied ? '✓ Скопировано' : '📋 Копировать'}
           </button>
-        )}
-        <button
-          className="rounded px-3 py-1.5 text-xs text-red-500 hover:bg-red-50"
-          onClick={onDelete}
-          title="Удалить урок"
-        >
-          &times;
+          <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center rounded-lg bg-green-500 py-2 text-xs font-medium text-white transition-colors hover:bg-green-600">
+            📱 WhatsApp
+          </a>
+          <a href={telegramUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center rounded-lg py-2 text-xs font-medium text-white transition-colors" style={{ backgroundColor: '#0088cc' }}>
+            📱 Telegram
+          </a>
+        </div>
+        <button className="w-full rounded-lg py-2 text-xs transition-colors" style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)' }} onClick={onClose}>
+          Закрыть
         </button>
       </div>
     </div>
