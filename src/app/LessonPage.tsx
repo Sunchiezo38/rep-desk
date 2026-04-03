@@ -29,6 +29,12 @@ import { type HistoryEntry, HistoryPanel } from '../shared/HistoryPanel'
 import { safeParse } from '../shared/safeParse'
 import { FractionModal } from '../board/FractionModal'
 import { handleTeacherHotkey } from '../shared/hotkeys'
+import { EquationSolverModal } from '../board/ai/EquationSolverModal'
+import { GeometryCalcModal } from '../board/ai/GeometryCalcModal'
+import { UnitConverterModal } from '../board/ai/UnitConverterModal'
+import { MathReferenceModal } from '../board/ai/MathReferenceModal'
+import { ProblemGeneratorModal } from '../board/ai/ProblemGeneratorModal'
+import { HomeworkModal } from '../board/ai/HomeworkModal'
 
 export function LessonPage({
   lessonId,
@@ -124,6 +130,12 @@ export function LessonPage({
   const [historyEntries, setHistoryEntries] = useState<HistoryEntry[]>([])
   const [historyIndex, setHistoryIndex] = useState(-1)
   const [showFractionModal, setShowFractionModal] = useState(false)
+  const [showSolverModal, setShowSolverModal] = useState(false)
+  const [showGeometryModal, setShowGeometryModal] = useState(false)
+  const [showConverterModal, setShowConverterModal] = useState(false)
+  const [showReferenceModal, setShowReferenceModal] = useState(false)
+  const [showProblemsModal, setShowProblemsModal] = useState(false)
+  const [showHomeworkModal, setShowHomeworkModal] = useState(false)
   const [showMultTable, setShowMultTable] = useState(false)
   const [multHighlight, setMultHighlight] = useState<{r: number; c: number} | null>(null)
   const [showCoordAxes, setShowCoordAxes] = useState(false)
@@ -1481,6 +1493,69 @@ export function LessonPage({
           }}
           onCancel={() => setShowFractionModal(false)}
         />
+      )}
+      {showSolverModal && (
+        <EquationSolverModal
+          onClose={() => setShowSolverModal(false)}
+          onInsertLatex={(latex) => {
+            const c = scrollContainerRef.current; const scale = zoomLevel / 100
+            const x = c ? (c.scrollLeft + c.clientWidth / 2) / scale : 1500
+            const y = c ? (c.scrollTop + c.clientHeight / 2) / scale : 1500
+            boardState.addLatex(currentPageId, { id: crypto.randomUUID(), latex, x, y })
+            bump()
+          }}
+        />
+      )}
+      {showGeometryModal && (
+        <GeometryCalcModal
+          onClose={() => setShowGeometryModal(false)}
+          onInsertLatex={(latex) => {
+            const c = scrollContainerRef.current; const scale = zoomLevel / 100
+            const x = c ? (c.scrollLeft + c.clientWidth / 2) / scale : 1500
+            const y = c ? (c.scrollTop + c.clientHeight / 2) / scale : 1500
+            boardState.addLatex(currentPageId, { id: crypto.randomUUID(), latex, x, y })
+            bump()
+          }}
+        />
+      )}
+      {showConverterModal && (
+        <UnitConverterModal
+          onClose={() => setShowConverterModal(false)}
+          onInsertLatex={(latex) => {
+            const c = scrollContainerRef.current; const scale = zoomLevel / 100
+            const x = c ? (c.scrollLeft + c.clientWidth / 2) / scale : 1500
+            const y = c ? (c.scrollTop + c.clientHeight / 2) / scale : 1500
+            boardState.addLatex(currentPageId, { id: crypto.randomUUID(), latex, x, y })
+            bump()
+          }}
+        />
+      )}
+      {showReferenceModal && (
+        <MathReferenceModal
+          onClose={() => setShowReferenceModal(false)}
+          onInsertLatex={(latex) => {
+            const c = scrollContainerRef.current; const scale = zoomLevel / 100
+            const x = c ? (c.scrollLeft + c.clientWidth / 2) / scale : 1500
+            const y = c ? (c.scrollTop + c.clientHeight / 2) / scale : 1500
+            boardState.addLatex(currentPageId, { id: crypto.randomUUID(), latex, x, y })
+            bump()
+          }}
+        />
+      )}
+      {showProblemsModal && (
+        <ProblemGeneratorModal
+          onClose={() => setShowProblemsModal(false)}
+          onInsertLatex={(text) => {
+            const c = scrollContainerRef.current; const scale = zoomLevel / 100
+            const x = c ? (c.scrollLeft + c.clientWidth / 2) / scale : 1500
+            const y = c ? (c.scrollTop + c.clientHeight / 2) / scale : 1500
+            boardState.addLatex(currentPageId, { id: crypto.randomUUID(), latex: text, x, y })
+            bump()
+          }}
+        />
+      )}
+      {showHomeworkModal && (
+        <HomeworkModal boardState={boardState} onClose={() => setShowHomeworkModal(false)} />
       )}
       {showEndSummary && onEndLesson && (
         <LessonEndSummary
