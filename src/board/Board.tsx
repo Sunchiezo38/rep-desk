@@ -133,6 +133,11 @@ function DraggableLatex({
         border: selected ? '2px solid #3b82f6' : '2px solid transparent',
       }}
       onClick={onSelect}
+      onContextMenu={e => {
+        e.preventDefault()
+        e.stopPropagation()
+        window.open('https://www.wolframalpha.com/input?i=' + encodeURIComponent(obj.latex), '_blank')
+      }}
       onPointerDown={
         canDrag
           ? e => {
