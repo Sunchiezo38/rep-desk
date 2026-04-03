@@ -276,10 +276,10 @@ function StudentBoard({
       </div>
 
       {wsStatus === 'disconnected' && !boardLoaded && (
-        <div className="fixed top-10 left-14 right-0 z-40 flex flex-col items-center justify-center gap-1 py-3" style={{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text-muted)' }}>
-          <span className="text-lg">⏳</span>
-          <span className="text-xs font-medium">Ожидание преподавателя...</span>
-          <span className="text-[10px]">Доска появится когда преподаватель начнёт урок</span>
+        <div className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-2" style={{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text-muted)' }}>
+          <span className="text-3xl animate-pulse">⏳</span>
+          <span className="text-base font-semibold">Ожидание преподавателя...</span>
+          <span className="text-xs">Доска появится когда преподаватель начнёт урок</span>
         </div>
       )}
       {wsStatus === 'disconnected' && boardLoaded && (
