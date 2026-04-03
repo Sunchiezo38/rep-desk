@@ -98,6 +98,12 @@ function buildConspectusFromBoard(
   if (hasChecks) md += `- ✓✗ Проверенные задачи на доске\n`
   md += `\n`
 
+  // Teacher notes
+  const notes = localStorage.getItem(`notes_${lessonId}`)
+  if (notes && notes.trim()) {
+    md += `## Заметки преподавателя\n\n${escapeHtml(notes.trim())}\n\n`
+  }
+
   // Transcript if available
   if (transcript.segments.length > 0) {
     md += `## Расшифровка\n\n`
