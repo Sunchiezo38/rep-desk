@@ -129,6 +129,10 @@ export function LessonPage({
   const [dueCards, setDueCards] = useState(() => getDueCardCount())
   const [homeworkSubmissions, setHomeworkSubmissions] = useState<HomeworkSubmission[]>([])
   const [desmosEmbeds, setDesmosEmbeds] = useState<Array<{id: string; x: number; y: number; w: number; h: number}>>([])
+  const [pomodoroActive, setPomodoroActive] = useState(false)
+  const [pomodoroPhase, setPomodoroPhase] = useState<'work' | 'break'>('work')
+  const [pomodoroSeconds, setPomodoroSeconds] = useState(25 * 60)
+  const [pomodoroCount, setPomodoroCount] = useState(0)
   const [wsStatus, setWsStatus] = useState<WSStatus>('disconnected')
   const prevWsStatus = useRef<WSStatus>('disconnected')
   // ── Lesson timer (starts on Play or first stroke, persists across refresh) ──
@@ -163,6 +167,29 @@ export function LessonPage({
     }, 1000)
     return () => clearInterval(id)
   }, [countdown])
+
+  // Pomodoro timer
+  useEffect(() => {
+    if (!pomodoroActive) return
+    const id = setInterval(() => {
+      setPomodoroSeconds(prev => {
+        if (prev <= 1) {
+          // Beep
+          try { const a = new AudioContext(); const o = a.createOscillator(); o.frequency.value = 800; o.connect(a.destination); o.start(); setTimeout(() => o.stop(), 200) } catch { /* ignore */ }
+          if (pomodoroPhase === 'work') {
+            setPomodoroPhase('break')
+            setPomodoroCount(c => c + 1)
+            return 5 * 60
+          } else {
+            setPomodoroPhase('work')
+            return 25 * 60
+          }
+        }
+        return prev - 1
+      })
+    }, 1000)
+    return () => clearInterval(id)
+  }, [pomodoroActive, pomodoroPhase])
 
   const timerStr = `${String(Math.floor(recSeconds / 3600)).padStart(2, '0')}:${String(Math.floor((recSeconds % 3600) / 60)).padStart(2, '0')}:${String(recSeconds % 60).padStart(2, '0')}`
 
@@ -802,6 +829,19 @@ export function LessonPage({
                   <button className="text-[10px] ml-1" onClick={() => setCountdown(null)}>✕</button>
                 </div>
               )}
+              <button
+                className={`rounded px-1.5 py-0.5 text-xs ${pomodoroActive ? (pomodoroPhase === 'work' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700') : 'hover:bg-[var(--bg-hover)]'}`}
+                style={!pomodoroActive ? { color: 'var(--text-muted)' } : undefined}
+                onClick={() => {
+                  if (pomodoroActive) { setPomodoroActive(false); setPomodoroPhase('work'); setPomodoroSeconds(25 * 60) }
+                  else { setPomodoroActive(true); setPomodoroPhase('work'); setPomodoroSeconds(25 * 60); setPomodoroCount(0) }
+                }}
+                title="Помодоро"
+              >
+                {pomodoroActive
+                  ? `\uD83C\uDF45 ${pomodoroCount}/4 \u2014 ${String(Math.floor(pomodoroSeconds / 60)).padStart(2, '0')}:${String(pomodoroSeconds % 60).padStart(2, '0')}`
+                  : '\uD83C\uDF45'}
+              </button>
               <div className="flex items-center gap-1" title={wsStatus === 'connected' ? 'В сети' : 'Не в сети'}>
                 <span className={`h-2 w-2 rounded-full ${wsStatus === 'connected' ? 'bg-green-500' : ''}`} style={wsStatus !== 'connected' ? { backgroundColor: 'var(--text-muted)' } : undefined} />
                 <span className={`text-xs ${wsStatus === 'connected' ? 'text-green-600' : ''}`} style={wsStatus !== 'connected' ? { color: 'var(--text-muted)' } : undefined}>
