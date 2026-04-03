@@ -30,9 +30,9 @@ export function NotebookModal({ onInsert, onCancel }: NotebookModalProps) {
   }, [onCancel])
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40" onClick={onCancel}>
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-sm" onClick={onCancel}>
       <div
-        className="w-80 rounded-lg p-5 shadow-xl max-h-[80vh] overflow-y-auto"
+        className="w-80 rounded-xl p-5 shadow-2xl max-h-[80vh] overflow-y-auto"
         style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}
         onClick={e => e.stopPropagation()}
       >
@@ -72,7 +72,8 @@ export function NotebookModal({ onInsert, onCancel }: NotebookModalProps) {
 
         <div className="flex gap-2">
           <button
-            className="flex-1 rounded bg-blue-500 px-3 py-2 text-sm font-medium text-white hover:bg-blue-600"
+            className="flex-1 rounded-lg px-3 py-2 text-sm font-medium text-white transition-colors"
+            style={{ backgroundColor: 'var(--accent)' }}
             onClick={() => onInsert(FORMATS[format].width, FORMATS[format].height, bg)}
           >
             Создать

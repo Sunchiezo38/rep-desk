@@ -40,11 +40,11 @@ export function ShortcutsModal({ onClose }: { onClose: () => void }) {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="w-96 rounded-lg p-6 shadow-xl max-h-[80vh] overflow-y-auto"
+        className="w-96 rounded-xl p-6 shadow-2xl max-h-[80vh] overflow-y-auto"
         style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}
         onClick={e => e.stopPropagation()}
       >

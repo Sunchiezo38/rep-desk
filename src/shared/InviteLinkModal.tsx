@@ -31,11 +31,11 @@ export function InviteLinkModal({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="w-96 rounded-lg p-6 shadow-xl max-h-[80vh] overflow-y-auto"
+        className="w-96 rounded-xl p-6 shadow-2xl max-h-[80vh] overflow-y-auto"
         style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}
         onClick={e => e.stopPropagation()}
       >
@@ -54,7 +54,8 @@ export function InviteLinkModal({
             onFocus={e => e.target.select()}
           />
           <button
-            className="shrink-0 rounded bg-blue-500 px-3 py-2 text-xs font-medium text-white hover:bg-blue-600"
+            className="shrink-0 rounded-lg px-3 py-2 text-xs font-medium text-white transition-colors"
+            style={{ backgroundColor: 'var(--accent)' }}
             onClick={handleCopy}
           >
             {copied ? 'Скопировано!' : 'Копировать'}

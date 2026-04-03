@@ -721,8 +721,9 @@ export function Board({
       .forEach(ta => ta.remove())
   }, [currentPageId])
 
-  // ── Drag-selected guard ──
+  // ── Group-drag state ──
   const isDraggingSelectedRef = useRef(false)
+  const dragStartPos = useRef({ x: 0, y: 0 })
 
   // Cancel all in-progress gestures on tool switch
   useEffect(() => {
@@ -1206,26 +1207,34 @@ export function Board({
 
       switch (activeTool) {
         case 'select': {
-          // Walk up from the clicked target to check if it's an interactive object
+          // Walk up from the clicked target to find an interactive object id
           let node: Konva.Node | null = e.target
           let hitObject = false
+          let hitId: string | null = null
           while (node && node !== e.target.getStage()) {
             const n = node.name?.() ?? ''
             if (n && n !== 'background') {
               hitObject = true
+              // Extract id from "stroke-xxx", "text-xxx", etc.
+              const dash = n.indexOf('-')
+              if (dash > 0) hitId = n.slice(dash + 1)
               break
             }
-            // Check if parent Group is draggable (shapes, images, etc.)
             if (node.draggable?.()) {
               hitObject = true
+              // Try to get id from node attrs
+              hitId = (node.attrs?.id as string) ?? null
               break
             }
             node = node.parent
           }
-          if (!hitObject) {
+          if (hitObject && selectedIds.length > 1 && hitId && selectedIds.includes(hitId)) {
+            // Start group drag
+            isDraggingSelectedRef.current = true
+            dragStartPos.current = { x: pos.x, y: pos.y }
+          } else if (!hitObject) {
             setSelectedId(null)
             setSelectedIds([])
-            // Start selection box
             isSelecting.current = true
             selStart.current = { x: pos.x, y: pos.y }
             setSelBox({ x: pos.x, y: pos.y, w: 0, h: 0 })
@@ -1279,6 +1288,28 @@ export function Board({
 
       onCursorMove?.(pos.x, pos.y)
 
+      // Group drag: move all selected objects together
+      if (isDraggingSelectedRef.current && selectedIds.length > 1 && currentPage) {
+        const dx = pos.x - dragStartPos.current.x
+        const dy = pos.y - dragStartPos.current.y
+        if (dx !== 0 || dy !== 0) {
+          for (const id of selectedIds) {
+            for (const s of currentPage.strokes) {
+              if (s.id === id) { for (let i = 0; i < s.points.length; i += 2) { s.points[i] += dx; s.points[i + 1] += dy } }
+            }
+            for (const t of currentPage.texts) if (t.id === id) { t.x += dx; t.y += dy }
+            for (const l of currentPage.latexObjects) if (l.id === id) { l.x += dx; l.y += dy }
+            for (const a of currentPage.annotations) if (a.id === id) { a.x += dx; a.y += dy }
+            for (const sh of currentPage.shapes) if (sh.id === id) { boardState.updateShapePosition(currentPageId, id, dx, dy) }
+            for (const img of currentPage.images) if (img.id === id) { img.x += dx; img.y += dy }
+            for (const sn of currentPage.stickyNotes ?? []) if (sn.id === id) { sn.x += dx; sn.y += dy }
+          }
+          dragStartPos.current = { x: pos.x, y: pos.y }
+          bump()
+        }
+        return
+      }
+
       if (isSelecting.current) {
         const sx = Math.min(selStart.current.x, pos.x)
         const sy = Math.min(selStart.current.y, pos.y)
@@ -1317,10 +1348,11 @@ export function Board({
         bump()
       }
     },
-    [activeTool, bump, getPos, getRelPos, eraseAtPos],
+    [activeTool, bump, getPos, getRelPos, eraseAtPos, selectedIds, currentPage, boardState, currentPageId],
   )
 
   const handlePointerUp = useCallback(() => {
+    isDraggingSelectedRef.current = false
     isErasing.current = false
     if (isSelecting.current && selBox) {
       isSelecting.current = false

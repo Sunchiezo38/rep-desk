@@ -114,6 +114,9 @@ export interface GifObject {
   height: number
 }
 
+// TODO: Add multi-page support to NotebookObject
+// NotebookObject.pages: NotebookPage[] — each page has its own strokes/texts/latex
+// Mini page panel at bottom of notebook (1 2 3 +), content clipped to notebook bounds
 export interface NotebookObject {
   id: string
   x: number

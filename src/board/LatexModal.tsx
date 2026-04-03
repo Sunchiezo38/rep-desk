@@ -82,7 +82,7 @@ export function LatexModal({ onInsert, onCancel }: LatexModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/30"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
       onPointerDown={e => {
         e.stopPropagation()
         if (e.target === e.currentTarget) onCancel()
@@ -90,7 +90,7 @@ export function LatexModal({ onInsert, onCancel }: LatexModalProps) {
       onKeyDown={e => e.stopPropagation()}
     >
       <div
-        className="w-full max-w-lg rounded-lg p-4 shadow-xl max-h-[80vh] overflow-y-auto"
+        className="w-full max-w-lg rounded-xl p-5 shadow-2xl max-h-[80vh] overflow-y-auto"
         style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}
         onPointerDown={e => e.stopPropagation()}
       >
@@ -163,7 +163,8 @@ export function LatexModal({ onInsert, onCancel }: LatexModalProps) {
             Отмена
           </button>
           <button
-            className="rounded bg-blue-500 px-3 py-1.5 text-sm text-white hover:bg-blue-600 disabled:opacity-40"
+            className="rounded-lg px-4 py-2 text-sm font-medium text-white transition-colors disabled:opacity-40"
+            style={{ backgroundColor: 'var(--accent)' }}
             disabled={!latex.trim()}
             onClick={() => onInsert(latex.trim())}
           >

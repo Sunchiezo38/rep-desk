@@ -20,11 +20,11 @@ export function GraphModal({ onInsert, onCancel }: GraphModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/30"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
       onPointerDown={e => { e.stopPropagation(); if (e.target === e.currentTarget) onCancel() }}
       onKeyDown={e => e.stopPropagation()}
     >
-      <div className="w-[400px] rounded-lg p-4 shadow-xl max-h-[80vh] overflow-y-auto" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }} onPointerDown={e => e.stopPropagation()}>
+      <div className="w-[400px] rounded-xl p-5 shadow-2xl max-h-[80vh] overflow-y-auto" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }} onPointerDown={e => e.stopPropagation()}>
         <h3 className="mb-2 text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>Построить график</h3>
         <input
           className="mb-2 w-full rounded border px-3 py-2 font-mono text-sm focus:border-blue-400 focus:outline-none"
@@ -58,7 +58,8 @@ export function GraphModal({ onInsert, onCancel }: GraphModalProps) {
         <div className="flex justify-end gap-2">
           <button className="rounded px-3 py-1.5 text-sm hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-secondary)' }} onClick={onCancel}>Отмена</button>
           <button
-            className="rounded bg-blue-500 px-3 py-1.5 text-sm text-white hover:bg-blue-600 disabled:opacity-40"
+            className="rounded-lg px-4 py-2 text-sm font-medium text-white transition-colors disabled:opacity-40"
+            style={{ backgroundColor: 'var(--accent)' }}
             disabled={!expr.trim()}
             onClick={() => onInsert(expr.trim(), color)}
           >

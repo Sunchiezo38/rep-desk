@@ -97,22 +97,22 @@ export function TimerWidget({ onClose }: { onClose: () => void }) {
     <div className="fixed z-[200] select-none" style={{ left: pos.x, top: pos.y }}>
       <div
         className="w-[280px] rounded-xl shadow-2xl overflow-hidden"
-        style={{ backgroundColor: '#1e1e2e', color: '#e0e0e0', border: '1px solid #333' }}
+        style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)', border: '1px solid var(--border)' }}
       >
         {/* Drag handle */}
         <div
           className="flex items-center justify-between px-3 py-2 cursor-move"
-          style={{ backgroundColor: '#16162a' }}
+          style={{ backgroundColor: 'var(--bg-tertiary)' }}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
         >
-          <span className="text-xs font-medium" style={{ color: '#94a3b8' }}>Таймер</span>
-          <button className="text-xs px-1 hover:text-white" style={{ color: '#64748b' }} onClick={onClose}>&times;</button>
+          <span className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>Таймер</span>
+          <button className="text-xs px-1 hover:opacity-80" style={{ color: 'var(--text-muted)' }} onClick={onClose}>&times;</button>
         </div>
 
         {/* Progress bar */}
-        <div className="h-1 w-full" style={{ backgroundColor: '#252540' }}>
+        <div className="h-1 w-full" style={{ backgroundColor: 'var(--bg-secondary)' }}>
           <div
             className="h-full transition-all duration-1000"
             style={{ width: `${progress * 100}%`, backgroundColor: isLow ? '#ef4444' : isDone ? '#64748b' : '#3b82f6' }}
@@ -123,7 +123,7 @@ export function TimerWidget({ onClose }: { onClose: () => void }) {
         <div className="flex items-center justify-center py-6">
           <span
             className={`font-mono text-5xl font-bold tabular-nums ${isLow ? 'animate-pulse' : ''}`}
-            style={{ color: isLow ? '#ef4444' : isDone ? '#64748b' : '#f1f5f9' }}
+            style={{ color: isLow ? '#ef4444' : isDone ? 'var(--text-muted)' : 'var(--text-primary)' }}
           >
             {String(min).padStart(2, '0')}:{String(sec).padStart(2, '0')}
           </span>
@@ -141,7 +141,7 @@ export function TimerWidget({ onClose }: { onClose: () => void }) {
           </button>
           <button
             className="flex h-10 w-10 items-center justify-center rounded-full text-sm transition-colors"
-            style={{ backgroundColor: '#374151', color: '#d1d5db' }}
+            style={{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text-secondary)' }}
             onClick={handleReset}
             title="Сброс"
           >
@@ -156,8 +156,8 @@ export function TimerWidget({ onClose }: { onClose: () => void }) {
               key={m}
               className="rounded-md px-2.5 py-1 text-xs font-medium transition-colors"
               style={{
-                backgroundColor: totalSeconds === m * 60 ? '#3b82f6' : '#252540',
-                color: totalSeconds === m * 60 ? '#fff' : '#94a3b8',
+                backgroundColor: totalSeconds === m * 60 ? 'var(--accent)' : 'var(--bg-secondary)',
+                color: totalSeconds === m * 60 ? '#fff' : 'var(--text-muted)',
               }}
               onClick={() => handlePreset(m)}
             >
