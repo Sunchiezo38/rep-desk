@@ -27,6 +27,7 @@ import { LessonEndSummary } from '../shared/LessonEndSummary'
 import { HomeworkNotification, type HomeworkSubmission } from '../shared/HomeworkUpload'
 import { type HistoryEntry, HistoryPanel } from '../shared/HistoryPanel'
 import { safeParse } from '../shared/safeParse'
+import { FractionModal } from '../board/FractionModal'
 
 export function LessonPage({
   lessonId,
@@ -1566,6 +1567,53 @@ export function LessonPage({
             }}
           >{reactionEmoji}</span>
           <style>{`@keyframes reactionPop { 0% { transform: scale(0); opacity: 1; } 30% { transform: scale(1.2); opacity: 1; } 100% { transform: scale(0); opacity: 0; } }`}</style>
+        </div>
+      )}
+      {showVersions && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/40 backdrop-blur-sm" onClick={e => { if (e.target === e.currentTarget) setShowVersions(false) }}>
+          <div className="w-full max-w-md rounded-xl p-5 shadow-2xl max-h-[70vh] overflow-y-auto" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}>
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-sm font-semibold" style={{ color: 'var(--text-secondary)' }}>Версии доски</h3>
+              <button onClick={() => setShowVersions(false)} className="text-xs hover:opacity-70" style={{ color: 'var(--text-muted)' }}>✕</button>
+            </div>
+            {(() => {
+              const versions: Array<{key: string; ts: number; size: number}> = []
+              for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i)
+                if (k && k.startsWith(`board_v_${lessonId}_`)) {
+                  const ts = parseInt(k.split('_').pop() || '0')
+                  const data = localStorage.getItem(k)
+                  versions.push({ key: k, ts, size: data ? data.length : 0 })
+                }
+              }
+              versions.sort((a, b) => b.ts - a.ts)
+              if (versions.length === 0) return <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Нет сохранённых версий. Автосохранение каждые 5 мин.</p>
+              return versions.map(v => (
+                <div key={v.key} className="flex items-center justify-between rounded-lg border px-3 py-2 mb-1.5" style={{ borderColor: 'var(--border)' }}>
+                  <div>
+                    <div className="text-xs font-medium" style={{ color: 'var(--text-primary)' }}>{new Date(v.ts).toLocaleString('ru-RU')}</div>
+                    <div className="text-[10px]" style={{ color: 'var(--text-muted)' }}>{Math.round(v.size / 1024)} KB</div>
+                  </div>
+                  <button
+                    className="rounded px-2 py-1 text-xs hover:bg-[var(--bg-hover)]"
+                    style={{ color: 'var(--accent)' }}
+                    onClick={() => {
+                      if (!confirm('Восстановить эту версию? Текущие изменения будут потеряны.')) return
+                      const raw = localStorage.getItem(v.key)
+                      if (raw) {
+                        try {
+                          boardState.deserialize(JSON.parse(raw))
+                          bump()
+                          setShowVersions(false)
+                          showToast('Версия восстановлена', 'success')
+                        } catch { showToast('Ошибка восстановления', 'error') }
+                      }
+                    }}
+                  >Восстановить</button>
+                </div>
+              ))
+            })()}
+          </div>
         </div>
       )}
     </div>
