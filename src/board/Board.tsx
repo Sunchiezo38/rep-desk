@@ -755,9 +755,10 @@ export function Board({
     if (!currentPage || currentPage.gridType === 'blank') return null
     if (width === 0 || height === 0) return null
     const gt = currentPage.gridType
-    const minor = isDark ? '#2a2a4a' : '#e2e8f0'
-    const major = isDark ? '#3a3a5a' : '#cbd5e1'
-    const dotC = isDark ? '#3a3a5a' : '#d0d0d0'
+    const cs = getComputedStyle(document.documentElement)
+    const minor = cs.getPropertyValue('--grid-minor').trim() || (isDark ? '#2a2a4a' : '#e2e8f0')
+    const major = cs.getPropertyValue('--grid-major').trim() || (isDark ? '#3a3a5a' : '#cbd5e1')
+    const dotC = cs.getPropertyValue('--grid-dot').trim() || (isDark ? '#3a3a5a' : '#d0d0d0')
     const margin = 40
     const sx = vp ? Math.max(0, Math.floor((vp.left / scale - margin) / 20) * 20) : 0
     const sy = vp ? Math.max(0, Math.floor((vp.top / scale - margin) / 20) * 20) : 0
