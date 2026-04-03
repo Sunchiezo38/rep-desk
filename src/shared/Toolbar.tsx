@@ -109,6 +109,8 @@ interface ToolbarProps {
   onShapeFillChange?: (fill: boolean) => void
   annotationType?: string
   onAnnotationTypeChange?: (type: string) => void
+  annotationSize?: number
+  onAnnotationSizeChange?: (size: number) => void
   textBold?: boolean
   textItalic?: boolean
   textUnderline?: boolean
@@ -148,6 +150,8 @@ export const Toolbar = React.memo(function Toolbar({
   onShapeFillChange,
   annotationType,
   onAnnotationTypeChange,
+  annotationSize,
+  onAnnotationSizeChange,
   textBold,
   textItalic,
   textUnderline,
@@ -320,20 +324,37 @@ export const Toolbar = React.memo(function Toolbar({
 
           {activeTool === 'annotate' && onAnnotationTypeChange && (
             <div className="flex flex-col gap-1">
-              {([
-                { type: 'check', icon: '✓', title: 'Правильно' },
-                { type: 'cross', icon: '✗', title: 'Ошибка' },
-                { type: 'question', icon: '?', title: 'Подумай' },
-                { type: 'warning', icon: '!', title: 'Важно' },
-                { type: 'star', icon: '⭐', title: 'Отлично' },
-              ] as const).map(a => (
-                <button
-                  key={a.type}
-                  className={`flex h-7 w-10 items-center justify-center rounded text-sm transition-colors ${annotationType === a.type ? 'bg-blue-100' : 'hover:opacity-80'}`}
-                  onClick={() => onAnnotationTypeChange(a.type)}
-                  title={a.title}
-                >{a.icon}</button>
-              ))}
+              <div className="grid grid-cols-3 gap-1">
+                {([
+                  { type: 'check', icon: '✓', title: 'Правильно' },
+                  { type: 'cross', icon: '✗', title: 'Ошибка' },
+                  { type: 'question', icon: '?', title: 'Подумай' },
+                  { type: 'warning', icon: '!', title: 'Важно' },
+                  { type: 'star', icon: '⭐', title: 'Отлично' },
+                  { type: 'heart', icon: '❤️', title: 'Молодец' },
+                  { type: 'thumbsup', icon: '👍', title: 'Хорошо' },
+                  { type: 'idea', icon: '💡', title: 'Идея' },
+                  { type: 'wrong', icon: '❌', title: 'Неверно' },
+                  { type: 'lightning', icon: '⚡', title: 'Быстро' },
+                  { type: 'pin', icon: '📌', title: 'Запомни' },
+                ] as const).map(a => (
+                  <button
+                    key={a.type}
+                    className={`flex h-7 w-7 items-center justify-center rounded text-sm transition-colors ${annotationType === a.type ? 'bg-blue-100' : 'hover:opacity-80'}`}
+                    onClick={() => onAnnotationTypeChange(a.type)}
+                    title={a.title}
+                  >{a.icon}</button>
+                ))}
+              </div>
+              {onAnnotationSizeChange && (
+                <div className="mt-1 flex flex-col items-center gap-0.5">
+                  <input type="range" min={20} max={60} value={annotationSize ?? 30}
+                    onChange={e => onAnnotationSizeChange(Number(e.target.value))}
+                    className="w-full accent-blue-500" style={{ height: 16 }}
+                  />
+                  <span className="text-[9px]" style={{ color: 'var(--text-muted)' }}>{annotationSize ?? 30}px</span>
+                </div>
+              )}
             </div>
           )}
 

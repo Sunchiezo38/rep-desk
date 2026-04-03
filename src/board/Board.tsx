@@ -558,7 +558,7 @@ interface BoardProps {
   onToolChange: (tool: Tool) => void
   onBoardEvent?: (eventType: string, payload: unknown) => void
   replayRecorder?: ReplayRecorder
-  annotationType?: 'check' | 'cross' | 'question' | 'star' | 'warning'
+  annotationType?: string
   teacherCursor?: { x: number; y: number } | null
   remoteCursors?: Array<{ role: string; name: string; x: number; y: number }>
   pointerTrail?: number[]

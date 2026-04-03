@@ -82,7 +82,8 @@ export function LessonPage({
   const [textItalic, setTextItalic] = useState(false)
   const [textUnderline, setTextUnderline] = useState(false)
   const [shapeFill, setShapeFill] = useState(false)
-  const [annotationType, setAnnotationType] = useState<'check' | 'cross' | 'question' | 'star' | 'warning'>('check')
+  const [annotationType, setAnnotationType] = useState<string>('check')
+  const [annotationSize, setAnnotationSize] = useState(30)
   const [isSpaceHeld, setIsSpaceHeld] = useState(false)
   const [zoomLevel, setZoomLevel] = useState(100)
   const [, setVersion] = useState(0)
@@ -898,7 +899,9 @@ export function LessonPage({
           shapeFill={shapeFill}
           onShapeFillChange={setShapeFill}
           annotationType={annotationType}
-          onAnnotationTypeChange={t => setAnnotationType(t as typeof annotationType)}
+          onAnnotationTypeChange={setAnnotationType}
+          annotationSize={annotationSize}
+          onAnnotationSizeChange={setAnnotationSize}
           textBold={textBold}
           textItalic={textItalic}
           textUnderline={textUnderline}
