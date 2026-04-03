@@ -59,10 +59,10 @@ export function QuickActionsBar({
       <button
         className="flex items-center gap-1 rounded-full px-2 py-1 text-xs text-gray-700 transition-colors hover:bg-blue-50"
         onClick={handleCopy}
-        title="Copy"
+        title="Копировать"
       >
         <span>📋</span>
-        <span>Copy</span>
+        <span>Копировать</span>
       </button>
     </div>
   )

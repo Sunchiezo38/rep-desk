@@ -176,7 +176,7 @@ export function LessonPage({
 
   // ── Image import ──
   const addImageFromFile = useCallback((file: File, x = 100, y = 100) => {
-    if (file.size > 2 * 1024 * 1024) { showToast('Файл слишком большой (макс. 2MB)', 'error'); return }
+    if (file.size > 100 * 1024 * 1024) { showToast('Файл слишком большой (макс. 100MB)', 'error'); return }
     if (!file.type.startsWith('image/')) return
     const reader = new FileReader()
     reader.onload = () => {
@@ -322,7 +322,7 @@ export function LessonPage({
             timestamp: Date.now(),
             status: 'pending',
           }])
-          showToast(`Homework from ${payload.studentName}`, 'success')
+          showToast(`Домашнее задание от ${payload.studentName}`, 'success')
         } else if (type === 'participant_joined' || type === 'participant_left') {
           // no-op: handled silently
         }
@@ -735,10 +735,10 @@ export function LessonPage({
                   <button className="text-[10px] ml-1" onClick={() => setCountdown(null)}>✕</button>
                 </div>
               )}
-              <div className="flex items-center gap-1" title={wsStatus === 'connected' ? 'Online' : 'Offline'}>
+              <div className="flex items-center gap-1" title={wsStatus === 'connected' ? 'В сети' : 'Не в сети'}>
                 <span className={`h-2 w-2 rounded-full ${wsStatus === 'connected' ? 'bg-green-500' : ''}`} style={wsStatus !== 'connected' ? { backgroundColor: 'var(--text-muted)' } : undefined} />
                 <span className={`text-xs ${wsStatus === 'connected' ? 'text-green-600' : ''}`} style={wsStatus !== 'connected' ? { color: 'var(--text-muted)' } : undefined}>
-                  {wsStatus === 'connected' ? 'Online' : 'Offline'}
+                  {wsStatus === 'connected' ? 'В сети' : 'Не в сети'}
                 </span>
               </div>
             </>
@@ -778,11 +778,11 @@ export function LessonPage({
               <button className="rounded px-2 py-1 text-xs text-purple-600 hover:bg-purple-50" onClick={() => setShowManim(true)} title="Manim анимации">🎬</button>
               <button className={`rounded px-2 py-1 text-xs ${showCalculator ? 'bg-blue-100 text-blue-700' : ''} hover:bg-[var(--bg-hover)]`} style={{ color: showCalculator ? undefined : 'var(--text-secondary)' }} onClick={() => setShowCalculator(c => !c)} title="Калькулятор">🧮</button>
               <button className={`rounded px-2 py-1 text-xs ${showTimer ? 'bg-blue-100 text-blue-700' : ''} hover:bg-[var(--bg-hover)]`} style={{ color: showTimer ? undefined : 'var(--text-secondary)' }} onClick={() => setShowTimer(t => !t)} title="Таймер">⏱️</button>
-              <button className="rounded px-2 py-1 text-xs hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-secondary)' }} onClick={() => setShowPractice(true)} title="Adaptive Practice">🎯</button>
-              <button className="relative rounded px-2 py-1 text-xs hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-secondary)' }} onClick={() => { setDueCards(getDueCardCount()); setShowFlashcards(true) }} title="Spaced Repetition">
+              <button className="rounded px-2 py-1 text-xs hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-secondary)' }} onClick={() => setShowPractice(true)} title="Практика">🎯</button>
+              <button className="relative rounded px-2 py-1 text-xs hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-secondary)' }} onClick={() => { setDueCards(getDueCardCount()); setShowFlashcards(true) }} title="Карточки">
                 🃏{dueCards > 0 && <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white">{dueCards}</span>}
               </button>
-              <button className={`rounded px-2 py-1 text-xs ${showHistoryPanel ? 'bg-blue-100 text-blue-700' : ''} hover:bg-[var(--bg-hover)]`} style={{ color: showHistoryPanel ? undefined : 'var(--text-secondary)' }} onClick={() => setShowHistoryPanel(h => !h)} title="History">🕐</button>
+              <button className={`rounded px-2 py-1 text-xs ${showHistoryPanel ? 'bg-blue-100 text-blue-700' : ''} hover:bg-[var(--bg-hover)]`} style={{ color: showHistoryPanel ? undefined : 'var(--text-secondary)' }} onClick={() => setShowHistoryPanel(h => !h)} title="История">🕐</button>
               <span style={{ color: 'var(--border)' }}>|</span>
             </>
           )}

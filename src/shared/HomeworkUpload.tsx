@@ -23,7 +23,7 @@ export function StudentHomeworkButton({
     const file = e.target.files?.[0]
     if (!file) return
     if (!file.type.startsWith('image/')) return
-    if (file.size > 5 * 1024 * 1024) { alert('File too large (max 5MB)'); return }
+    if (file.size > 5 * 1024 * 1024) { alert('Файл слишком большой (макс. 5MB)'); return }
 
     setUploading(true)
     const reader = new FileReader()
@@ -42,7 +42,7 @@ export function StudentHomeworkButton({
         className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-100 text-sm text-blue-700 transition-colors hover:bg-blue-200 disabled:opacity-40"
         onClick={() => fileRef.current?.click()}
         disabled={uploading}
-        title="Upload homework"
+        title="Загрузить домашнее задание"
       >
         {uploading ? '...' : '\uD83D\uDCCE'}
       </button>
@@ -74,7 +74,7 @@ export function HomeworkNotification({
     <div className="fixed top-12 right-4 z-[160] w-72 rounded-xl shadow-xl" style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border)' }}>
       <div className="flex items-center justify-between border-b px-3 py-2" style={{ borderColor: 'var(--border)' }}>
         <span className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
-          Homework ({pending.length})
+          Домашние задания ({pending.length})
         </span>
         <span className="flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white">
           {pending.length}

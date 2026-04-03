@@ -60,15 +60,15 @@ function simplifyPoints(points: number[], tolerance = 1.5): number[] {
 
 // ── Cursor helper (top-level, no re-creation) ──
 
-function getCursorForTool(tool: string, spaceHeld: boolean): string {
-  if (spaceHeld) return 'grab'
+function getCursorForTool(tool: string, spaceHeld: boolean, isPanning = false): string {
+  if (spaceHeld) return isPanning ? 'grabbing' : 'grab'
   switch (tool) {
     case 'select': return 'default'
-    case 'hand': return 'grab'
+    case 'hand': return isPanning ? 'grabbing' : 'grab'
     case 'pen': return 'crosshair'
     case 'highlighter': return 'crosshair'
     case 'eraser': return 'none'
-    case 'text': return 'default'
+    case 'text': return 'text'
     case 'latex': return 'crosshair'
     case 'line': return 'crosshair'
     case 'arrow': return 'crosshair'
@@ -1493,6 +1493,7 @@ export function Board({
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
+          onMouseLeave={() => { if (activeTool === 'eraser') setEraserPos(null) }}
         >
           <Layer listening={false}>
             <Rect
@@ -1790,7 +1791,8 @@ export function Board({
                 points={penPoints.current.slice()}
                 stroke={penColor.current}
                 strokeWidth={penWidth.current}
-                lineCap="round"
+                opacity={penIsHighlighter.current ? 0.35 : 1}
+                lineCap={penIsHighlighter.current ? 'butt' : 'round'}
                 lineJoin="round"
                 tension={0.5}
                 listening={false}

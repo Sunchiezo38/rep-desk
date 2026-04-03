@@ -12,64 +12,112 @@ export interface Conspectus {
 
 const API_BASE = '/api'
 
-function buildMockConspectus(
+function buildConspectusFromBoard(
   lessonTitle: string,
   transcript: TranscriptResult,
-  pageSnapshots: string[],
+  _pageSnapshots: string[],
 ): Conspectus {
-  const topic = lessonTitle || 'Квадратные уравнения'
+  const topic = lessonTitle || 'Урок'
   const durationMin = Math.round(transcript.durationSeconds / 60)
 
-  const markdown = `# Конспект урока
+  // Try to load real board data from localStorage
+  let boardPages: Array<{
+    pageNumber?: number
+    strokes?: Array<{ id: string }>
+    texts?: Array<{ y: number; text: string; fontSize: number }>
+    latexObjects?: Array<{ y: number; latex: string }>
+    shapes?: Array<{ id: string }>
+    annotations?: Array<{ type: string }>
+  }> = []
+  try {
+    // Find the most recent board in localStorage
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i)
+      if (key?.startsWith('board_')) {
+        const raw = localStorage.getItem(key)
+        if (raw) {
+          const parsed = JSON.parse(raw)
+          if (parsed?.pages?.length > 0) {
+            boardPages = parsed.pages
+            break
+          }
+        }
+      }
+    }
+  } catch { /* ignore parse errors */ }
 
-**Тема:** ${topic}
-**Дата:** ${new Date().toLocaleDateString('ru-RU')}
-**Продолжительность:** ${durationMin || '<1'} мин
+  let md = `# ${topic}\n\n**Дата:** ${new Date().toLocaleDateString('ru-RU')}\n**Продолжительность:** ${durationMin || '<1'} мин\n\n---\n\n`
 
----
+  const allFormulas: string[] = []
+  const allKeyPoints: string[] = []
+  let totalStrokes = 0, totalTexts = 0, totalFormulas = 0, totalShapes = 0
+  let hasChecks = false
 
-## Ключевые тезисы
+  if (boardPages.length > 0) {
+    for (const page of boardPages) {
+      totalStrokes += (page.strokes?.length ?? 0)
+      totalShapes += (page.shapes?.length ?? 0)
 
-1. Квадратное уравнение — уравнение вида $ax^2 + bx + c = 0$, где $a \\neq 0$
-2. Дискриминант $D = b^2 - 4ac$ определяет количество корней
-3. При $D > 0$ — два различных корня
-4. Формула корней: $x_{1,2} = \\frac{-b \\pm \\sqrt{D}}{2a}$
+      const items = [
+        ...(page.texts || []).map(t => ({ y: t.y, type: 'text' as const, content: t.text, fontSize: t.fontSize })),
+        ...(page.latexObjects || []).map(f => ({ y: f.y, type: 'formula' as const, content: f.latex })),
+      ].sort((a, b) => a.y - b.y)
 
-## Формулы
+      if (items.length === 0 && (page.strokes?.length ?? 0) === 0) continue
+      md += `## Страница ${page.pageNumber ?? '?'}\n\n`
 
-- $ax^2 + bx + c = 0$
-- $D = b^2 - 4ac$
-- $x_{1,2} = \\frac{-b \\pm \\sqrt{D}}{2a}$
+      for (const item of items) {
+        if (item.type === 'formula') {
+          md += `$$${item.content}$$\n\n`
+          allFormulas.push(item.content)
+          totalFormulas++
+        } else {
+          totalTexts++
+          if (item.fontSize >= 24) {
+            md += `### ${item.content}\n\n`
+            allKeyPoints.push(item.content)
+          } else {
+            md += `${item.content}\n\n`
+          }
+        }
+      }
 
-## Расшифровка
+      // Check for annotation marks
+      for (const ann of page.annotations ?? []) {
+        if (ann.type === 'check' || ann.type === 'cross') hasChecks = true
+      }
+    }
+  }
 
-${transcript.segments.map(s => `> ${s.text}`).join('\n>\n')}
+  // Statistics
+  md += `---\n\n## Статистика\n\n`
+  md += `- Штрихов: ${totalStrokes}\n`
+  md += `- Текстов: ${totalTexts}\n`
+  md += `- Формул: ${totalFormulas}\n`
+  md += `- Фигур: ${totalShapes}\n`
+  if (hasChecks) md += `- ✓✗ Проверенные задачи на доске\n`
+  md += `\n`
 
-## Доска
+  // Transcript if available
+  if (transcript.segments.length > 0) {
+    md += `## Расшифровка\n\n`
+    md += transcript.segments.map(s => `> ${s.text}`).join('\n>\n')
+    md += `\n\n`
+  }
 
-${pageSnapshots.length > 0 ? pageSnapshots.map((_, i) => `**Страница ${i + 1}**\n\n![page_${i + 1}](page_${i + 1})`).join('\n\n') : '*Нет скриншотов*'}
+  if (totalTexts === 0 && totalFormulas === 0 && totalStrokes === 0) {
+    md += `\n> Добавьте материал на доску для подробного конспекта\n\n`
+  }
 
----
-
-*Конспект сгенерирован автоматически*
-`
+  md += `---\n*Сгенерировано автоматически — Rep Desk*\n`
 
   return {
     id: crypto.randomUUID(),
     lessonId: '',
     topic,
-    keyPoints: [
-      'Квадратное уравнение вида ax² + bx + c = 0',
-      'Дискриминант D = b² - 4ac',
-      'Два корня при D > 0',
-      'Формула корней x = (-b ± √D) / 2a',
-    ],
-    formulas: [
-      'ax^2 + bx + c = 0',
-      'D = b^2 - 4ac',
-      'x_{1,2} = \\frac{-b \\pm \\sqrt{D}}{2a}',
-    ],
-    markdown,
+    keyPoints: allKeyPoints,
+    formulas: allFormulas,
+    markdown: md,
     createdAt: new Date(),
   }
 }
@@ -109,7 +157,7 @@ export async function generateConspectus(
     }
   }
 
-  // Mock fallback
-  await new Promise(r => setTimeout(r, 3000))
-  return buildMockConspectus(lessonTitle, transcript, pageSnapshots)
+  // Build from real board data
+  await new Promise(r => setTimeout(r, 1000))
+  return buildConspectusFromBoard(lessonTitle, transcript, pageSnapshots)
 }

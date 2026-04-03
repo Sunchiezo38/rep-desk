@@ -114,8 +114,8 @@ export function analyzeLessonQuality(boardState: BoardState): LessonQualityScore
 }
 
 export function getScoreLabel(score: number): { label: string; color: string } {
-  if (score >= 80) return { label: 'Excellent', color: '#16a34a' }
-  if (score >= 60) return { label: 'Good', color: '#2563eb' }
-  if (score >= 40) return { label: 'Fair', color: '#d97706' }
-  return { label: 'Needs work', color: '#dc2626' }
+  if (score >= 80) return { label: 'Отлично', color: '#16a34a' }
+  if (score >= 60) return { label: 'Хорошо', color: '#2563eb' }
+  if (score >= 40) return { label: 'Нормально', color: '#d97706' }
+  return { label: 'Нужна доработка', color: '#dc2626' }
 }
