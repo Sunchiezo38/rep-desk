@@ -37,9 +37,9 @@ function renderMarkdownSimple(md: string): string {
   escaped = escaped.replace(/\x00MATH(\d+)\x00/g, (_, i) => mathBlocks[Number(i)])
 
   let html = escaped
-    .replace(/^### (.+)$/gm, '<h3 class="text-lg font-semibold mt-6 mb-2">$1</h3>')
-    .replace(/^## (.+)$/gm, '<h2 class="text-xl font-bold mt-8 mb-3 border-b pb-2">$1</h2>')
-    .replace(/^# (.+)$/gm, '<h1 class="text-2xl font-bold mb-4">$1</h1>')
+    .replace(/^### (.+)$/gm, '<h3 class="text-lg font-semibold mt-6 mb-2 flex items-center gap-2"><span class="text-blue-400">\u25B8</span>$1</h3>')
+    .replace(/^## (.+)$/gm, '<h2 class="text-xl font-bold mt-8 mb-3 border-b pb-2 flex items-center gap-2"><span class="text-blue-500">\u25A0</span>$1</h2>')
+    .replace(/^# (.+)$/gm, '<h1 class="text-2xl font-bold mb-4 flex items-center gap-2"><span class="text-blue-600">\u25C6</span>$1</h1>')
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/\*(.+?)\*/g, '<em>$1</em>')
     .replace(/^&gt; (.+)$/gm, '<blockquote class="border-l-4 border-gray-300 pl-4 text-gray-600 my-1">$1</blockquote>')
@@ -151,7 +151,7 @@ export function ConspectusPage({
       <div className="mx-auto max-w-[700px] px-6 py-8">
         <div className="mb-6 flex items-center justify-between">
           <button
-            className="rounded border px-4 py-2 text-sm"
+            className="rounded-full border px-4 py-1.5 text-sm transition-colors hover:bg-[var(--bg-hover)]"
             style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }}
             onClick={onBack}
           >
@@ -159,57 +159,63 @@ export function ConspectusPage({
           </button>
           <div className="flex gap-2">
             <button
-              className="rounded border px-3 py-2 text-xs"
+              className="rounded-full border px-4 py-1.5 text-xs transition-colors hover:bg-[var(--bg-hover)]"
               style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }}
               onClick={handleCopy}
             >
-              {copied ? 'Скопировано!' : 'Копировать'}
+              {copied ? '\u2713 \u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u043D\u043E' : '\u041A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C'}
             </button>
             <button
-              className="rounded border px-3 py-2 text-xs"
+              className="rounded-full border px-4 py-1.5 text-xs transition-colors hover:bg-[var(--bg-hover)]"
               style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }}
               onClick={handleDownloadMd}
-              title="Скачать .md"
+              title="\u0421\u043A\u0430\u0447\u0430\u0442\u044C .md"
             >
               .md
             </button>
             <button
-              className="rounded border px-3 py-2 text-xs"
+              className="rounded-full border px-4 py-1.5 text-xs transition-colors hover:bg-[var(--bg-hover)]"
               style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }}
               onClick={handleDownloadHtml}
-              title="Скачать .html"
+              title="\u0421\u043A\u0430\u0447\u0430\u0442\u044C .html"
             >
               .html
             </button>
             <button
-              className="rounded bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600"
+              className="rounded-full bg-blue-500 px-4 py-1.5 text-sm font-medium text-white hover:bg-blue-600 transition-colors"
               onClick={handlePrint}
             >
-              Печать
+              {'\u041F\u0435\u0447\u0430\u0442\u044C'}
             </button>
           </div>
         </div>
 
         <div
           id="conspectus-content"
-          className="rounded-lg p-8"
+          className="rounded-xl p-8"
           style={{ backgroundColor: 'var(--bg-card)', boxShadow: 'var(--shadow)', color: 'var(--text-primary)' }}
         >
-          {/* Title */}
+          {/* Badge + Title */}
+          <div className="mb-2">
+            <span className="rounded-full bg-blue-50 px-3 py-1 text-xs text-blue-600">{'\u0410\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438\u0439 \u043A\u043E\u043D\u0441\u043F\u0435\u043A\u0442'}</span>
+          </div>
           <h1 className="mb-2 text-2xl font-bold">
-            Конспект урока{conspectus.topic ? `: ${conspectus.topic}` : ''}
+            {'\u041A\u043E\u043D\u0441\u043F\u0435\u043A\u0442 \u0443\u0440\u043E\u043A\u0430'}{conspectus.topic ? `: ${conspectus.topic}` : ''}
           </h1>
 
           {/* Metadata */}
-          <div className="mb-6 flex flex-wrap gap-3 text-xs" style={{ color: 'var(--text-muted)' }}>
+          <div className="mb-6 flex flex-wrap items-center gap-3 text-xs" style={{ color: 'var(--text-muted)' }}>
             <span>{conspectus.createdAt.toLocaleDateString('ru-RU')}</span>
             {conspectus.keyPoints.length > 0 && (
-              <span>{conspectus.keyPoints.length} тезисов</span>
+              <><span>{'\u00B7'}</span><span>{conspectus.keyPoints.length} {'\u0442\u0435\u0437\u0438\u0441\u043E\u0432'}</span></>
             )}
             {pageSnapshots.length > 0 && (
-              <span>{pageSnapshots.length} стр. доски</span>
+              <><span>{'\u00B7'}</span><span>{pageSnapshots.length} {'\u0441\u0442\u0440. \u0434\u043E\u0441\u043A\u0438'}</span></>
             )}
           </div>
+
+          {/* Print-friendly note */}
+          <p className="mb-6 text-[11px] italic" style={{ color: 'var(--text-muted)' }}>{'\u0414\u043B\u044F \u043F\u0435\u0447\u0430\u0442\u0438 \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0439\u0442\u0435 \u043A\u043D\u043E\u043F\u043A\u0443 \u00AB\u041F\u0435\u0447\u0430\u0442\u044C\u00BB \u0432\u0432\u0435\u0440\u0445\u0443 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u044B \u2014 \u043A\u043E\u043D\u0441\u043F\u0435\u043A\u0442 \u043E\u0442\u0444\u043E\u0440\u043C\u0430\u0442\u0438\u0440\u043E\u0432\u0430\u043D \u0434\u043B\u044F \u043F\u0435\u0447\u0430\u0442\u0438.'}</p>
 
           <div
             className="prose prose-gray max-w-none"
@@ -217,8 +223,8 @@ export function ConspectusPage({
           />
 
           {allSnapshots.length > 0 && (
-            <div className="mt-8 border-t pt-6">
-              <h2 className="mb-4 text-xl font-bold">Доска</h2>
+            <div className="mt-8 border-t pt-6" style={{ borderColor: 'var(--border)' }}>
+              <h2 className="mb-4 text-xl font-bold flex items-center gap-2"><span className="text-blue-500">{'\u25A0'}</span>{'\u0414\u043E\u0441\u043A\u0430'}</h2>
               <div className="space-y-4">
                 {allSnapshots.map((snap, i) => (
                   <div key={i} className="text-center">

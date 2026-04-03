@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { BookOpen } from 'lucide-react'
 import type { LessonManager, Lesson } from './LessonManager'
 import { loadMetrics } from '../board/analytics/LessonAnalytics'
+import { showToast } from '../shared/Toast'
 
 const STATUS_LABELS: Record<string, string> = {
   draft: 'Черновик',
@@ -245,6 +246,7 @@ function ParentReportModal({ lesson, studentName, onClose }: { lesson: Lesson; s
   const handleCopy = () => {
     navigator.clipboard.writeText(reportText)
     setCopied(true)
+    showToast('Отчёт скопирован', 'success')
     setTimeout(() => setCopied(false), 2000)
   }
 

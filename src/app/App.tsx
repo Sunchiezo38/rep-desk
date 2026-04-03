@@ -1,6 +1,7 @@
 import { useState, useCallback, useRef } from 'react'
 import { LessonManager } from './LessonManager'
 import { safeParse } from '../shared/safeParse'
+import { showToast } from '../shared/Toast'
 import { DashboardPage } from './DashboardPage'
 import { LessonPage } from './LessonPage'
 import { ConspectusPage } from './ConspectusPage'
@@ -40,7 +41,7 @@ export function App() {
         <div className="rounded-lg bg-blue-50 p-4 text-sm text-blue-700">
           <p className="mb-1 font-medium">Ваша ссылка:</p>
           <p className="break-all font-mono text-xs">{window.location.href}</p>
-          <button onClick={() => { navigator.clipboard.writeText(window.location.href) }} className="mt-2 rounded bg-blue-500 px-3 py-1 text-xs text-white">
+          <button onClick={() => { navigator.clipboard.writeText(window.location.href); showToast('Ссылка скопирована', 'success') }} className="mt-2 rounded bg-blue-500 px-3 py-1 text-xs text-white">
             Копировать ссылку
           </button>
         </div>
