@@ -871,4 +871,33 @@ export class BoardState {
     const prev = { x: t.x, y: t.y }
     this.runUpdate(pageId, () => { t.x = x; t.y = y }, () => { t.x = prev.x; t.y = prev.y })
   }
+
+  // ── Group move (single undo entry for multi-object drag) ──
+  commitGroupMove(pageId: string, moves: Array<{id: string; dx: number; dy: number}>): void {
+    const page = this.getPage(pageId)
+    if (!page || moves.length === 0) return
+
+    const applyMoves = (sign: 1 | -1) => {
+      for (const m of moves) {
+        const dx = m.dx * sign
+        const dy = m.dy * sign
+        for (const s of page.strokes) if (s.id === m.id) { for (let i = 0; i < s.points.length; i += 2) { s.points[i] += dx; s.points[i + 1] += dy } }
+        for (const t of page.texts) if (t.id === m.id) { t.x += dx; t.y += dy }
+        for (const l of page.latexObjects) if (l.id === m.id) { l.x += dx; l.y += dy }
+        for (const a of page.annotations) if (a.id === m.id) { a.x += dx; a.y += dy }
+        for (const img of page.images) if (img.id === m.id) { img.x += dx; img.y += dy }
+        for (const sn of page.stickyNotes) if (sn.id === m.id) { sn.x += dx; sn.y += dy }
+        for (const nb of page.notebooks) if (nb.id === m.id) { nb.x += dx; nb.y += dy }
+        for (const g of page.gifs) if (g.id === m.id) { g.x += dx; g.y += dy }
+        for (const tbl of page.tables) if (tbl.id === m.id) { tbl.x += dx; tbl.y += dy }
+      }
+    }
+
+    // Objects are already at their final positions (moved during drag),
+    // so we only push an undo/redo action without re-applying.
+    this.pushAction(pageId, {
+      doIt: () => applyMoves(1),
+      undoIt: () => applyMoves(-1),
+    })
+  }
 }
