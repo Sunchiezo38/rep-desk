@@ -215,6 +215,24 @@ export const Toolbar = React.memo(function Toolbar({
 
       <Divider />
 
+      {/* Recent custom colors */}
+      {(() => {
+        let recent: string[] = []
+        try { recent = JSON.parse(localStorage.getItem('recent_colors') || '[]') } catch { /* ignore */ }
+        return recent.length > 0 ? (
+          <div className="flex gap-1 mb-0.5">
+            {recent.slice(0, 3).map((c, i) => (
+              <button
+                key={`recent-${i}`}
+                className={`rounded-full transition-shadow ${activeColor === c ? 'ring-2 ring-blue-400 ring-offset-1' : 'hover:ring-1 hover:ring-offset-1'}`}
+                style={{ width: 14, height: 14, backgroundColor: c }}
+                onClick={() => onColorChange(c)}
+              />
+            ))}
+          </div>
+        ) : null
+      })()}
+
       {/* Color palette — always visible, compact */}
       <div className="grid grid-cols-2 gap-1">
         {(activeTool === 'highlighter' ? HIGHLIGHTER_COLORS : PEN_COLORS).map(color => (
@@ -234,6 +252,25 @@ export const Toolbar = React.memo(function Toolbar({
           />
         ))}
       </div>
+
+      {/* Custom color picker */}
+      <input
+        type="color"
+        value={activeColor}
+        onChange={e => {
+          const newColor = e.target.value
+          onColorChange(newColor)
+          try {
+            let recent: string[] = []
+            try { recent = JSON.parse(localStorage.getItem('recent_colors') || '[]') } catch { /* ignore */ }
+            recent = [newColor, ...recent.filter(c => c !== newColor)].slice(0, 3)
+            localStorage.setItem('recent_colors', JSON.stringify(recent))
+          } catch { /* ignore */ }
+        }}
+        className="mt-0.5 h-5 w-8 cursor-pointer rounded border"
+        style={{ borderColor: 'var(--border)' }}
+        title="Выбрать цвет"
+      />
 
       {/* Spacer */}
       <div className="flex-1" />
