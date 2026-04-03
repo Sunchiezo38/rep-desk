@@ -732,7 +732,7 @@ export function LessonPage({
         return
 
       // Prevent browser defaults for our shortcuts
-      if ((e.ctrlKey || e.metaKey) && ['s', 'd', 'k', 'p', 'f'].includes(e.key.toLowerCase())) {
+      if ((e.ctrlKey || e.metaKey) && ['s', 'd', 'k', 'f'].includes(e.key.toLowerCase())) {
         e.preventDefault()
       }
 
@@ -1069,6 +1069,7 @@ export function LessonPage({
 
       <div
         ref={scrollContainerRef}
+        data-board-area
         className={`absolute bottom-0 left-14 right-0 ${readOnly ? 'top-[72px]' : 'top-10'} overflow-auto`}
         style={{ background: 'var(--bg-secondary)', cursor: 'default' }}
         onScroll={e => {

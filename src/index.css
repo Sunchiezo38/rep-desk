@@ -113,9 +113,30 @@ html { transition: background-color 0.2s ease; }
 
 /* Print support */
 @media print {
+  html, body, #root { overflow: visible !important; height: auto !important; }
   body { background: white !important; color: black !important; }
+
+  /* Hide all chrome: toolbar, top bar, page panel, minimap, zoom, overlays */
+  .fixed { display: none !important; }
+
+  /* Show the board area */
+  [data-board-area] {
+    position: static !important;
+    inset: auto !important;
+    overflow: visible !important;
+    width: 100% !important;
+    height: auto !important;
+  }
   .konvajs-content { width: 100% !important; }
-  [data-board-container] { box-shadow: none !important; }
+  [data-board-container] {
+    box-shadow: none !important;
+    margin: 0 auto !important;
+    width: 100% !important;
+  }
+
+  /* KaTeX formulas stay visible */
+  .katex { color: black !important; }
+  .katex-html { display: inline !important; }
 }
 
 /* Formula slide-in animation */
