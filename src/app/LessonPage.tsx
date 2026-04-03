@@ -28,6 +28,7 @@ import { HomeworkNotification, type HomeworkSubmission } from '../shared/Homewor
 import { type HistoryEntry, HistoryPanel } from '../shared/HistoryPanel'
 import { safeParse } from '../shared/safeParse'
 import { FractionModal } from '../board/FractionModal'
+import { handleTeacherHotkey } from '../shared/hotkeys'
 
 export function LessonPage({
   lessonId,
@@ -751,17 +752,12 @@ export function LessonPage({
         handleManualSave()
         return
       }
-      if ((e.ctrlKey || e.metaKey) && e.key === 'z') {
-        e.preventDefault()
-        handleUndo()
-        return
-      }
-      if (
-        (e.ctrlKey || e.metaKey) &&
-        (e.key === 'y' || (e.shiftKey && e.key === 'Z'))
-      ) {
-        e.preventDefault()
-        handleRedo()
+      if (handleTeacherHotkey(e, {
+        undo: handleUndo,
+        redo: handleRedo,
+        setTool: setActiveTool,
+        closeModal: () => setShowShortcuts(false),
+      })) {
         return
       }
 
@@ -794,7 +790,7 @@ export function LessonPage({
       if (e.key === '?') { setShowShortcuts(prev => !prev); return }
 
       const toolMap: Record<string, Tool> = {
-        v: 'select', b: 'pen', h: 'highlighter', e: 'eraser', t: 'text',
+        h: 'highlighter', e: 'eraser', t: 'text',
         f: 'latex', l: 'line', c: 'circle', r: 'rect',
         g: 'graph', i: 'image', a: 'arrow',
       }

@@ -17,6 +17,7 @@ import { useSelectionManager } from './hooks/useSelectionManager'
 import { LatexModal } from './LatexModal'
 import { GraphModal, evaluateExpression } from './GraphModal'
 import { QuickActionsBar } from '../shared/QuickActionsBar'
+import { handleTeacherHotkey } from '../shared/hotkeys'
 
 // ── Douglas-Peucker point simplification ──
 

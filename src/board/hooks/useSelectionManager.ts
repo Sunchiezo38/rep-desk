@@ -58,7 +58,7 @@ export function getSelectedIdsInBox(page: Page | undefined, box: SelectionBox): 
   for (const latex of page.latexObjects) if (inBox(latex.x, latex.y)) ids.push(latex.id)
   for (const annotation of page.annotations) if (inBox(annotation.x, annotation.y)) ids.push(annotation.id)
   for (const shape of page.shapes) {
-    const params = shape.params as Record<string, number>
+    const params = shape.params as unknown as Record<string, number>
     if ('x' in params && 'y' in params && inBox(params.x, params.y)) ids.push(shape.id)
     else if ('cx' in params && 'cy' in params && inBox(params.cx, params.cy)) ids.push(shape.id)
     else if ('x1' in params && 'y1' in params && inBox(params.x1, params.y1)) ids.push(shape.id)
