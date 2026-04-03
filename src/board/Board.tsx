@@ -11,6 +11,9 @@ import type {
   CircleParams,
   RectParams,
 } from './types'
+import { useEraserManager } from './hooks/useEraserManager'
+import { usePointerHandlers } from './hooks/usePointerHandlers'
+import { useSelectionManager } from './hooks/useSelectionManager'
 import { LatexModal } from './LatexModal'
 import { GraphModal, evaluateExpression } from './GraphModal'
 import { QuickActionsBar } from '../shared/QuickActionsBar'
@@ -619,11 +622,6 @@ export function Board({
   textBoldRef.current = textBold
   textItalicRef.current = textItalic
   textUnderlineRef.current = textUnderline
-  const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [selectedIds, setSelectedIds] = useState<string[]>([])
-  const isSelecting = useRef(false)
-  const selStart = useRef({ x: 0, y: 0 })
-  const [selBox, setSelBox] = useState<{ x: number; y: number; w: number; h: number } | null>(null)
   const [snapGuides, setSnapGuides] = useState<Array<{ x1: number; y1: number; x2: number; y2: number }>>([])
 
   // ── Shared relative pointer helper (used by eraser + getPos) ──
@@ -652,6 +650,31 @@ export function Board({
   )
 
   const currentPage = boardState.getPage(currentPageId)
+  const eraser = useEraserManager({
+    activeTool,
+    boardState,
+    currentPageId,
+    eraserSize,
+    scale,
+    bump,
+    getRelativePosition: getRelPos,
+  })
+  const { eraserPos, eraseAtPos } = eraser
+  const selection = useSelectionManager({
+    activeTool,
+    boardState,
+    currentPage,
+    currentPageId,
+  })
+  const {
+    selectedId,
+    selectedIds,
+    selectionBox: selBox,
+    setSelectedId,
+    setSelectedIds,
+    deselectAll,
+    selectedBBox,
+  } = selection
 
   // ── Snap guides helper (reserved for drag alignment) ──
   const SNAP_THRESHOLD = 5; void SNAP_THRESHOLD
@@ -699,10 +722,6 @@ export function Board({
   const shapeWidthRef = useRef(activeWidth)
   const shapeLineDashRef = useRef<number[]>(activeLineDash ?? [])
 
-  // ── Eraser drag ref ──
-  const isErasing = useRef(false)
-  const [eraserPos, setEraserPos] = useState<{ x: number; y: number } | null>(null)
-
   // ── LaTeX modal state ──
   const [latexPos, setLatexPos] = useState<{ x: number; y: number } | null>(
     null,
@@ -724,34 +743,24 @@ export function Board({
     isDrawing.current = false
     penPoints.current = []
     isDrawingShape.current = false
-    isErasing.current = false
+    selection.deselectAll()
     setLatexPos(null)
-    setSelectedId(null)
     document
       .querySelector('[data-board-container]')
       ?.querySelectorAll('.board-text-input')
       .forEach(ta => ta.remove())
   }, [currentPageId])
 
-  // ── Group-drag state ──
-  const isDraggingSelectedRef = useRef(false)
-  const dragStartPos = useRef({ x: 0, y: 0 })
-
   // Cancel all in-progress gestures on tool switch
   useEffect(() => {
     if (activeTool !== 'select') {
-      setSelectedId(null)
-      isSelecting.current = false
-      setSelBox(null)
+      deselectAll()
     }
-    if (activeTool !== 'eraser') setEraserPos(null)
     // Abort mid-stroke / mid-shape without committing
     isDrawing.current = false
     penPoints.current = []
     isDrawingShape.current = false
-    isErasing.current = false
-    isDraggingSelectedRef.current = false
-  }, [activeTool])
+  }, [activeTool, deselectAll])
 
   // ── Grid renderer (viewport-culled) ──
   const isDark = document.documentElement.getAttribute('data-theme') === 'dark'
@@ -811,21 +820,6 @@ export function Board({
       />
     )
   }, [width, height, currentPage?.gridType, isDark, vp?.left, vp?.top, vp?.width, vp?.height, scale])
-
-  // ── Selected objects bounding box (reused for handles and QuickActionsBar) ──
-  const selectedBBox = useMemo(() => {
-    if (selectedIds.length === 0 || !currentPage) return null
-    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity
-    const expand = (x: number, y: number) => { minX = Math.min(minX, x); minY = Math.min(minY, y); maxX = Math.max(maxX, x); maxY = Math.max(maxY, y) }
-    for (const id of selectedIds) {
-      for (const s of currentPage.strokes) if (s.id === id && s.points.length >= 2) { for (let i = 0; i < s.points.length; i += 2) expand(s.points[i], s.points[i + 1]) }
-      for (const t of currentPage.texts) if (t.id === id) expand(t.x, t.y)
-      for (const l of currentPage.latexObjects) if (l.id === id) expand(l.x, l.y)
-      for (const a of currentPage.annotations) if (a.id === id) expand(a.x, a.y)
-    }
-    if (minX === Infinity) return null
-    return { x: minX, y: minY, w: maxX - minX, h: maxY - minY }
-  }, [selectedIds, currentPage])
 
   // ── Text tool: create DOM textarea via HTML overlay click ──
   const createTextInput = useCallback(
@@ -968,45 +962,6 @@ export function Board({
     [boardState, currentPageId, bump, scale],
   )
 
-  // ── Erase in radius (multi-point hit test matching eraserSize) ──
-  const eraseAtPos = useCallback(
-    (e: Konva.KonvaEventObject<PointerEvent>) => {
-      const stage = e.target.getStage()
-      if (!stage) return
-      const rel = getRelPos(e)
-      if (!rel) return
-      setEraserPos({ x: rel.x, y: rel.y })
-      const r = eraserSize / 2
-      const screenPoints = [
-        { x: rel.x * scale, y: rel.y * scale },
-        { x: (rel.x - r) * scale, y: rel.y * scale },
-        { x: (rel.x + r) * scale, y: rel.y * scale },
-        { x: rel.x * scale, y: (rel.y - r) * scale },
-        { x: rel.x * scale, y: (rel.y + r) * scale },
-      ]
-      const toRemove = new Set<string>()
-      for (const p of screenPoints) {
-        const hit = stage.getIntersection(p)
-        if (hit) {
-          const name = hit.name()
-          if (name?.startsWith('stroke-') || name?.startsWith('text-') || name?.startsWith('ann-') || name?.startsWith('stk-')) {
-            toRemove.add(name)
-          }
-        }
-      }
-      if (toRemove.size > 0) {
-        for (const name of toRemove) {
-          if (name.startsWith('stroke-')) boardState.removeStroke(currentPageId, name.slice(7))
-          else if (name.startsWith('text-')) boardState.removeText(currentPageId, name.slice(5))
-          else if (name.startsWith('ann-')) boardState.removeAnnotation(currentPageId, name.slice(4))
-          else if (name.startsWith('stk-')) boardState.removeSticker(currentPageId, name.slice(4))
-        }
-        bump()
-      }
-    },
-    [getRelPos, boardState, currentPageId, bump, scale, eraserSize],
-  )
-
   // ── Finish pen stroke ──
   const finishPenStroke = useCallback(() => {
     if (!isDrawing.current) return
@@ -1085,21 +1040,53 @@ export function Board({
     onToolChange('select')
   }, [boardState, currentPageId, bump, onToolChange, onBoardEvent, replayRecorder, shapeFill])
 
+  const { onPointerDown: handlePointerDown, onPointerMove: handlePointerMove, onPointerUp: handlePointerUp } = usePointerHandlers({
+    activeTool,
+    activeColor,
+    activeWidth,
+    activeLineDash,
+    isSpaceHeld,
+    currentPage,
+    boardState,
+    currentPageId,
+    bump,
+    onCursorMove,
+    getPos,
+    getRelativePosition: getRelPos,
+    selection,
+    eraser,
+    pen: {
+      isDrawingRef: isDrawing,
+      pointsRef: penPoints,
+      colorRef: penColor,
+      widthRef: penWidth,
+      isHighlighterRef: penIsHighlighter,
+      finish: finishPenStroke,
+    },
+    shape: {
+      isDrawingRef: isDrawingShape,
+      startRef: shapeStart,
+      endRef: shapeEnd,
+      toolRef: shapeTool,
+      colorRef: shapeColor,
+      widthRef: shapeWidthRef,
+      lineDashRef: shapeLineDashRef,
+      finish: finishShape,
+    },
+  })
+
   // ── Global pointer up (catches off-stage releases) ──
   useEffect(() => {
     const handleUp = () => {
-      isErasing.current = false
-      isDraggingSelectedRef.current = false
-      if (isSelecting.current) {
-        isSelecting.current = false
-        setSelBox(null)
-      }
+      eraser.stopErasing()
+      selection.stopDraggingSelected()
+      if (selection.isSelectingRef.current) selection.finishSelectionBox()
       if (isDrawing.current) finishPenStroke()
       else if (isDrawingShape.current) finishShape()
     }
     window.addEventListener('pointerup', handleUp)
     return () => window.removeEventListener('pointerup', handleUp)
-  }, [finishPenStroke, finishShape])
+  }, [eraser, finishPenStroke, finishShape, selection])
 
   // ── Clipboard for copy/paste (universal: all object types, deep-cloned) ──
   type ClipboardItem = { type: string; data: Record<string, unknown> }
@@ -1232,212 +1219,6 @@ export function Board({
     return () => window.removeEventListener('keydown', handleKey)
   }, [selectedId, selectedIds, boardState, currentPageId, bump, collectSelectedObjects, pasteClipboardItems])
 
-  // ── Stage pointer handlers (pen, eraser, shapes — NOT text/latex) ──
-  const handlePointerDown = useCallback(
-    (e: Konva.KonvaEventObject<PointerEvent>) => {
-      if (e.evt.button !== 0 || isSpaceHeld) return
-      const pos = getPos(e)
-      if (!pos) return
-
-      // Non-select tools: skip selection logic entirely
-      if (activeTool !== 'select') {
-        isDraggingSelectedRef.current = false
-      }
-
-      switch (activeTool) {
-        case 'select': {
-          // Walk up from the clicked target to find an interactive object id
-          let node: Konva.Node | null = e.target
-          let hitObject = false
-          let hitId: string | null = null
-          while (node && node !== e.target.getStage()) {
-            const n = node.name?.() ?? ''
-            if (n && n !== 'background') {
-              hitObject = true
-              // Extract id from "stroke-xxx", "text-xxx", etc.
-              const dash = n.indexOf('-')
-              if (dash > 0) hitId = n.slice(dash + 1)
-              break
-            }
-            if (node.draggable?.()) {
-              hitObject = true
-              // Try to get id from node attrs
-              hitId = (node.attrs?.id as string) ?? null
-              break
-            }
-            node = node.parent
-          }
-          if (hitObject && hitId) {
-            // Select and start drag for clicked object(s)
-            if (!selectedIds.includes(hitId)) {
-              setSelectedId(hitId)
-              setSelectedIds([hitId])
-            }
-            isDraggingSelectedRef.current = true
-            dragStartPos.current = { x: pos.x, y: pos.y }
-          } else {
-            setSelectedId(null)
-            setSelectedIds([])
-            isSelecting.current = true
-            selStart.current = { x: pos.x, y: pos.y }
-            setSelBox({ x: pos.x, y: pos.y, w: 0, h: 0 })
-          }
-          break
-        }
-        case 'pen':
-        case 'highlighter':
-          isDrawing.current = true
-          penColor.current = activeColor
-          penWidth.current = activeTool === 'highlighter' ? activeWidth * 4 : activeWidth
-          penIsHighlighter.current = activeTool === 'highlighter'
-          penPoints.current = [pos.x, pos.y]
-          bump()
-          break
-        case 'eraser':
-          isErasing.current = true
-          eraseAtPos(e)
-          break
-        case 'line':
-        case 'arrow':
-        case 'circle':
-        case 'rect':
-          isDrawingShape.current = true
-          shapeTool.current = activeTool
-          shapeColor.current = activeColor
-          shapeWidthRef.current = activeWidth
-          shapeLineDashRef.current = activeLineDash ?? []
-          shapeStart.current = { x: pos.x, y: pos.y }
-          shapeEnd.current = { x: pos.x, y: pos.y }
-          bump()
-          break
-      }
-    },
-    [activeTool, activeColor, activeWidth, activeLineDash, bump, isSpaceHeld, getPos, eraseAtPos, selectedIds],
-  )
-
-  const handlePointerMove = useCallback(
-    (e: Konva.KonvaEventObject<PointerEvent>) => {
-      // Update eraser cursor position
-      if (activeTool === 'eraser') {
-        const rel = getRelPos(e)
-        if (rel) setEraserPos({ x: rel.x, y: rel.y })
-      }
-      if (isErasing.current) {
-        eraseAtPos(e)
-        return
-      }
-      const pos = getPos(e)
-      if (!pos) return
-
-      onCursorMove?.(pos.x, pos.y)
-
-      // Group drag: move all selected objects together
-      const activeSelection = selectedIds.length > 0 ? selectedIds : selectedId ? [selectedId] : []
-      if (isDraggingSelectedRef.current && activeSelection.length > 0 && currentPage) {
-        const dx = pos.x - dragStartPos.current.x
-        const dy = pos.y - dragStartPos.current.y
-        if (dx !== 0 || dy !== 0) {
-          for (const id of activeSelection) {
-            const stroke = currentPage.strokes.find(s => s.id === id)
-            if (stroke) { for (let pi = 0; pi < stroke.points.length; pi += 2) { stroke.points[pi] += dx; stroke.points[pi + 1] += dy } }
-            const text = currentPage.texts.find(t => t.id === id)
-            if (text) { boardState.updateTextPosition(currentPageId, id, text.x + dx, text.y + dy) }
-            const latex = currentPage.latexObjects.find(l => l.id === id)
-            if (latex) { boardState.updateLatexPosition(currentPageId, id, latex.x + dx, latex.y + dy) }
-            const ann = currentPage.annotations.find(a => a.id === id)
-            if (ann) { ann.x += dx; ann.y += dy }
-            if (currentPage.shapes.some(s => s.id === id)) { boardState.updateShapePosition(currentPageId, id, dx, dy) }
-            const img = currentPage.images.find(i => i.id === id)
-            if (img) { boardState.updateImagePosition(currentPageId, id, img.x + dx, img.y + dy) }
-            const sn = (currentPage.stickyNotes ?? []).find(s => s.id === id)
-            if (sn) { boardState.updateStickyNotePosition(currentPageId, id, sn.x + dx, sn.y + dy) }
-            const stk = (currentPage.stickers ?? []).find(s => s.id === id)
-            if (stk) { stk.x += dx; stk.y += dy }
-            const gif = (currentPage.gifs ?? []).find(g => g.id === id)
-            if (gif) { boardState.updateGifPosition(currentPageId, id, gif.x + dx, gif.y + dy) }
-          }
-          dragStartPos.current = { x: pos.x, y: pos.y }
-          bump()
-        }
-        return
-      }
-
-      if (isSelecting.current) {
-        const sx = Math.min(selStart.current.x, pos.x)
-        const sy = Math.min(selStart.current.y, pos.y)
-        const sw = Math.abs(pos.x - selStart.current.x)
-        const sh = Math.abs(pos.y - selStart.current.y)
-        setSelBox({ x: sx, y: sy, w: sw, h: sh })
-        return
-      }
-
-      if (isDrawing.current) {
-        penPoints.current.push(pos.x, pos.y)
-        bump()
-      } else if (isDrawingShape.current) {
-        let endPos = { x: pos.x, y: pos.y }
-        if (e.evt.shiftKey) {
-          const s = shapeStart.current
-          const dx = pos.x - s.x
-          const dy = pos.y - s.y
-          if (shapeTool.current === 'line' || shapeTool.current === 'arrow') {
-            const angle = Math.atan2(dy, dx)
-            const snap = Math.round(angle / (Math.PI / 4)) * (Math.PI / 4)
-            const dist = Math.hypot(dx, dy)
-            endPos = {
-              x: s.x + dist * Math.cos(snap),
-              y: s.y + dist * Math.sin(snap),
-            }
-          } else if (shapeTool.current === 'rect') {
-            const side = Math.max(Math.abs(dx), Math.abs(dy))
-            endPos = {
-              x: s.x + side * Math.sign(dx || 1),
-              y: s.y + side * Math.sign(dy || 1),
-            }
-          }
-        }
-        shapeEnd.current = endPos
-        bump()
-      }
-    },
-    [activeTool, bump, getPos, getRelPos, eraseAtPos, selectedIds, currentPage, boardState, currentPageId],
-  )
-
-  const handlePointerUp = useCallback(() => {
-    isDraggingSelectedRef.current = false
-    isErasing.current = false
-    if (isSelecting.current && selBox) {
-      isSelecting.current = false
-      // Find all objects inside selection box
-      const box = selBox
-      if (box.w > 5 && box.h > 5 && currentPage) {
-        const ids: string[] = []
-        const inBox = (x: number, y: number) => x >= box.x && x <= box.x + box.w && y >= box.y && y <= box.y + box.h
-        for (const s of currentPage.strokes) {
-          if (s.points.length >= 2 && inBox(s.points[0], s.points[1])) ids.push(s.id)
-        }
-        for (const t of currentPage.texts) { if (inBox(t.x, t.y)) ids.push(t.id) }
-        for (const l of currentPage.latexObjects) { if (inBox(l.x, l.y)) ids.push(l.id) }
-        for (const a of currentPage.annotations) { if (inBox(a.x, a.y)) ids.push(a.id) }
-        for (const sh of currentPage.shapes) {
-          const params = sh.params as any
-          if ('x' in params && 'y' in params && inBox(params.x, params.y)) ids.push(sh.id)
-          else if ('cx' in params && 'cy' in params && inBox(params.cx, params.cy)) ids.push(sh.id)
-          else if ('x1' in params && 'y1' in params && inBox(params.x1, params.y1)) ids.push(sh.id)
-        }
-        for (const img of currentPage.images ?? []) { if (inBox(img.x, img.y)) ids.push(img.id) }
-        for (const stk of currentPage.stickers ?? []) { if (inBox(stk.x, stk.y)) ids.push(stk.id) }
-        setSelectedIds(ids)
-        if (ids.length === 1) setSelectedId(ids[0])
-        else setSelectedId(null)
-      }
-      setSelBox(null)
-      return
-    }
-    if (isDrawing.current) finishPenStroke()
-    else if (isDrawingShape.current) finishShape()
-  }, [finishPenStroke, finishShape, selBox, currentPage])
-
   // ── FPS counter (dev only) ──
   const fpsRef = useRef(0)
   const fpsDisplayRef = useRef(0)
@@ -1550,7 +1331,7 @@ export function Board({
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
-          onMouseLeave={() => { if (activeTool === 'eraser') setEraserPos(null) }}
+          onMouseLeave={eraser.onMouseLeave}
         >
           <Layer listening={false}>
             <Rect
