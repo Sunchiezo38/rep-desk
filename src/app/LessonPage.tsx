@@ -77,6 +77,7 @@ export function LessonPage({
   const [activeFontFamily, setActiveFontFamily] = useState('sans-serif')
   const [activeLineDash, setActiveLineDash] = useState<number[]>([])
   const [eraserSize, setEraserSize] = useState(20)
+  const [highlighterWidth, setHighlighterWidth] = useState(20)
   const [textBold, setTextBold] = useState(false)
   const [textItalic, setTextItalic] = useState(false)
   const [textUnderline, setTextUnderline] = useState(false)
@@ -869,6 +870,8 @@ export function LessonPage({
           onLineDashChange={setActiveLineDash}
           eraserSize={eraserSize}
           onEraserSizeChange={setEraserSize}
+          highlighterWidth={highlighterWidth}
+          onHighlighterWidthChange={setHighlighterWidth}
           onAddNotebook={() => setShowNotebookModal(true)}
           onAddRuler={() => {
             const c = scrollContainerRef.current; const scale = zoomLevel / 100

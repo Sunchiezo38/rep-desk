@@ -99,6 +99,8 @@ interface ToolbarProps {
   onLineDashChange?: (dash: number[]) => void
   eraserSize?: number
   onEraserSizeChange?: (size: number) => void
+  highlighterWidth?: number
+  onHighlighterWidthChange?: (w: number) => void
   onAddNotebook?: () => void
   onAddRuler?: () => void
   onAddProtractor?: () => void
@@ -136,6 +138,8 @@ export const Toolbar = React.memo(function Toolbar({
   onLineDashChange,
   eraserSize,
   onEraserSizeChange,
+  highlighterWidth,
+  onHighlighterWidthChange,
   onAddNotebook,
   onAddRuler,
   onAddProtractor,
@@ -245,7 +249,18 @@ export const Toolbar = React.memo(function Toolbar({
             minWidth: 48,
           }}
         >
-          {showThickness && (
+          {showThickness && activeTool === 'highlighter' && onHighlighterWidthChange ? (
+            <div className="flex flex-col items-center gap-1 mb-2">
+              <span className="text-[9px]" style={{ color: 'var(--text-muted)' }}>Ширина</span>
+              <input
+                type="range" min={5} max={50} value={highlighterWidth ?? 20}
+                onChange={e => onHighlighterWidthChange(Number(e.target.value))}
+                className="w-10 accent-blue-500"
+                style={{ writingMode: 'vertical-lr' as never, height: 60 }}
+              />
+              <span className="text-[9px] font-medium" style={{ color: 'var(--text-secondary)' }}>{highlighterWidth ?? 20}px</span>
+            </div>
+          ) : showThickness && (
             <div className="flex flex-col gap-1.5 mb-2">
               <span className="text-[9px] text-center" style={{ color: 'var(--text-muted)' }}>Толщина</span>
               {WIDTHS.map(w => (
