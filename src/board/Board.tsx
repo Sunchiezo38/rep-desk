@@ -1571,6 +1571,9 @@ export function Board({
               <Group key={nb.id} x={nb.x} y={nb.y} draggable={canDrag} onDragEnd={e => {
                 boardState.updateNotebookPosition(currentPageId, nb.id, e.target.x(), e.target.y())
                 bump()
+              }}
+              onDblClick={() => {
+                onBoardEvent?.('notebook_zoom', { id: nb.id, x: nb.x, y: nb.y, width: nb.width, height: nb.height })
               }}>
                 {/* White paper background */}
                 <Rect

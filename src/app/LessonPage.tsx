@@ -99,6 +99,7 @@ export function LessonPage({
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null)
   const [isRecording, setIsRecording] = useState(false)
   const [pointerMode, setPointerMode] = useState(false)
+  const [focusedNotebook, setFocusedNotebook] = useState<string | null>(null)
   const [showNotes, setShowNotes] = useState(false)
   const pointerTrailRef = useRef<number[]>([])
   const [pointerTrail, setPointerTrail] = useState<number[]>([])
@@ -354,6 +355,26 @@ export function LessonPage({
   currentPageIdRef.current = currentPageId
 
   const handleBoardEvent = useCallback((eventType: string, payload: unknown) => {
+    // Notebook zoom: handle locally, don't send over WS
+    if (eventType === 'notebook_zoom') {
+      const nb = payload as { id: string; x: number; y: number; width: number; height: number }
+      const targetZoom = 150
+      const sc = targetZoom / 100
+      const c = scrollContainerRef.current
+      if (c) {
+        const cx = nb.x + nb.width / 2
+        const cy = nb.y + nb.height / 2
+        setZoomLevel(targetZoom)
+        setTimeout(() => {
+          c.scrollLeft = cx * sc - c.clientWidth / 2
+          c.scrollTop = cy * sc - c.clientHeight / 2
+        }, 50)
+      }
+      setFocusedNotebook(nb.id)
+      showToast('Двойной клик для выхода', 'info')
+      return
+    }
+
     // Auto-start lesson timer on first board action (stroke, text, shape, etc.)
     startLessonTimer()
 
@@ -990,6 +1011,17 @@ export function LessonPage({
         <div className="fixed top-10 left-14 right-0 z-40 flex items-center justify-center py-1 text-xs" style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-muted)' }}>
           Работа в оффлайн-режиме
         </div>
+      )}
+
+      {/* Focused notebook: back button */}
+      {focusedNotebook && (
+        <button
+          className="fixed top-12 left-16 z-50 flex items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-medium shadow-sm transition-colors hover:opacity-80"
+          style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
+          onClick={() => { setFocusedNotebook(null); setZoomLevel(100) }}
+        >
+          &#8592; На доску
+        </button>
       )}
 
       {/* Zoom controls */}
