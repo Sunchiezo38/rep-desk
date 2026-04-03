@@ -126,6 +126,7 @@ export function LessonPage({
   const [showNumberLine, setShowNumberLine] = useState(false)
   const [numberLinePos, setNumberLinePos] = useState({ x: 200, y: 300 })
   const [numberLinePoints, setNumberLinePoints] = useState<number[]>([])
+  const [showVersions, setShowVersions] = useState(false)
   const [dueCards, setDueCards] = useState(() => getDueCardCount())
   const [homeworkSubmissions, setHomeworkSubmissions] = useState<HomeworkSubmission[]>([])
   const [desmosEmbeds, setDesmosEmbeds] = useState<Array<{id: string; x: number; y: number; w: number; h: number}>>([])
