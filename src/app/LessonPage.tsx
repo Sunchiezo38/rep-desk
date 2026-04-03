@@ -88,6 +88,15 @@ export function LessonPage({
   const [zoomLevel, setZoomLevel] = useState(100)
   const [, setVersion] = useState(0)
   const bump = useCallback(() => setVersion(v => v + 1), [])
+
+  // ── Shortcuts trainer: show contextual tips once ──
+  const showShortcutTip = useCallback((key: string, message: string) => {
+    const lsKey = `shortcuts_shown_${key}`
+    if (localStorage.getItem(lsKey)) return
+    localStorage.setItem(lsKey, '1')
+    showToast(`💡 ${message}`, 'info')
+  }, [])
+
   const [showShortcuts, setShowShortcuts] = useState(false)
   const [showCommandPalette, setShowCommandPalette] = useState(false)
   const [showInvite, setShowInvite] = useState(false)
@@ -879,12 +888,15 @@ export function LessonPage({
           activeFontFamily={activeFontFamily}
           canUndo={boardState.canUndo(currentPageId)}
           canRedo={boardState.canRedo(currentPageId)}
-          onToolChange={setActiveTool}
+          onToolChange={tool => {
+            setActiveTool(tool)
+            if (tool === 'select') showShortcutTip('select_v', 'Нажмите V для быстрого переключения')
+          }}
           onColorChange={setActiveColor}
           onWidthChange={setActiveWidth}
           onFontSizeChange={setActiveFontSize}
           onFontFamilyChange={setActiveFontFamily}
-          onUndo={handleUndo}
+          onUndo={() => { handleUndo(); showShortcutTip('undo_ctrlz', 'Используйте Ctrl+Z для быстрой отмены') }}
           onRedo={handleRedo}
           onExport={handleExport}
           onImageImport={handleImageImport}
@@ -1026,7 +1038,7 @@ export function LessonPage({
 
       {/* Zoom controls */}
       <div className="fixed bottom-[80px] right-3 z-50 flex items-center gap-1 rounded-lg border px-1 py-0.5 shadow-sm" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
-        <button className="flex h-7 w-7 items-center justify-center rounded transition-colors" style={{ color: 'var(--text-muted)' }} onClick={() => setZoomLevel(z => Math.max(25, z - 10))} title="Уменьшить">-</button>
+        <button className="flex h-7 w-7 items-center justify-center rounded transition-colors" style={{ color: 'var(--text-muted)' }} onClick={() => { setZoomLevel(z => Math.max(25, z - 10)); showShortcutTip('zoom_scroll', 'Используйте Ctrl+колёсико для масштабирования') }} title="Уменьшить">-</button>
         <button className="px-1 text-xs transition-colors" style={{ color: 'var(--text-muted)' }} onClick={() => setZoomLevel(100)} title="Сбросить масштаб">{zoomLevel}%</button>
         <button className="flex h-7 w-7 items-center justify-center rounded transition-colors" style={{ color: 'var(--text-muted)' }} onClick={() => setZoomLevel(z => Math.min(200, z + 10))} title="Увеличить">+</button>
         <button className="px-1 text-xs transition-colors" style={{ color: 'var(--text-muted)' }} onClick={() => {
