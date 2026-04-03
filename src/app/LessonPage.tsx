@@ -568,10 +568,21 @@ export function LessonPage({
     }
     for (const t of page.texts) expand(t.x, t.y, 200, t.fontSize * 2)
     for (const l of page.latexObjects) expand(l.x, l.y, 100, 40)
+    for (const sh of page.shapes) {
+      const p = sh.params as Record<string, number>
+      if ('x' in p && 'y' in p) expand(p.x, p.y, p.w ?? p.width ?? 100, p.h ?? p.height ?? 100)
+      else if ('x1' in p && 'y1' in p) expand(Math.min(p.x1, p.x2), Math.min(p.y1, p.y2), Math.abs(p.x2 - p.x1), Math.abs(p.y2 - p.y1))
+      else if ('cx' in p && 'radius' in p) expand(p.cx - p.radius, p.cy - p.radius, p.radius * 2, p.radius * 2)
+    }
+    for (const img of page.images) expand(img.x, img.y, img.width, img.height)
+    for (const a of page.annotations) expand(a.x, a.y, 30, 30)
     for (const nb of page.notebooks) expand(nb.x, nb.y, nb.width, nb.height)
-    for (const sn of page.stickyNotes) expand(sn.x, sn.y, sn.width, sn.height)
+    for (const sn of page.stickyNotes) expand(sn.x, sn.y, sn.width ?? 180, sn.height ?? 120)
 
-    if (minX === Infinity) { minX = 0; minY = 0; maxX = 800; maxY = 600 }
+    if (minX === Infinity) {
+      showToast('Доска пуста', 'error')
+      return
+    }
     const pad = 40
     const x = Math.max(0, minX - pad)
     const y = Math.max(0, minY - pad)
