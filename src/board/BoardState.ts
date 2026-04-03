@@ -62,6 +62,14 @@ export class BoardState {
     h.redoStack.length = 0 // clear redo on new action
   }
 
+  private runUpdate(pageId: string, apply: () => void, revert: () => void): void {
+    apply()
+    this.pushAction(pageId, {
+      doIt: apply,
+      undoIt: revert,
+    })
+  }
+
   canUndo(pageId: string): boolean {
     return (this.history.get(pageId)?.undoStack.length ?? 0) > 0
   }
@@ -188,17 +196,23 @@ export class BoardState {
 
   updateTextPosition(pageId: string, id: string, x: number, y: number): void {
     const t = this.getPage(pageId)?.texts.find(t => t.id === id)
-    if (t) { t.x = x; t.y = y }
+    if (!t || (t.x === x && t.y === y)) return
+    const prev = { x: t.x, y: t.y }
+    this.runUpdate(pageId, () => { t.x = x; t.y = y }, () => { t.x = prev.x; t.y = prev.y })
   }
 
   updateTextContent(pageId: string, id: string, newText: string): void {
     const t = this.getPage(pageId)?.texts.find(t => t.id === id)
-    if (t) { t.text = newText }
+    if (!t || t.text === newText) return
+    const prev = t.text
+    this.runUpdate(pageId, () => { t.text = newText }, () => { t.text = prev })
   }
 
   updateTextFontSize(pageId: string, id: string, fontSize: number): void {
     const t = this.getPage(pageId)?.texts.find(t => t.id === id)
-    if (t) { t.fontSize = fontSize }
+    if (!t || t.fontSize === fontSize) return
+    const prev = t.fontSize
+    this.runUpdate(pageId, () => { t.fontSize = fontSize }, () => { t.fontSize = prev })
   }
 
   // ── LaTeX ──
@@ -228,12 +242,16 @@ export class BoardState {
 
   updateLatexPosition(pageId: string, id: string, x: number, y: number): void {
     const o = this.getPage(pageId)?.latexObjects.find(o => o.id === id)
-    if (o) { o.x = x; o.y = y }
+    if (!o || (o.x === x && o.y === y)) return
+    const prev = { x: o.x, y: o.y }
+    this.runUpdate(pageId, () => { o.x = x; o.y = y }, () => { o.x = prev.x; o.y = prev.y })
   }
 
   updateLatexScale(pageId: string, id: string, scale: number): void {
     const o = this.getPage(pageId)?.latexObjects.find(o => o.id === id)
-    if (o) { o.scale = scale }
+    if (!o || o.scale === scale) return
+    const prev = o.scale
+    this.runUpdate(pageId, () => { o.scale = scale }, () => { o.scale = prev })
   }
 
   // ── Shapes ──
@@ -404,21 +422,34 @@ export class BoardState {
   updateShapePosition(pageId: string, id: string, dx: number, dy: number): void {
     const shape = this.getPage(pageId)?.shapes.find(s => s.id === id)
     if (!shape) return
+    const prev = JSON.parse(JSON.stringify(shape.params)) as typeof shape.params
     switch (shape.shapeType) {
       case 'line':
       case 'arrow': {
         const p = shape.params as import('./types').LineParams
-        p.x1 += dx; p.y1 += dy; p.x2 += dx; p.y2 += dy
+        this.runUpdate(pageId, () => {
+          p.x1 += dx; p.y1 += dy; p.x2 += dx; p.y2 += dy
+        }, () => {
+          shape.params = prev
+        })
         break
       }
       case 'circle': {
         const p = shape.params as import('./types').CircleParams
-        p.cx += dx; p.cy += dy
+        this.runUpdate(pageId, () => {
+          p.cx += dx; p.cy += dy
+        }, () => {
+          shape.params = prev
+        })
         break
       }
       case 'rect': {
         const p = shape.params as import('./types').RectParams
-        p.x += dx; p.y += dy
+        this.runUpdate(pageId, () => {
+          p.x += dx; p.y += dy
+        }, () => {
+          shape.params = prev
+        })
         break
       }
     }
@@ -427,7 +458,12 @@ export class BoardState {
   updateShapeSize(pageId: string, id: string, params: Partial<import('./types').LineParams> | Partial<import('./types').CircleParams> | Partial<import('./types').RectParams>): void {
     const shape = this.getPage(pageId)?.shapes.find(s => s.id === id)
     if (!shape) return
-    Object.assign(shape.params, params)
+    const prev = JSON.parse(JSON.stringify(shape.params)) as typeof shape.params
+    this.runUpdate(pageId, () => {
+      Object.assign(shape.params, params)
+    }, () => {
+      shape.params = prev
+    })
   }
 
   // ── Graphs ──
@@ -507,12 +543,16 @@ export class BoardState {
 
   updateImagePosition(pageId: string, id: string, x: number, y: number): void {
     const i = this.getPage(pageId)?.images.find(i => i.id === id)
-    if (i) { i.x = x; i.y = y }
+    if (!i || (i.x === x && i.y === y)) return
+    const prev = { x: i.x, y: i.y }
+    this.runUpdate(pageId, () => { i.x = x; i.y = y }, () => { i.x = prev.x; i.y = prev.y })
   }
 
   updateImageSize(pageId: string, id: string, width: number, height: number): void {
     const i = this.getPage(pageId)?.images.find(i => i.id === id)
-    if (i) { i.width = width; i.height = height }
+    if (!i || (i.width === width && i.height === height)) return
+    const prev = { width: i.width, height: i.height }
+    this.runUpdate(pageId, () => { i.width = width; i.height = height }, () => { i.width = prev.width; i.height = prev.height })
   }
 
   // ── Stickers ──
@@ -567,7 +607,9 @@ export class BoardState {
 
   updateGifPosition(pageId: string, id: string, x: number, y: number): void {
     const g = this.getPage(pageId)?.gifs.find(g => g.id === id)
-    if (g) { g.x = x; g.y = y }
+    if (!g || (g.x === x && g.y === y)) return
+    const prev = { x: g.x, y: g.y }
+    this.runUpdate(pageId, () => { g.x = x; g.y = y }, () => { g.x = prev.x; g.y = prev.y })
   }
 
   // ── Notebooks ──
@@ -597,7 +639,9 @@ export class BoardState {
 
   updateNotebookPosition(pageId: string, id: string, x: number, y: number): void {
     const n = this.getPage(pageId)?.notebooks.find(n => n.id === id)
-    if (n) { n.x = x; n.y = y }
+    if (!n || (n.x === x && n.y === y)) return
+    const prev = { x: n.x, y: n.y }
+    this.runUpdate(pageId, () => { n.x = x; n.y = y }, () => { n.x = prev.x; n.y = prev.y })
   }
 
   // ── Rulers ──
@@ -625,7 +669,19 @@ export class BoardState {
 
   updateRulerPosition(pageId: string, id: string, x: number, y: number, rotation?: number): void {
     const r = this.getPage(pageId)?.rulers.find(r => r.id === id)
-    if (r) { r.x = x; r.y = y; if (rotation !== undefined) r.rotation = rotation }
+    if (!r) return
+    const nextRotation = rotation ?? r.rotation
+    if (r.x === x && r.y === y && r.rotation === nextRotation) return
+    const prev = { x: r.x, y: r.y, rotation: r.rotation }
+    this.runUpdate(pageId, () => {
+      r.x = x
+      r.y = y
+      r.rotation = nextRotation
+    }, () => {
+      r.x = prev.x
+      r.y = prev.y
+      r.rotation = prev.rotation
+    })
   }
 
   // ── Sticky Notes ──
@@ -653,17 +709,23 @@ export class BoardState {
 
   updateStickyNotePosition(pageId: string, id: string, x: number, y: number): void {
     const n = this.getPage(pageId)?.stickyNotes.find(n => n.id === id)
-    if (n) { n.x = x; n.y = y }
+    if (!n || (n.x === x && n.y === y)) return
+    const prev = { x: n.x, y: n.y }
+    this.runUpdate(pageId, () => { n.x = x; n.y = y }, () => { n.x = prev.x; n.y = prev.y })
   }
 
   updateStickyNoteText(pageId: string, id: string, text: string): void {
     const n = this.getPage(pageId)?.stickyNotes.find(n => n.id === id)
-    if (n) { n.text = text }
+    if (!n || n.text === text) return
+    const prev = n.text
+    this.runUpdate(pageId, () => { n.text = text }, () => { n.text = prev })
   }
 
   updateStickyNoteColor(pageId: string, id: string, color: string): void {
     const n = this.getPage(pageId)?.stickyNotes.find(n => n.id === id)
-    if (n) { n.color = color }
+    if (!n || n.color === color) return
+    const prev = n.color
+    this.runUpdate(pageId, () => { n.color = color }, () => { n.color = prev })
   }
 
   // ── Connectors ──
@@ -679,7 +741,11 @@ export class BoardState {
 
   updateConnectorLabel(pageId: string, id: string, label: string): void {
     const c = this.getPage(pageId)?.connectors.find(c => c.id === id)
-    if (c) { c.label = label || undefined }
+    if (!c) return
+    const next = label || undefined
+    if (c.label === next) return
+    const prev = c.label
+    this.runUpdate(pageId, () => { c.label = next }, () => { c.label = prev })
   }
 
   removeConnector(pageId: string, id: string): void {
@@ -719,7 +785,9 @@ export class BoardState {
 
   updateFlowchartBlockPosition(pageId: string, id: string, x: number, y: number): void {
     const b = this.getPage(pageId)?.flowchartBlocks.find(b => b.id === id)
-    if (b) { b.x = x; b.y = y }
+    if (!b || (b.x === x && b.y === y)) return
+    const prev = { x: b.x, y: b.y }
+    this.runUpdate(pageId, () => { b.x = x; b.y = y }, () => { b.x = prev.x; b.y = prev.y })
   }
 
   // ── Voice Notes ──
@@ -799,6 +867,8 @@ export class BoardState {
 
   updateTablePosition(pageId: string, id: string, x: number, y: number): void {
     const t = this.getPage(pageId)?.tables.find(t => t.id === id)
-    if (t) { t.x = x; t.y = y }
+    if (!t || (t.x === x && t.y === y)) return
+    const prev = { x: t.x, y: t.y }
+    this.runUpdate(pageId, () => { t.x = x; t.y = y }, () => { t.x = prev.x; t.y = prev.y })
   }
 }
