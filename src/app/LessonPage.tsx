@@ -1162,6 +1162,50 @@ export function LessonPage({
       {/* Empty board hint */}
       {!readOnly && (() => { const p = boardState.getPage(currentPageId); if (!p) return null; const empty = p.strokes.length === 0 && p.texts.length === 0 && p.latexObjects.length === 0 && p.shapes.length === 0 && p.images.length === 0 && p.notebooks.length === 0 && p.graphs.length === 0; if (!empty) return null; return (<div className='fixed z-30 pointer-events-none' style={{ left: 'calc(56px + 50%)', top: '50%', transform: 'translate(-50%, -50%)' }}><div className='text-center opacity-30'><div className='text-4xl mb-2'>✏️</div><p className='text-sm font-medium' style={{ color: 'var(--text-primary)' }}>Начните рисовать или нажмите T для текста</p><p className='text-xs mt-1' style={{ color: 'var(--text-muted)' }}>F — формула · N — новая страница · ? — подсказки</p></div></div>) })()}
 
+      {/* Board search (Ctrl+F) */}
+      {searchOpen && (
+        <div className="fixed top-12 z-[150] flex items-center gap-2 rounded-lg border px-3 py-2 shadow-lg" style={{ left: 'calc(56px + 50%)', transform: 'translateX(-50%)', backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+          <input
+            autoFocus
+            className="w-56 rounded border px-2 py-1 text-xs focus:border-blue-400 focus:outline-none"
+            style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)' }}
+            placeholder="Поиск..."
+            value={searchQuery}
+            onChange={e => {
+              const q = e.target.value
+              setSearchQuery(q)
+              if (!q.trim()) { setSearchResults([]); setSearchIndex(0); return }
+              const page = boardState.getPage(currentPageId)
+              if (!page) return
+              const results: Array<{type: string; id: string; text: string}> = []
+              const lq = q.toLowerCase()
+              for (const t of page.texts) {
+                if (t.text.toLowerCase().includes(lq)) results.push({ type: 'text', id: t.id, text: t.text })
+              }
+              for (const l of page.latexObjects) {
+                if (l.latex.toLowerCase().includes(lq)) results.push({ type: 'latex', id: l.id, text: l.latex })
+              }
+              for (const s of page.stickyNotes) {
+                if (s.text.toLowerCase().includes(lq)) results.push({ type: 'sticky', id: s.id, text: s.text })
+              }
+              setSearchResults(results)
+              setSearchIndex(0)
+            }}
+            onKeyDown={e => {
+              e.stopPropagation()
+              if (e.key === 'Escape') { setSearchOpen(false); setSearchQuery(''); setSearchResults([]) }
+              if (e.key === 'Enter') setSearchIndex(i => (i + 1) % Math.max(1, searchResults.length))
+            }}
+          />
+          <span className="text-[10px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
+            {searchResults.length > 0 ? `${searchIndex + 1}/${searchResults.length}` : '0/0'}
+          </span>
+          <button className="text-xs hover:opacity-70" style={{ color: 'var(--text-muted)' }} onClick={() => setSearchIndex(i => (i - 1 + searchResults.length) % Math.max(1, searchResults.length))}>←</button>
+          <button className="text-xs hover:opacity-70" style={{ color: 'var(--text-muted)' }} onClick={() => setSearchIndex(i => (i + 1) % Math.max(1, searchResults.length))}>→</button>
+          <button className="text-xs hover:opacity-70" style={{ color: 'var(--text-muted)' }} onClick={() => { setSearchOpen(false); setSearchQuery(''); setSearchResults([]) }}>✕</button>
+        </div>
+      )}
+
       {/* WS reconnect banner */}
       {!readOnly && wsStatus === 'connecting' && (
         <div className="fixed top-10 left-14 right-0 z-40 flex items-center justify-center bg-amber-100 py-1 text-xs font-medium text-amber-800">
