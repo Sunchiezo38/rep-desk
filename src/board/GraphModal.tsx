@@ -44,7 +44,7 @@ export function GraphModal({ onInsert, onCancel }: GraphModalProps) {
 
     const xMin = -5, xMax = 5
     const toCanvasX = (x: number) => ((x - xMin) / (xMax - xMin)) * W
-    const cx0 = toCanvasX(0), cy0 = H / 2
+    const cx0 = toCanvasX(0)
 
     // Auto-scale Y: sample function
     let yAbsMax = 5

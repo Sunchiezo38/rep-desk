@@ -72,7 +72,7 @@ export interface GraphObject {
 
 export interface AnnotationObject {
   id: string
-  type: 'check' | 'cross' | 'question' | 'star' | 'warning'
+  type: string
   x: number
   y: number
   size: number
