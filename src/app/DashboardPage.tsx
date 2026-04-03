@@ -35,6 +35,17 @@ export function DashboardPage({
 
   const lessons = lessonManager.getLessons()
 
+  const totalLessons = lessons.length
+  const totalStudents = new Set(lessons.map(l => l.studentId).filter(Boolean)).size
+  const totalMinutes = lessons.reduce((sum, l) => {
+    const m = loadMetrics(l.id)
+    return sum + (m?.duration_minutes ?? 0)
+  }, 0)
+  const totalFormulas = lessons.reduce((sum, l) => {
+    const m = loadMetrics(l.id)
+    return sum + (m?.total_formulas ?? 0)
+  }, 0)
+
   return (
     <div className="min-h-screen p-6" style={{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>
       <div className="mx-auto max-w-4xl">
@@ -57,6 +68,23 @@ export function DashboardPage({
             </button>
           </div>
         </div>
+
+        {lessons.length > 0 && (
+          <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {[
+              { icon: '📚', label: 'Уроков', value: totalLessons },
+              { icon: '👥', label: 'Учеников', value: totalStudents },
+              { icon: '⏱', label: 'Время', value: `${totalMinutes} мин` },
+              { icon: '📐', label: 'Формул', value: totalFormulas },
+            ].map(s => (
+              <div key={s.label} className="rounded-xl border p-4 text-center" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+                <div className="text-2xl mb-1">{s.icon}</div>
+                <div className="text-lg font-bold">{s.value}</div>
+                <div className="text-xs" style={{ color: 'var(--text-muted)' }}>{s.label}</div>
+              </div>
+            ))}
+          </div>
+        )}
 
         {lessons.length === 0 ? (
           <div className="rounded-lg p-16 text-center" style={{ backgroundColor: 'var(--bg-card)', boxShadow: 'var(--shadow)' }}>
