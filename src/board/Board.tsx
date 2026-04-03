@@ -607,6 +607,13 @@ export function Board({
     })
   }, [])
   const scale = zoomLevel / 100
+  // Refs to avoid stale closures in createTextInput
+  const textBoldRef = useRef(textBold)
+  const textItalicRef = useRef(textItalic)
+  const textUnderlineRef = useRef(textUnderline)
+  textBoldRef.current = textBold
+  textItalicRef.current = textItalic
+  textUnderlineRef.current = textUnderline
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [selectedIds, setSelectedIds] = useState<string[]>([])
   const isSelecting = useRef(false)
@@ -851,9 +858,9 @@ export function Board({
             fontSize: activeFontSize,
             color: activeColor,
             fontFamily: activeFontFamily,
-            fontWeight: textBold ? 'bold' as const : undefined,
-            fontStyle: textItalic ? 'italic' as const : undefined,
-            textDecoration: textUnderline ? 'underline' as const : undefined,
+            fontWeight: textBoldRef.current ? 'bold' as const : undefined,
+            fontStyle: textItalicRef.current ? 'italic' as const : undefined,
+            textDecoration: textUnderlineRef.current ? 'underline' as const : undefined,
           }
           boardState.addText(currentPageId, textObj)
           onBoardEvent?.('add_text', textObj)
@@ -1095,6 +1102,7 @@ export function Board({
   }, [boardState, currentPageId])
 
   const pasteClipboardItems = useCallback((items: ClipboardItem[]) => {
+    const pastedIds: string[] = []
     for (const item of items) {
       const newId = crypto.randomUUID()
       const data: Record<string, unknown> = { ...item.data, id: newId }
@@ -1112,6 +1120,11 @@ export function Board({
         case 'annotation': boardState.addAnnotation(currentPageId, data as never); break
         case 'stickyNote': boardState.addStickyNote(currentPageId, data as never); break
       }
+      pastedIds.push(newId)
+    }
+    if (pastedIds.length > 0) {
+      setSelectedId(pastedIds[pastedIds.length - 1])
+      setSelectedIds(pastedIds)
     }
     bump()
   }, [boardState, currentPageId, bump])
@@ -1135,20 +1148,20 @@ export function Board({
       }
       // Copy
       if ((e.ctrlKey || e.metaKey) && e.key === 'c' && (selectedId || selectedIds.length > 0)) {
-        e.preventDefault()
+        e.preventDefault(); e.stopPropagation()
         const ids = selectedIds.length > 0 ? selectedIds : [selectedId!]
         clipboardRef.current = collectSelectedObjects(ids)
         return
       }
       // Paste
       if ((e.ctrlKey || e.metaKey) && e.key === 'v' && clipboardRef.current.length > 0) {
-        e.preventDefault()
+        e.preventDefault(); e.stopPropagation()
         pasteClipboardItems(clipboardRef.current)
         return
       }
       // Duplicate
       if ((e.ctrlKey || e.metaKey) && e.key === 'd' && (selectedId || selectedIds.length > 0)) {
-        e.preventDefault()
+        e.preventDefault(); e.stopPropagation()
         const ids = selectedIds.length > 0 ? selectedIds : [selectedId!]
         const items = collectSelectedObjects(ids)
         pasteClipboardItems(items)
@@ -1156,7 +1169,7 @@ export function Board({
       }
       // Multi-delete
       if ((e.key === 'Delete' || e.key === 'Backspace') && selectedIds.length > 0) {
-        e.preventDefault()
+        e.preventDefault(); e.stopPropagation()
         const page = boardState.getPage(currentPageId)
         if (!page) return
         for (const sid of selectedIds) {
@@ -1233,14 +1246,15 @@ export function Board({
             }
             node = node.parent
           }
-          if (hitObject && hitId && selectedIds.length > 0 && selectedIds.includes(hitId)) {
-            // Start group drag (works for 1+ selected objects)
+          if (hitObject && hitId) {
+            // Select and start drag for clicked object(s)
+            if (!selectedIds.includes(hitId)) {
+              setSelectedId(hitId)
+              setSelectedIds([hitId])
+            }
             isDraggingSelectedRef.current = true
             dragStartPos.current = { x: pos.x, y: pos.y }
-          } else if (hitObject) {
-            // Clicked on an object not in selection — select it alone
-            if (hitId) { setSelectedId(hitId); setSelectedIds([hitId]) }
-          } else if (!hitObject) {
+          } else {
             setSelectedId(null)
             setSelectedIds([])
             isSelecting.current = true
@@ -1297,28 +1311,29 @@ export function Board({
       onCursorMove?.(pos.x, pos.y)
 
       // Group drag: move all selected objects together
-      if (isDraggingSelectedRef.current && selectedIds.length > 0 && currentPage) {
+      const activeSelection = selectedIds.length > 0 ? selectedIds : selectedId ? [selectedId] : []
+      if (isDraggingSelectedRef.current && activeSelection.length > 0 && currentPage) {
         const dx = pos.x - dragStartPos.current.x
         const dy = pos.y - dragStartPos.current.y
         if (dx !== 0 || dy !== 0) {
-          for (const id of selectedIds) {
+          for (const id of activeSelection) {
             const stroke = currentPage.strokes.find(s => s.id === id)
-            if (stroke) { for (let i = 0; i < stroke.points.length; i += 2) { stroke.points[i] += dx; stroke.points[i + 1] += dy } }
+            if (stroke) { boardState.updateStrokePosition(currentPageId, id, dx, dy) }
             const text = currentPage.texts.find(t => t.id === id)
-            if (text) { text.x += dx; text.y += dy }
+            if (text) { boardState.updateTextPosition(currentPageId, id, text.x + dx, text.y + dy) }
             const latex = currentPage.latexObjects.find(l => l.id === id)
-            if (latex) { latex.x += dx; latex.y += dy }
+            if (latex) { boardState.updateLatexPosition(currentPageId, id, latex.x + dx, latex.y + dy) }
             const ann = currentPage.annotations.find(a => a.id === id)
-            if (ann) { ann.x += dx; ann.y += dy }
+            if (ann) { boardState.updateAnnotationPosition(currentPageId, id, ann.x + dx, ann.y + dy) }
             if (currentPage.shapes.some(s => s.id === id)) { boardState.updateShapePosition(currentPageId, id, dx, dy) }
             const img = currentPage.images.find(i => i.id === id)
-            if (img) { img.x += dx; img.y += dy }
+            if (img) { boardState.updateImagePosition(currentPageId, id, img.x + dx, img.y + dy) }
             const sn = (currentPage.stickyNotes ?? []).find(s => s.id === id)
-            if (sn) { sn.x += dx; sn.y += dy }
+            if (sn) { boardState.updateStickyNotePosition(currentPageId, id, sn.x + dx, sn.y + dy) }
             const stk = (currentPage.stickers ?? []).find(s => s.id === id)
-            if (stk) { stk.x += dx; stk.y += dy }
+            if (stk) { boardState.updateStickerPosition(currentPageId, id, stk.x + dx, stk.y + dy) }
             const gif = (currentPage.gifs ?? []).find(g => g.id === id)
-            if (gif) { gif.x += dx; gif.y += dy }
+            if (gif) { boardState.updateGifPosition(currentPageId, id, gif.x + dx, gif.y + dy) }
           }
           dragStartPos.current = { x: pos.x, y: pos.y }
           bump()
@@ -1383,7 +1398,17 @@ export function Board({
         for (const t of currentPage.texts) { if (inBox(t.x, t.y)) ids.push(t.id) }
         for (const l of currentPage.latexObjects) { if (inBox(l.x, l.y)) ids.push(l.id) }
         for (const a of currentPage.annotations) { if (inBox(a.x, a.y)) ids.push(a.id) }
+        for (const sh of currentPage.shapes) {
+          const params = sh.params as any
+          if ('x' in params && 'y' in params && inBox(params.x, params.y)) ids.push(sh.id)
+          else if ('cx' in params && 'cy' in params && inBox(params.cx, params.cy)) ids.push(sh.id)
+          else if ('x1' in params && 'y1' in params && inBox(params.x1, params.y1)) ids.push(sh.id)
+        }
+        for (const img of currentPage.images ?? []) { if (inBox(img.x, img.y)) ids.push(img.id) }
+        for (const stk of currentPage.stickers ?? []) { if (inBox(stk.x, stk.y)) ids.push(stk.id) }
         setSelectedIds(ids)
+        if (ids.length === 1) setSelectedId(ids[0])
+        else setSelectedId(null)
       }
       setSelBox(null)
       return
