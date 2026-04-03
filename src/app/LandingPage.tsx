@@ -54,7 +54,7 @@ export function LandingPage({ onStart }: { onStart: (lessonId: string) => void }
       </nav>
 
       {/* ── Hero ── */}
-      <header className="mx-auto max-w-6xl px-4 pb-20 pt-28 sm:px-6 sm:pt-36 lg:px-8 lg:pt-44">
+      <header className="relative mx-auto max-w-6xl px-4 pb-20 pt-28 sm:px-6 sm:pt-36 lg:px-8 lg:pt-44">
         <div className={`text-center transition-all duration-1000 ${mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
           <h1 className="mx-auto max-w-3xl text-3xl font-bold leading-[1.1] tracking-tight sm:text-4xl md:text-5xl lg:text-6xl">
             Онлайн-доска для{' '}
@@ -92,6 +92,21 @@ export function LandingPage({ onStart }: { onStart: (lessonId: string) => void }
             @keyframes typeFormula { from { width: 0 } to { width: 100% } }
             @keyframes blink { 50% { border-color: transparent } }
           `}</style>
+        </div>
+
+        {/* Floating math symbols */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+          {['\u03C0', '\u222B', '\u03A3', '\u221A', '\u221E', '\u0394', '\u03B1', '\u00B1'].map((s, i) => (
+            <span key={i} className="absolute text-4xl md:text-6xl font-mono select-none"
+              style={{
+                color: 'var(--text-primary)',
+                opacity: 0.04,
+                left: `${10 + (i * 12) % 80}%`,
+                top: `${15 + (i * 17) % 70}%`,
+                transform: `rotate(${-15 + i * 7}deg)`,
+              }}
+            >{s}</span>
+          ))}
         </div>
       </header>
 

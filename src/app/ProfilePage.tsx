@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { showToast } from '../shared/Toast'
 import { safeParse } from '../shared/safeParse'
+import { useTheme } from '../shared/ThemeProvider'
 
 export interface TeacherProfile {
   name: string
