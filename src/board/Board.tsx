@@ -1055,12 +1055,17 @@ export function Board({
     replayRecorder?.record('shape_add', shape)
     bump()
     onToolChange('select')
-  }, [boardState, currentPageId, bump, onToolChange, onBoardEvent])
+  }, [boardState, currentPageId, bump, onToolChange, onBoardEvent, replayRecorder, shapeFill])
 
-  // ── Global pointer up ──
+  // ── Global pointer up (catches off-stage releases) ──
   useEffect(() => {
     const handleUp = () => {
       isErasing.current = false
+      isDraggingSelectedRef.current = false
+      if (isSelecting.current) {
+        isSelecting.current = false
+        setSelBox(null)
+      }
       if (isDrawing.current) finishPenStroke()
       else if (isDrawingShape.current) finishShape()
     }
@@ -1269,7 +1274,7 @@ export function Board({
           break
       }
     },
-    [activeTool, activeColor, activeWidth, bump, isSpaceHeld, getPos, eraseAtPos],
+    [activeTool, activeColor, activeWidth, activeLineDash, bump, isSpaceHeld, getPos, eraseAtPos, selectedIds],
   )
 
   const handlePointerMove = useCallback(
