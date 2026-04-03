@@ -1640,8 +1640,8 @@ export function Board({
                       ctx.textAlign = 'center'
                       for (let i = 0; i <= r.width; i += 20) {
                         const h = i % 100 === 0 ? 12 : i % 60 === 0 ? 8 : 5
-                        ctx.beginPath(); ctx.moveTo(i, 35); ctx.lineTo(i, 35 - h); ctx.strokeStyle = '#4a90d9'; ctx.lineWidth = 0.5; ctx.stroke()
-                        if (i % 100 === 0) ctx.fillText(String(i / 20), i, 10)
+                        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, h); ctx.strokeStyle = '#4a90d9'; ctx.lineWidth = 0.5; ctx.stroke()
+                        if (i % 100 === 0) ctx.fillText(String(i / 20), i, h + 10)
                       }
                     }} listening={false} />
                     {isRulerSelected && (
