@@ -3,6 +3,7 @@ import type { Conspectus } from '../services/ConspectusService'
 import { ReplayRecorder } from '../board/replay/ReplayRecorder'
 import { generateConspectusHTML } from '../services/ConspectusTemplate'
 import { loadProfile } from './ProfilePage'
+import { showToast } from '../shared/Toast'
 import katex from 'katex'
 
 function formatTimestamp(ms: number): string {
@@ -111,6 +112,7 @@ export function ConspectusPage({
   const handleCopy = async () => {
     await navigator.clipboard.writeText(conspectus.markdown)
     setCopied(true)
+    showToast('Конспект скопирован', 'success')
     setTimeout(() => setCopied(false), 2000)
   }
 
