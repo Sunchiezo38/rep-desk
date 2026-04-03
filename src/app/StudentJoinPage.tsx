@@ -62,16 +62,14 @@ function StudentBoard({
   studentName: string
   lessonId: string
 }) {
-  const [boardLoaded, setBoardLoaded] = useState(false)
   const [boardState] = useState(() => {
     const bs = new BoardState()
-    // Try to load teacher's board from localStorage
     const saved = safeParse(localStorage.getItem(`board_${lessonId}`), null)
-    if (saved !== null) {
-      bs.deserialize(saved)
-      setBoardLoaded(true)
-    }
+    if (saved !== null) bs.deserialize(saved)
     return bs
+  })
+  const [boardLoaded, setBoardLoaded] = useState(() => {
+    return safeParse(localStorage.getItem(`board_${lessonId}`), null) !== null
   })
   const [currentPageId, setCurrentPageId] = useState(
     () => boardState.getPages()[0].id,
