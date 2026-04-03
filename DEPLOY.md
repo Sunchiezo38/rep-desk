@@ -59,4 +59,4 @@ uvicorn app.main:app --reload
 | katex | 264 KB | 77 KB |
 | konva | 306 KB | 94 KB |
 | CSS | 74 KB | 17 KB |
-| **Total** | **~2.1 MB** | **~278 KB** |
+| **Total** | **~2.9 MB** | **~290 KB** |
