@@ -107,6 +107,33 @@ export function LatexModal({ onInsert, onCancel }: LatexModalProps) {
         <h3 className="mb-2 text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>
           Вставить формулу
         </h3>
+        {/* Math symbol keyboard */}
+        <div className="mb-2">
+          <div className="flex flex-wrap gap-1 mb-1">
+            {['\u03C0','\u221E','\u2260','\u2264','\u2265','\u00B1','\u00F7','\u00D7','\u2192','\u21D2'].map(sym => (
+              <button
+                key={sym}
+                type="button"
+                className="flex items-center justify-center rounded border transition-colors hover:bg-[var(--bg-hover)]"
+                style={{ width: 24, height: 24, fontFamily: 'monospace', fontSize: 12, borderColor: 'var(--border)', color: 'var(--text-primary)' }}
+                onClick={() => insertTemplate(sym)}
+                title={sym}
+              >{sym}</button>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-1">
+            {['\u03B1','\u03B2','\u03B3','\u03B4','\u03B8','\u03C6','\u03A3','\u0394','\u2208','\u2205'].map(sym => (
+              <button
+                key={sym}
+                type="button"
+                className="flex items-center justify-center rounded border transition-colors hover:bg-[var(--bg-hover)]"
+                style={{ width: 24, height: 24, fontFamily: 'monospace', fontSize: 12, borderColor: 'var(--border)', color: 'var(--text-primary)' }}
+                onClick={() => insertTemplate(sym)}
+                title={sym}
+              >{sym}</button>
+            ))}
+          </div>
+        </div>
         <textarea
           ref={textareaRef}
           className="mb-2 w-full rounded border p-2 font-mono text-sm focus:border-blue-400 focus:outline-none"

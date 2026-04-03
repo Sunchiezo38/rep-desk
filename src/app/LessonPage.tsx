@@ -121,6 +121,8 @@ export function LessonPage({
   const [showHistoryPanel, setShowHistoryPanel] = useState(false)
   const [historyEntries, setHistoryEntries] = useState<HistoryEntry[]>([])
   const [historyIndex, setHistoryIndex] = useState(-1)
+  const [showCoordAxes, setShowCoordAxes] = useState(false)
+  const [coordAxesPos, setCoordAxesPos] = useState({ x: 200, y: 100 })
   const [dueCards, setDueCards] = useState(() => getDueCardCount())
   const [homeworkSubmissions, setHomeworkSubmissions] = useState<HomeworkSubmission[]>([])
   const [wsStatus, setWsStatus] = useState<WSStatus>('disconnected')
@@ -844,6 +846,7 @@ export function LessonPage({
                 🃏{dueCards > 0 && <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white">{dueCards}</span>}
               </button>
               <button className={`rounded px-2 py-1 text-xs ${showHistoryPanel ? 'bg-blue-100 text-blue-700' : ''} hover:bg-[var(--bg-hover)]`} style={{ color: showHistoryPanel ? undefined : 'var(--text-secondary)' }} onClick={() => setShowHistoryPanel(h => !h)} title="История">🕐</button>
+              <button className={`rounded px-2 py-1 text-xs ${showCoordAxes ? 'bg-blue-100 text-blue-700' : ''} hover:bg-[var(--bg-hover)]`} style={{ color: showCoordAxes ? undefined : 'var(--text-secondary)' }} onClick={() => setShowCoordAxes(c => !c)} title="Координатные оси">📐 Оси</button>
               <span style={{ color: 'var(--border)' }}>|</span>
             </>
           )}
@@ -1272,6 +1275,78 @@ export function LessonPage({
             }}
             onClose={() => setShowHistoryPanel(false)}
           />
+        </div>
+      )}
+      {showCoordAxes && (
+        <div
+          className="fixed z-[100]"
+          style={{ left: coordAxesPos.x, top: coordAxesPos.y, cursor: 'move' }}
+          onPointerDown={e => {
+            e.preventDefault()
+            const startX = e.clientX - coordAxesPos.x
+            const startY = e.clientY - coordAxesPos.y
+            const onMove = (ev: PointerEvent) => setCoordAxesPos({ x: ev.clientX - startX, y: ev.clientY - startY })
+            const onUp = () => { window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp) }
+            window.addEventListener('pointermove', onMove)
+            window.addEventListener('pointerup', onUp)
+          }}
+        >
+          <div className="rounded-lg border shadow-lg" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+            <div className="flex items-center justify-between px-2 py-1 text-xs" style={{ borderBottom: '1px solid var(--border)', color: 'var(--text-secondary)' }}>
+              <span>📐 Координатные оси</span>
+              <button onClick={() => setShowCoordAxes(false)} className="hover:opacity-70">✕</button>
+            </div>
+            <canvas
+              width={400}
+              height={400}
+              ref={el => {
+                if (!el) return
+                const ctx = el.getContext('2d')
+                if (!ctx) return
+                const w = 400, h = 400, rangeMin = -5, rangeMax = 5, range = rangeMax - rangeMin
+                const unit = w / range
+                const ox = (-rangeMin) * unit, oy = rangeMax * unit
+                ctx.clearRect(0, 0, w, h)
+                ctx.fillStyle = '#ffffff'
+                ctx.fillRect(0, 0, w, h)
+                // Grid
+                ctx.strokeStyle = '#e0e0e0'
+                ctx.lineWidth = 0.5
+                for (let i = rangeMin; i <= rangeMax; i++) {
+                  const px = (i - rangeMin) * unit
+                  ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, h); ctx.stroke()
+                  const py = (rangeMax - i) * unit
+                  ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(w, py); ctx.stroke()
+                }
+                // Axes
+                ctx.strokeStyle = '#333333'
+                ctx.lineWidth = 2
+                ctx.beginPath(); ctx.moveTo(0, oy); ctx.lineTo(w, oy); ctx.stroke()
+                ctx.beginPath(); ctx.moveTo(ox, 0); ctx.lineTo(ox, h); ctx.stroke()
+                // Arrows X
+                ctx.beginPath(); ctx.moveTo(w - 8, oy - 5); ctx.lineTo(w, oy); ctx.lineTo(w - 8, oy + 5); ctx.stroke()
+                // Arrows Y
+                ctx.beginPath(); ctx.moveTo(ox - 5, 8); ctx.lineTo(ox, 0); ctx.lineTo(ox + 5, 8); ctx.stroke()
+                // Numbers
+                ctx.fillStyle = '#333333'
+                ctx.font = '11px sans-serif'
+                ctx.textAlign = 'center'
+                for (let i = rangeMin; i <= rangeMax; i++) {
+                  if (i === 0) continue
+                  const px = (i - rangeMin) * unit
+                  ctx.fillText(String(i), px, oy + 14)
+                  const py = (rangeMax - i) * unit
+                  ctx.textAlign = 'right'
+                  ctx.fillText(String(i), ox - 6, py + 4)
+                  ctx.textAlign = 'center'
+                }
+                ctx.fillText('0', ox - 8, oy + 14)
+                ctx.font = '12px sans-serif'
+                ctx.fillText('x', w - 4, oy - 8)
+                ctx.fillText('y', ox + 12, 12)
+              }}
+            />
+          </div>
         </div>
       )}
     </div>
