@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type Konva from 'konva'
 import { Board } from '../board/Board'
 import { BoardState } from '../board/BoardState'
@@ -679,6 +679,19 @@ export function LessonPage({
 
   const pages = boardState.getPages()
 
+  const paletteCommands = useMemo(() => createDefaultCommands({
+    pen: () => setActiveTool('pen'), eraser: () => setActiveTool('eraser'), text: () => setActiveTool('text'),
+    formula: () => setActiveTool('latex'), select: () => setActiveTool('select'), hand: () => setActiveTool('hand'),
+    highlighter: () => setActiveTool('highlighter'), line: () => setActiveTool('line'), arrow: () => setActiveTool('arrow'),
+    circle: () => setActiveTool('circle'), rect: () => setActiveTool('rect'), graph: () => setActiveTool('graph'),
+    image: () => handleImageImport(), undo: handleUndo, redo: handleRedo, save: handleManualSave,
+    export_png: handleExport, new_page: handleAddPage, zoom_reset: () => setZoomLevel(100),
+    shortcuts: () => setShowShortcuts(true), invite: () => setShowInvite(true),
+    notes: () => setShowNotes(n => !n), presentation: () => { setPresentationMode(true); document.documentElement.requestFullscreen?.() },
+    dark_theme: () => { if (theme === 'light') toggleTheme() }, light_theme: () => { if (theme === 'dark') toggleTheme() },
+    dashboard: onBack, notebook: () => setShowNotebookModal(true),
+  }), [handleImageImport, handleUndo, handleRedo, handleManualSave, handleExport, handleAddPage, theme, toggleTheme, onBack])
+
   const effectiveTool = readOnly ? 'select' as Tool : activeTool
 
   return (
@@ -1059,18 +1072,7 @@ export function LessonPage({
       )}
 
       {showShortcuts && <ShortcutsModal onClose={() => setShowShortcuts(false)} />}
-      {showCommandPalette && <CommandPaletteV2 commands={createDefaultCommands({
-        pen: () => setActiveTool('pen'), eraser: () => setActiveTool('eraser'), text: () => setActiveTool('text'),
-        formula: () => setActiveTool('latex'), select: () => setActiveTool('select'), hand: () => setActiveTool('hand'),
-        highlighter: () => setActiveTool('highlighter'), line: () => setActiveTool('line'), arrow: () => setActiveTool('arrow'),
-        circle: () => setActiveTool('circle'), rect: () => setActiveTool('rect'), graph: () => setActiveTool('graph'),
-        image: () => handleImageImport(), undo: handleUndo, redo: handleRedo, save: handleManualSave,
-        export_png: handleExport, new_page: handleAddPage, zoom_reset: () => setZoomLevel(100),
-        shortcuts: () => setShowShortcuts(true), invite: () => setShowInvite(true),
-        notes: () => setShowNotes(n => !n), presentation: () => { setPresentationMode(true); document.documentElement.requestFullscreen?.() },
-        dark_theme: () => { if (theme === 'light') toggleTheme() }, light_theme: () => { if (theme === 'dark') toggleTheme() },
-        dashboard: onBack, notebook: () => setShowNotebookModal(true),
-      })} onClose={() => setShowCommandPalette(false)} />}
+      {showCommandPalette && <CommandPaletteV2 commands={paletteCommands} onClose={() => setShowCommandPalette(false)} />}
       {showInvite && <InviteLinkModal lessonId={lessonId} onClose={() => setShowInvite(false)} />}
       {showMinimap && !presentationMode && (
         <Minimap
