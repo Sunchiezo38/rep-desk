@@ -1141,33 +1141,58 @@ export function Board({
   // ── Delete / Escape for selected objects ──
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
-      if (
-        e.target instanceof HTMLInputElement ||
-        e.target instanceof HTMLTextAreaElement
-      )
-        return
       // Prevent browser defaults for our shortcuts
       if ((e.ctrlKey || e.metaKey) && ['d', 'p'].includes(e.key.toLowerCase())) {
         e.preventDefault()
       }
-      if (e.key === 'Escape') {
-        setSelectedId(null)
-        setSelectedIds([])
-        return
-      }
-      // Copy
-      if ((e.ctrlKey || e.metaKey) && e.key === 'c' && (selectedId || selectedIds.length > 0)) {
-        e.preventDefault(); e.stopPropagation()
-        const ids = selectedIds.length > 0 ? selectedIds : [selectedId!]
-        clipboardRef.current = collectSelectedObjects(ids)
-        return
-      }
-      // Paste
-      if ((e.ctrlKey || e.metaKey) && e.key === 'v' && clipboardRef.current.length > 0) {
-        e.preventDefault(); e.stopPropagation()
-        pasteClipboardItems(clipboardRef.current)
-        return
-      }
+      if (handleTeacherHotkey(e, {
+        hasSelection: !!selectedId || selectedIds.length > 0,
+        hasClipboard: clipboardRef.current.length > 0,
+        copy: () => {
+          const ids = selectedIds.length > 0 ? selectedIds : selectedId ? [selectedId] : []
+          clipboardRef.current = collectSelectedObjects(ids)
+        },
+        paste: () => {
+          pasteClipboardItems(clipboardRef.current)
+        },
+        removeSelected: () => {
+          const page = boardState.getPage(currentPageId)
+          if (!page) return
+          if (selectedIds.length > 0) {
+            for (const sid of selectedIds) {
+              if (page.strokes.some(s => s.id === sid)) boardState.removeStroke(currentPageId, sid)
+              else if (page.texts.some(t => t.id === sid)) boardState.removeText(currentPageId, sid)
+              else if (page.latexObjects.some(o => o.id === sid)) boardState.removeLatex(currentPageId, sid)
+              else if (page.annotations.some(a => a.id === sid)) boardState.removeAnnotation(currentPageId, sid)
+            }
+            setSelectedIds([])
+            bump()
+            return
+          }
+          if (!selectedId) return
+          if (page.strokes.some(s => s.id === selectedId)) {
+            boardState.removeStroke(currentPageId, selectedId)
+          } else if (page.texts.some(t => t.id === selectedId)) {
+            boardState.removeText(currentPageId, selectedId)
+          } else if (page.shapes.some(s => s.id === selectedId)) {
+            boardState.removeShape(currentPageId, selectedId)
+          } else if (page.latexObjects.some(o => o.id === selectedId)) {
+            boardState.removeLatex(currentPageId, selectedId)
+          } else if (page.annotations.some(a => a.id === selectedId)) {
+            boardState.removeAnnotation(currentPageId, selectedId)
+          } else if (page.images.some(i => i.id === selectedId)) {
+            boardState.removeImage(currentPageId, selectedId)
+          } else if (page.stickers.some(s => s.id === selectedId)) {
+            boardState.removeSticker(currentPageId, selectedId)
+          } else if (page.gifs.some(g => g.id === selectedId)) {
+            boardState.removeGif(currentPageId, selectedId)
+          }
+          setSelectedId(null)
+          bump()
+        },
+        escape: deselectAll,
+      })) return
+
       // Duplicate
       if ((e.ctrlKey || e.metaKey) && e.key === 'd' && (selectedId || selectedIds.length > 0)) {
         e.preventDefault(); e.stopPropagation()
@@ -1176,49 +1201,10 @@ export function Board({
         pasteClipboardItems(items)
         return
       }
-      // Multi-delete
-      if ((e.key === 'Delete' || e.key === 'Backspace') && selectedIds.length > 0) {
-        e.preventDefault(); e.stopPropagation()
-        const page = boardState.getPage(currentPageId)
-        if (!page) return
-        for (const sid of selectedIds) {
-          if (page.strokes.some(s => s.id === sid)) boardState.removeStroke(currentPageId, sid)
-          else if (page.texts.some(t => t.id === sid)) boardState.removeText(currentPageId, sid)
-          else if (page.latexObjects.some(o => o.id === sid)) boardState.removeLatex(currentPageId, sid)
-          else if (page.annotations.some(a => a.id === sid)) boardState.removeAnnotation(currentPageId, sid)
-        }
-        setSelectedIds([])
-        bump()
-        return
-      }
-      if ((e.key === 'Delete' || e.key === 'Backspace') && selectedId) {
-        e.preventDefault()
-        const page = boardState.getPage(currentPageId)
-        if (!page) return
-        if (page.strokes.some(s => s.id === selectedId)) {
-          boardState.removeStroke(currentPageId, selectedId)
-        } else if (page.texts.some(t => t.id === selectedId)) {
-          boardState.removeText(currentPageId, selectedId)
-        } else if (page.shapes.some(s => s.id === selectedId)) {
-          boardState.removeShape(currentPageId, selectedId)
-        } else if (page.latexObjects.some(o => o.id === selectedId)) {
-          boardState.removeLatex(currentPageId, selectedId)
-        } else if (page.annotations.some(a => a.id === selectedId)) {
-          boardState.removeAnnotation(currentPageId, selectedId)
-        } else if (page.images.some(i => i.id === selectedId)) {
-          boardState.removeImage(currentPageId, selectedId)
-        } else if (page.stickers.some(s => s.id === selectedId)) {
-          boardState.removeSticker(currentPageId, selectedId)
-        } else if (page.gifs.some(g => g.id === selectedId)) {
-          boardState.removeGif(currentPageId, selectedId)
-        }
-        setSelectedId(null)
-        bump()
-      }
     }
     window.addEventListener('keydown', handleKey)
     return () => window.removeEventListener('keydown', handleKey)
-  }, [selectedId, selectedIds, boardState, currentPageId, bump, collectSelectedObjects, pasteClipboardItems])
+  }, [selectedId, selectedIds, boardState, currentPageId, bump, collectSelectedObjects, deselectAll, pasteClipboardItems])
 
   // ── FPS counter (dev only) ──
   const fpsRef = useRef(0)
