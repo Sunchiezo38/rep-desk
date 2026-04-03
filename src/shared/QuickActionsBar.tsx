@@ -8,8 +8,6 @@ interface QuickActionsBarProps {
   bbox: { x: number; y: number; w: number; h: number } | null
   scale: number
   boardOffset: { left: number; top: number }
-  onDeselect: () => void
-  onBump: () => void
 }
 
 function findObjectById(page: Page, id: string): { type: string; obj: Record<string, unknown> } | null {
