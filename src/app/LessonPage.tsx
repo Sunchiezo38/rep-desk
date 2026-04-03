@@ -124,6 +124,7 @@ export function LessonPage({
   const [historyIndex, setHistoryIndex] = useState(-1)
   const [showFractionModal, setShowFractionModal] = useState(false)
   const [showMultTable, setShowMultTable] = useState(false)
+  const [multHighlight, setMultHighlight] = useState<{r: number; c: number} | null>(null)
   const [showCoordAxes, setShowCoordAxes] = useState(false)
   const [coordAxesPos, setCoordAxesPos] = useState({ x: 200, y: 100 })
   const [showNumberLine, setShowNumberLine] = useState(false)
@@ -1414,6 +1415,58 @@ export function LessonPage({
       )}
       {showFlashcards && (
         <SpacedRepetitionModal boardState={boardState} onClose={() => { setShowFlashcards(false); setDueCards(getDueCardCount()) }} />
+      )}
+      {showMultTable && (
+        <div
+          className="fixed z-[100] rounded-lg border shadow-xl overflow-hidden"
+          style={{ left: 100, top: 60, backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
+        >
+          <div
+            className="flex h-7 items-center justify-between px-2 cursor-move select-none"
+            style={{ backgroundColor: 'var(--bg-toolbar)', borderBottom: '1px solid var(--border)' }}
+            onPointerDown={e => {
+              e.preventDefault()
+              const el = e.currentTarget.parentElement!
+              const startX = e.clientX - el.offsetLeft
+              const startY = e.clientY - el.offsetTop
+              const onMove = (ev: PointerEvent) => { el.style.left = (ev.clientX - startX) + 'px'; el.style.top = (ev.clientY - startY) + 'px' }
+              const onUp = () => { document.removeEventListener('pointermove', onMove); document.removeEventListener('pointerup', onUp) }
+              document.addEventListener('pointermove', onMove)
+              document.addEventListener('pointerup', onUp)
+            }}
+          >
+            <span className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>Таблица умножения</span>
+            <button className="text-xs px-1 hover:text-red-500" style={{ color: 'var(--text-muted)' }} onClick={() => setShowMultTable(false)}>&#10005;</button>
+          </div>
+          <table style={{ borderCollapse: 'collapse', fontSize: 12 }}>
+            <tbody>
+              {Array.from({ length: 11 }, (_, r) => (
+                <tr key={r}>
+                  {Array.from({ length: 11 }, (_, c) => {
+                    const isHeader = r === 0 || c === 0
+                    const val = r === 0 && c === 0 ? '\u00D7' : r === 0 ? String(c) : c === 0 ? String(r) : String(r * c)
+                    const highlighted = multHighlight && (multHighlight.r === r || multHighlight.c === c)
+                    const isExact = multHighlight && multHighlight.r === r && multHighlight.c === c
+                    return (
+                      <td
+                        key={c}
+                        style={{
+                          width: 28, height: 24, textAlign: 'center',
+                          fontWeight: isHeader ? 700 : 400,
+                          backgroundColor: isExact ? '#3b82f6' : highlighted ? '#dbeafe' : (r % 2 === 0 && !isHeader) ? 'var(--bg-secondary)' : 'var(--bg-card)',
+                          color: isExact ? '#fff' : isHeader ? 'var(--text-primary)' : 'var(--text-secondary)',
+                          border: '1px solid var(--border)',
+                          cursor: !isHeader ? 'pointer' : 'default',
+                        }}
+                        onClick={() => { if (!isHeader) setMultHighlight(multHighlight?.r === r && multHighlight?.c === c ? null : { r, c }) }}
+                      >{val}</td>
+                    )
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       {showFractionModal && (
         <FractionModal

@@ -56,10 +56,31 @@ const CATEGORY_SEARCH_KEYWORDS: Record<string, string[]> = {
   advanced: ['анализ', 'интеграл', 'предел', 'сумма', 'матрица'],
 }
 
+function loadFavorites(): string[] {
+  try {
+    const raw = localStorage.getItem('favorite_formulas')
+    if (raw) return JSON.parse(raw) as string[]
+  } catch { /* ignore */ }
+  return []
+}
+
+function saveFavorites(favs: string[]) {
+  localStorage.setItem('favorite_formulas', JSON.stringify(favs))
+}
+
 export function LatexModal({ onInsert, onCancel }: LatexModalProps) {
   const [latex, setLatex] = useState('')
   const [search, setSearch] = useState('')
+  const [favorites, setFavorites] = useState<string[]>(loadFavorites)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+
+  const toggleFavorite = (formula: string) => {
+    setFavorites(prev => {
+      const next = prev.includes(formula) ? prev.filter(f => f !== formula) : [...prev, formula]
+      saveFavorites(next)
+      return next
+    })
+  }
 
   const insertTemplate = (template: string) => {
     const ta = textareaRef.current
@@ -162,6 +183,35 @@ export function LatexModal({ onInsert, onCancel }: LatexModalProps) {
           onKeyDown={e => e.stopPropagation()}
         />
         <div className="mb-2 max-h-52 overflow-y-auto">
+          {/* Favorites section */}
+          {!search && (
+            <div className="mb-2">
+              <div className="mb-1 text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>⭐ Избранное</div>
+              {favorites.length === 0 ? (
+                <p className="text-[10px]" style={{ color: 'var(--text-muted)' }}>Нажмите ⭐ чтобы добавить</p>
+              ) : (
+                <div className="flex flex-wrap gap-1.5">
+                  {favorites.map((f, idx) => {
+                    let fHtml = ''
+                    try { fHtml = katex.renderToString(f, { throwOnError: false }) } catch { fHtml = f }
+                    return (
+                      <button
+                        key={`fav-${idx}`}
+                        type="button"
+                        className="flex flex-col items-center justify-center rounded-lg border px-1 py-1 transition-colors hover:bg-[var(--bg-hover)] hover:shadow-sm"
+                        style={{ borderColor: 'var(--border)', color: 'var(--text-primary)', width: 60, minHeight: 48 }}
+                        onClick={() => insertTemplate(f)}
+                        title={f}
+                      >
+                        <span className="overflow-hidden text-center" style={{ fontSize: 11, maxWidth: 56, maxHeight: 28 }} dangerouslySetInnerHTML={{ __html: fHtml }} />
+                        <span className="mt-0.5 truncate text-center" style={{ fontSize: 8, color: '#f59e0b', maxWidth: 56 }}>⭐</span>
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          )}
           {(['basic', 'algebra', 'geometry', 'advanced'] as const).map(cat => {
             const s = search.toLowerCase()
             const catKeywords = CATEGORY_SEARCH_KEYWORDS[cat] || []
@@ -175,18 +225,27 @@ export function LatexModal({ onInsert, onCancel }: LatexModalProps) {
                   {filtered.map(t => {
                     let html = ''
                     try { html = katex.renderToString(t.insert, { throwOnError: false }) } catch { html = t.insert }
+                    const isFav = favorites.includes(t.insert)
                     return (
-                      <button
-                        key={t.label}
-                        type="button"
-                        className="flex flex-col items-center justify-center rounded-lg border px-1 py-1 transition-colors hover:bg-[var(--bg-hover)] hover:shadow-sm"
-                        style={{ borderColor: 'var(--border)', color: 'var(--text-primary)', width: 60, minHeight: 48 }}
-                        onClick={() => insertTemplate(t.insert)}
-                        title={t.insert}
-                      >
-                        <span className="overflow-hidden text-center" style={{ fontSize: 11, maxWidth: 56, maxHeight: 28 }} dangerouslySetInnerHTML={{ __html: html }} />
-                        <span className="mt-0.5 truncate text-center" style={{ fontSize: 8, color: 'var(--text-muted)', maxWidth: 56 }}>{t.label}</span>
-                      </button>
+                      <div key={t.label} className="relative">
+                        <button
+                          type="button"
+                          className="flex flex-col items-center justify-center rounded-lg border px-1 py-1 transition-colors hover:bg-[var(--bg-hover)] hover:shadow-sm"
+                          style={{ borderColor: 'var(--border)', color: 'var(--text-primary)', width: 60, minHeight: 48 }}
+                          onClick={() => insertTemplate(t.insert)}
+                          title={t.insert}
+                        >
+                          <span className="overflow-hidden text-center" style={{ fontSize: 11, maxWidth: 56, maxHeight: 28 }} dangerouslySetInnerHTML={{ __html: html }} />
+                          <span className="mt-0.5 truncate text-center" style={{ fontSize: 8, color: 'var(--text-muted)', maxWidth: 56 }}>{t.label}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="absolute -top-1 -right-1 text-[10px] leading-none"
+                          style={{ color: isFav ? '#f59e0b' : 'var(--text-muted)' }}
+                          onClick={e => { e.stopPropagation(); toggleFavorite(t.insert) }}
+                          title={isFav ? 'Убрать из избранного' : 'В избранное'}
+                        >{isFav ? '⭐' : '☆'}</button>
+                      </div>
                     )
                   })}
                 </div>
