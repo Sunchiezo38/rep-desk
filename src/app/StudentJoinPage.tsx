@@ -265,17 +265,14 @@ function StudentBoard({
     <div className="h-screen w-screen">
       {/* Top bar */}
       <div className="fixed top-0 left-14 right-0 h-10 z-50 flex items-center justify-between px-4" style={{ borderBottom: '1px solid var(--border)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }}>
-        <div className="flex items-center gap-3">
-          <span className="text-sm font-semibold">Rep Desk</span>
-          <span className="rounded bg-purple-100 px-2 py-0.5 text-xs font-medium text-purple-700">Ученик</span>
-          <div className="flex items-center gap-1">
-            <span className={`h-2 w-2 rounded-full ${wsStatus === 'connected' ? 'bg-green-500' : 'bg-gray-400'}`} />
-            <span className={`text-xs ${wsStatus === 'connected' ? 'text-green-600' : ''}`} style={{ color: wsStatus === 'connected' ? undefined : 'var(--text-muted)' }}>
-              {wsStatus === 'connected' ? 'Подключён' : 'Оффлайн'}
-            </span>
-          </div>
+        <span className="text-sm font-semibold">Rep Desk · <span className="text-purple-500">Ученик</span></span>
+        <div className="flex items-center gap-2">
+          <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>{studentName}</span>
+          <span
+            className={`h-2.5 w-2.5 rounded-full ${wsStatus === 'connected' ? 'bg-green-500' : 'bg-red-500'}`}
+            title={wsStatus === 'connected' ? 'Подключён' : 'Нет соединения'}
+          />
         </div>
-        <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>{studentName}</span>
       </div>
 
       {wsStatus === 'disconnected' && !boardLoaded && (

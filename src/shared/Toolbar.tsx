@@ -17,27 +17,32 @@ import {
   LineChart,
   ImageIcon,
   CheckCircle2,
+  BookOpen,
+  Ruler,
+  Compass,
+  StickyNote,
+  BarChart3,
 } from 'lucide-react'
 import type { Tool } from '../board/types'
 
 const TOOLS: { id: Tool; icon: React.ReactNode; title: string }[] = [
-  { id: 'select', icon: <MousePointer2 size={16} />, title: 'Указатель (V)' },
-  { id: 'hand', icon: <Hand size={16} />, title: 'Рука (Space)' },
-  { id: 'pen', icon: <Pencil size={16} />, title: 'Карандаш (B)' },
-  { id: 'highlighter', icon: <Highlighter size={16} />, title: 'Маркер (H)' },
-  { id: 'eraser', icon: <Eraser size={16} />, title: 'Ластик (E)' },
-  { id: 'text', icon: <Type size={16} />, title: 'Текст (T)' },
-  { id: 'latex', icon: <FunctionSquare size={16} />, title: 'LaTeX (F)' },
+  { id: 'select', icon: <MousePointer2 size={18} strokeWidth={1.8} />, title: 'Указатель (V)' },
+  { id: 'hand', icon: <Hand size={18} strokeWidth={1.8} />, title: 'Рука (Space)' },
+  { id: 'pen', icon: <Pencil size={18} strokeWidth={1.8} />, title: 'Карандаш (B)' },
+  { id: 'highlighter', icon: <Highlighter size={18} strokeWidth={1.8} />, title: 'Маркер (H)' },
+  { id: 'eraser', icon: <Eraser size={18} strokeWidth={1.8} />, title: 'Ластик (E)' },
+  { id: 'text', icon: <Type size={18} strokeWidth={1.8} />, title: 'Текст (T)' },
+  { id: 'latex', icon: <FunctionSquare size={18} strokeWidth={1.8} />, title: 'LaTeX (F)' },
 ]
 
 const SHAPE_TOOLS: { id: Tool; icon: React.ReactNode; title: string }[] = [
-  { id: 'line', icon: <Minus size={16} />, title: 'Линия (L)' },
-  { id: 'arrow', icon: <MoveRight size={16} />, title: 'Стрелка (A)' },
-  { id: 'circle', icon: <Circle size={16} />, title: 'Круг (C)' },
-  { id: 'rect', icon: <Square size={16} />, title: 'Прямоугольник (R)' },
-  { id: 'graph', icon: <LineChart size={16} />, title: 'График (G)' },
-  { id: 'image', icon: <ImageIcon size={16} />, title: 'Изображение (I)' },
-  { id: 'annotate', icon: <CheckCircle2 size={16} />, title: 'Пометка (A)' },
+  { id: 'line', icon: <Minus size={18} strokeWidth={1.8} />, title: 'Линия (L)' },
+  { id: 'arrow', icon: <MoveRight size={18} strokeWidth={1.8} />, title: 'Стрелка (A)' },
+  { id: 'circle', icon: <Circle size={18} strokeWidth={1.8} />, title: 'Круг (C)' },
+  { id: 'rect', icon: <Square size={18} strokeWidth={1.8} />, title: 'Прямоугольник (R)' },
+  { id: 'graph', icon: <LineChart size={18} strokeWidth={1.8} />, title: 'График (G)' },
+  { id: 'image', icon: <ImageIcon size={18} strokeWidth={1.8} />, title: 'Изображение (I)' },
+  { id: 'annotate', icon: <CheckCircle2 size={18} strokeWidth={1.8} />, title: 'Пометка (A)' },
 ]
 
 const PEN_COLORS = [
@@ -203,19 +208,19 @@ export const Toolbar = React.memo(function Toolbar({
       ))}
 
       {onAddNotebook && (
-        <button className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors hover:opacity-80" style={{ color: 'var(--text-secondary)' }} onClick={onAddNotebook} title="Тетрадка">📄</button>
+        <button className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-secondary)' }} onClick={onAddNotebook} title="Тетрадка"><BookOpen size={18} strokeWidth={1.8} /></button>
       )}
       {onAddRuler && (
-        <button className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors hover:opacity-80" style={{ color: 'var(--text-secondary)' }} onClick={onAddRuler} title="Линейка">📏</button>
+        <button className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-secondary)' }} onClick={onAddRuler} title="Линейка"><Ruler size={18} strokeWidth={1.8} /></button>
       )}
       {onAddProtractor && (
-        <button className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors hover:opacity-80" style={{ color: 'var(--text-secondary)' }} onClick={onAddProtractor} title="Транспортир">📐</button>
+        <button className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-secondary)' }} onClick={onAddProtractor} title="Транспортир"><Compass size={18} strokeWidth={1.8} /></button>
       )}
       {onAddStickyNote && (
-        <button className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors hover:opacity-80" style={{ color: 'var(--text-secondary)' }} onClick={onAddStickyNote} title="Стикер-заметка">📌</button>
+        <button className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-secondary)' }} onClick={onAddStickyNote} title="Стикер-заметка"><StickyNote size={18} strokeWidth={1.8} /></button>
       )}
       {onAddDesmos && (
-        <button className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors hover:opacity-80" style={{ color: 'var(--text-secondary)' }} onClick={onAddDesmos} title="Desmos">📊</button>
+        <button className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-secondary)' }} onClick={onAddDesmos} title="Desmos"><BarChart3 size={18} strokeWidth={1.8} /></button>
       )}
 
       <Divider />
@@ -429,31 +434,31 @@ export const Toolbar = React.memo(function Toolbar({
       <Divider />
       <div className="flex gap-1">
         <button
-          className="flex h-8 w-8 items-center justify-center rounded transition-colors hover:opacity-80 disabled:opacity-30"
+          className="flex h-8 w-8 items-center justify-center rounded transition-colors hover:bg-[var(--bg-hover)] disabled:opacity-30"
           style={{ color: 'var(--text-secondary)' }}
           disabled={!canUndo}
           onClick={onUndo}
           title="Отменить (Ctrl+Z)"
         >
-          <Undo2 size={16} />
+          <Undo2 size={18} strokeWidth={1.8} />
         </button>
         <button
-          className="flex h-8 w-8 items-center justify-center rounded transition-colors hover:opacity-80 disabled:opacity-30"
+          className="flex h-8 w-8 items-center justify-center rounded transition-colors hover:bg-[var(--bg-hover)] disabled:opacity-30"
           style={{ color: 'var(--text-secondary)' }}
           disabled={!canRedo}
           onClick={onRedo}
           title="Повторить (Ctrl+Y)"
         >
-          <Redo2 size={16} />
+          <Redo2 size={18} strokeWidth={1.8} />
         </button>
       </div>
       <button
-        className="flex h-8 w-10 items-center justify-center rounded transition-colors hover:opacity-80"
+        className="flex h-8 w-10 items-center justify-center rounded transition-colors hover:bg-[var(--bg-hover)]"
         style={{ color: 'var(--text-secondary)' }}
         onClick={onExport}
         title="Экспорт PNG"
       >
-        <Download size={16} />
+        <Download size={18} strokeWidth={1.8} />
       </button>
     </div>
   )
@@ -475,7 +480,7 @@ function ToolBtn({
       className={`flex h-9 w-9 items-center justify-center rounded-lg transition-colors ${
         active
           ? 'bg-blue-100 text-blue-700'
-          : 'hover:opacity-80'
+          : 'hover:bg-[var(--bg-hover)]'
       }`}
       style={active ? undefined : { color: 'var(--text-secondary)' }}
       onClick={onClick}
