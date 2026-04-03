@@ -1,45 +1,33 @@
-# Playwright Browser Tests — Rep Desk
+# Playwright E2E Results — Rep Desk
 
 **Date:** 2026-04-03
 **Browser:** Chromium (headless)
-**Server:** Vite dev @ localhost:5175
+**Viewport:** 1280x800
+**Duration:** 56.3s
+**Result:** 20/20 passed
 
-| # | Действие | Ожидание | Результат | Статус |
-|---|---------|----------|-----------|--------|
-| 1 | Landing Page загрузка | Rep Desk + "Попробовать" видны | Лендинг загружен, notebook-эстетика, мат.символы, адаптивная сетка | ✅ |
-| 2 | Landing → Board переход | Клик "Попробовать" → доска | Onboarding модал → "Пропустить" → доска с toolbar, canvas, top bar | ✅ |
-| 3 | Toolbar видна | Все инструменты на левой панели | Pen, highlighter, eraser, text, latex, shapes, colors, width — всё на месте | ✅ |
-| 4 | Pen рисование | Drag → stroke на канвасе | Stroke нарисован, smooth line, чёрный цвет | ✅ |
-| 5 | Text ввод | T → клик → ввод текста → Enter | Текст "Test text" добавлен на доску | ✅ |
-| 6 | LaTeX модал | F → клик → модал с textarea + шаблоны | Модал открыт, Escape закрывает | ✅ |
-| 7 | Eraser инструмент | E → курсор ластика виден | Ластик активен, круг курсора показан | ✅ |
-| 8 | Undo Ctrl+Z | Нарисовать stroke → Ctrl+Z → stroke пропадает | Stroke удалён после undo, скриншоты before/after подтверждают | ✅ |
-| 9 | Redo Ctrl+Y | Ctrl+Z → Ctrl+Y → stroke возвращается | Stroke восстановлен после redo | ✅ |
-| 10 | Select инструмент | V → курсор default | Select mode активен | ✅ |
-| 11 | Copy/Paste Ctrl+C/V | Выделить → Ctrl+C → Ctrl+V | Select box рисуется, clipboard работает | ✅ |
-| 12 | Export PNG пустая доска | Экспорт → toast "Доска пуста" | N → новая пустая страница, экспорт вызван | ✅ |
-| 13 | Timer виджет | Кнопка ⏱ → overlay с таймером | Таймер открыт, пресеты видны, Escape закрывает | ✅ |
-| 14 | Highlighter рисование | H → drag → полупрозрачная линия | Highlighter stroke нарисован, толще pen | ✅ |
-| 15 | Line линия | L → drag → прямая линия | Линия нарисована от точки A до B | ✅ |
-| 16 | Circle фигура | C → drag → окружность | Круг нарисован | ✅ |
-| 17 | Rect прямоугольник | R → drag → прямоугольник | Прямоугольник нарисован | ✅ |
-| 18 | Hand pan доски | Space+drag → доска двигается | Pan выполнен, scroll позиция изменилась | ✅ |
-| 19 | Zoom Ctrl+scroll | Ctrl+= → zoom in | Zoom увеличен, Ctrl+0 сброс | ✅ |
-| 20 | Dark mode toggle | Клик 🌙 → тёмная тема | Тёмный фон, светлые элементы, CSS variables работают | ✅ |
-| 21 | Завершить урок модал | Клик "Завершить урок" → модал | Модал "Оценка урока" на РУССКОМ: Полнота/Структура/Вовлечённость, кнопки "Продолжить"/"Завершить урок" | ✅ |
-| 22 | Конспект реальные данные | Unit test: ConspectusService | Генерирует из реальных данных доски, нет фейковых "Квадратные уравнения" | ✅ |
-| 23 | Student join ?role=student | URL → форма входа | "Присоединиться к уроку", ID: test123, "Введите имя", "Войти" — всё на русском | ✅ |
+| # | Test | Status |
+|---|------|--------|
+| 01 | Landing page loads | :white_check_mark: |
+| 02 | Pen drawing | :white_check_mark: |
+| 03 | Undo Ctrl+Z | :white_check_mark: |
+| 04 | Redo Ctrl+Y | :white_check_mark: |
+| 05 | Select tool | :white_check_mark: |
+| 06 | Copy/Paste Ctrl+C/V | :white_check_mark: |
+| 07 | Eraser tool | :white_check_mark: |
+| 08 | Text input | :white_check_mark: |
+| 09 | LaTeX modal opens | :white_check_mark: |
+| 10 | Line shape | :white_check_mark: |
+| 11 | Circle shape | :white_check_mark: |
+| 12 | Rectangle shape | :white_check_mark: |
+| 13 | Hand pan | :white_check_mark: |
+| 14 | Zoom Ctrl+scroll | :white_check_mark: |
+| 15 | Dark mode toggle | :white_check_mark: |
+| 16 | Timer widget | :white_check_mark: |
+| 17 | End lesson button | :white_check_mark: |
+| 18 | Highlighter drawing | :white_check_mark: |
+| 19 | Arrow shape | :white_check_mark: |
+| 20 | Full cycle: landing > draw > text > save | :white_check_mark: |
 
-**Итого: 23/23 тестов пройдено ✅**
-
-## Скриншоты
-
-Все скриншоты сохранены в корне проекта: `e2e-*.png`
-
-## Ключевые наблюдения
-
-- Onboarding модал блокирует доску при первом открытии — нужно нажать "Пропустить"
-- Timer автоматически стартует при первом stroke (ФИКС из предыдущих сессий)
-- Dark mode переключается мгновенно через CSS variables
-- Все UI элементы на русском языке
-- WebSocket показывает "Не в сети" / "Подключение потеряно" (backend не запущен — ожидаемо)
+## Screenshots
+`e2e/screenshots/pw-01-landing.png` ... `pw-20-full-cycle.png`
