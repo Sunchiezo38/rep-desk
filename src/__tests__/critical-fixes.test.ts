@@ -108,7 +108,7 @@ describe('Undo/Redo system', () => {
   it('undo/redo for sticker', () => {
     const bs = new BoardState()
     const pid = bs.getPages()[0].id
-    bs.addSticker(pid, { id: 'stk1', type: 'emoji', content: '⭐', x: 0, y: 0, width: 60, height: 60 })
+    bs.addSticker(pid, { id: 'stk1', emoji: '⭐', x: 0, y: 0, size: 60 })
     bs.undo(pid)
     expect(bs.getPage(pid)!.stickers).toHaveLength(0)
     bs.redo(pid)
@@ -118,7 +118,7 @@ describe('Undo/Redo system', () => {
   it('undo/redo for gif', () => {
     const bs = new BoardState()
     const pid = bs.getPages()[0].id
-    bs.addGif(pid, { id: 'gif1', url: 'http://example.com/a.gif', x: 0, y: 0, width: 200, height: 150 })
+    bs.addGif(pid, { id: 'gif1', gifUrl: 'http://example.com/a.gif', x: 0, y: 0, width: 200, height: 150 })
     bs.undo(pid)
     expect(bs.getPage(pid)!.gifs).toHaveLength(0)
     bs.redo(pid)
@@ -352,7 +352,7 @@ describe('Object operations', () => {
   it('addConnector and removeConnector', () => {
     const bs = new BoardState()
     const pid = bs.getPages()[0].id
-    bs.addConnector(pid, { id: 'c1', fromId: 'a', toId: 'b', type: 'arrow' })
+    bs.addConnector(pid, { id: 'c1', fromId: 'a', toId: 'b', color: '#000', width: 1, arrowHead: true })
     expect(bs.getPage(pid)!.connectors).toHaveLength(1)
     bs.removeConnector(pid, 'c1')
     expect(bs.getPage(pid)!.connectors).toHaveLength(0)
@@ -379,7 +379,7 @@ describe('Object operations', () => {
   it('addTable and removeTable', () => {
     const bs = new BoardState()
     const pid = bs.getPages()[0].id
-    bs.addTable(pid, { id: 'tbl1', x: 0, y: 0, rows: 3, cols: 3, cells: [['','',''],['','',''],['','','']], cellWidth: 80, cellHeight: 30 })
+    bs.addTable(pid, { id: 'tbl1', x: 0, y: 0, rows: 3, cols: 3, cells: [['','',''],['','',''],['','','']], width: 240, height: 90, color: '#000' })
     expect(bs.getPage(pid)!.tables).toHaveLength(1)
     bs.removeTable(pid, 'tbl1')
     expect(bs.getPage(pid)!.tables).toHaveLength(0)
@@ -388,7 +388,7 @@ describe('Object operations', () => {
   it('addFlowchartBlock and removeFlowchartBlock', () => {
     const bs = new BoardState()
     const pid = bs.getPages()[0].id
-    bs.addFlowchartBlock(pid, { id: 'fb1', type: 'process', text: 'Start', x: 0, y: 0, width: 120, height: 60 })
+    bs.addFlowchartBlock(pid, { id: 'fb1', blockType: 'process', text: 'Start', x: 0, y: 0, width: 120, height: 60, color: '#3b82f6' })
     expect(bs.getPage(pid)!.flowchartBlocks).toHaveLength(1)
     bs.removeFlowchartBlock(pid, 'fb1')
     expect(bs.getPage(pid)!.flowchartBlocks).toHaveLength(0)
@@ -451,7 +451,7 @@ describe('Serialization', () => {
 describe('ConspectusService', () => {
   it('buildConspectusFromBoard generates from real data', async () => {
     const { generateConspectus } = await import('../services/ConspectusService')
-    const transcript = { text: '', segments: [], durationSeconds: 300 }
+    const transcript = { fullText: '', segments: [] as Array<{ text: string; start: number; end: number }>, language: 'ru', durationSeconds: 300, wordCount: 0 }
     const result = await generateConspectus(transcript, 'Тест', [])
     expect(result.topic).toBe('Тест')
     expect(result.markdown).toContain('Тест')
