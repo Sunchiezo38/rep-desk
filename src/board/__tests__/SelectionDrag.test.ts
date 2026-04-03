@@ -28,7 +28,7 @@ describe('selection and drag logic', () => {
   })
 
   it('deselectAll clears selectedIds', () => {
-    const { boardState, currentPageId } = setup()
+    const { boardState, currentPageId, currentPage } = setup()
     const { result } = renderHook(() =>
       useSelectionManager({ activeTool: 'select', boardState, currentPage, currentPageId }),
     )
@@ -118,7 +118,7 @@ describe('selection and drag logic', () => {
   })
 
   it('finishSelectionBox returns ids and keeps single selectedId in sync', () => {
-    const { boardState, currentPageId, currentPage } = setup()
+    const { boardState, currentPageId } = setup()
     boardState.addText(currentPageId, { id: 't1', text: 'A', x: 10, y: 10, fontSize: 16, color: '#000', fontFamily: 'sans-serif' })
     const { result } = renderHook(() =>
       useSelectionManager({ activeTool: 'select', boardState, currentPage: boardState.getPage(currentPageId), currentPageId }),
