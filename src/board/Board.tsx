@@ -1233,10 +1233,13 @@ export function Board({
             }
             node = node.parent
           }
-          if (hitObject && selectedIds.length > 1 && hitId && selectedIds.includes(hitId)) {
-            // Start group drag
+          if (hitObject && hitId && selectedIds.length > 0 && selectedIds.includes(hitId)) {
+            // Start group drag (works for 1+ selected objects)
             isDraggingSelectedRef.current = true
             dragStartPos.current = { x: pos.x, y: pos.y }
+          } else if (hitObject) {
+            // Clicked on an object not in selection — select it alone
+            if (hitId) { setSelectedId(hitId); setSelectedIds([hitId]) }
           } else if (!hitObject) {
             setSelectedId(null)
             setSelectedIds([])
@@ -1294,20 +1297,28 @@ export function Board({
       onCursorMove?.(pos.x, pos.y)
 
       // Group drag: move all selected objects together
-      if (isDraggingSelectedRef.current && selectedIds.length > 1 && currentPage) {
+      if (isDraggingSelectedRef.current && selectedIds.length > 0 && currentPage) {
         const dx = pos.x - dragStartPos.current.x
         const dy = pos.y - dragStartPos.current.y
         if (dx !== 0 || dy !== 0) {
           for (const id of selectedIds) {
-            for (const s of currentPage.strokes) {
-              if (s.id === id) { for (let i = 0; i < s.points.length; i += 2) { s.points[i] += dx; s.points[i + 1] += dy } }
-            }
-            for (const t of currentPage.texts) if (t.id === id) { t.x += dx; t.y += dy }
-            for (const l of currentPage.latexObjects) if (l.id === id) { l.x += dx; l.y += dy }
-            for (const a of currentPage.annotations) if (a.id === id) { a.x += dx; a.y += dy }
-            for (const sh of currentPage.shapes) if (sh.id === id) { boardState.updateShapePosition(currentPageId, id, dx, dy) }
-            for (const img of currentPage.images) if (img.id === id) { img.x += dx; img.y += dy }
-            for (const sn of currentPage.stickyNotes ?? []) if (sn.id === id) { sn.x += dx; sn.y += dy }
+            const stroke = currentPage.strokes.find(s => s.id === id)
+            if (stroke) { for (let i = 0; i < stroke.points.length; i += 2) { stroke.points[i] += dx; stroke.points[i + 1] += dy } }
+            const text = currentPage.texts.find(t => t.id === id)
+            if (text) { text.x += dx; text.y += dy }
+            const latex = currentPage.latexObjects.find(l => l.id === id)
+            if (latex) { latex.x += dx; latex.y += dy }
+            const ann = currentPage.annotations.find(a => a.id === id)
+            if (ann) { ann.x += dx; ann.y += dy }
+            if (currentPage.shapes.some(s => s.id === id)) { boardState.updateShapePosition(currentPageId, id, dx, dy) }
+            const img = currentPage.images.find(i => i.id === id)
+            if (img) { img.x += dx; img.y += dy }
+            const sn = (currentPage.stickyNotes ?? []).find(s => s.id === id)
+            if (sn) { sn.x += dx; sn.y += dy }
+            const stk = (currentPage.stickers ?? []).find(s => s.id === id)
+            if (stk) { stk.x += dx; stk.y += dy }
+            const gif = (currentPage.gifs ?? []).find(g => g.id === id)
+            if (gif) { gif.x += dx; gif.y += dy }
           }
           dragStartPos.current = { x: pos.x, y: pos.y }
           bump()
