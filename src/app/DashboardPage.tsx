@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { BookOpen } from 'lucide-react'
 import type { LessonManager, Lesson } from './LessonManager'
 import { loadMetrics } from '../board/analytics/LessonAnalytics'
@@ -189,6 +189,11 @@ function LessonCard({
 
 function ParentReportModal({ lesson, onClose }: { lesson: Lesson; onClose: () => void }) {
   const [copied, setCopied] = useState(false)
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', h)
+    return () => window.removeEventListener('keydown', h)
+  }, [onClose])
   const metrics = loadMetrics(lesson.id)
   const date = lesson.createdAt.toLocaleDateString('ru-RU')
   const topic = lesson.title || 'Урок'
