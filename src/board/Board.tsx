@@ -614,20 +614,29 @@ export function Board({
   const [selBox, setSelBox] = useState<{ x: number; y: number; w: number; h: number } | null>(null)
   const [snapGuides, setSnapGuides] = useState<Array<{ x1: number; y1: number; x2: number; y2: number }>>([])
 
+  // ── Shared relative pointer helper (used by eraser + getPos) ──
+  const getRelPos = useCallback(
+    (e: Konva.KonvaEventObject<PointerEvent | MouseEvent>) => {
+      const stage = e.target.getStage()
+      return stage?.getRelativePointerPosition() ?? null
+    },
+    [],
+  )
+
   // ── Pointer position: logical coords (clamped to board bounds, snap if Ctrl) ──
   const getPos = useCallback(
     (e: Konva.KonvaEventObject<PointerEvent>) => {
-      const raw = e.target.getStage()?.getPointerPosition()
-      if (!raw) return null
-      let x = Math.max(0, Math.min(width, raw.x / scale))
-      let y = Math.max(0, Math.min(height, raw.y / scale))
+      const rel = getRelPos(e)
+      if (!rel) return null
+      let x = Math.max(0, Math.min(width, rel.x))
+      let y = Math.max(0, Math.min(height, rel.y))
       if (e.evt.ctrlKey || e.evt.metaKey) {
         x = Math.round(x / 20) * 20
         y = Math.round(y / 20) * 20
       }
       return { x, y }
     },
-    [scale, width, height],
+    [getRelPos, width, height],
   )
 
   const currentPage = boardState.getPage(currentPageId)
@@ -667,6 +676,7 @@ export function Board({
   const penPoints = useRef<number[]>([])
   const penColor = useRef(activeColor)
   const penWidth = useRef(activeWidth)
+  const penIsHighlighter = useRef(false)
 
   // ── Shape refs ──
   const isDrawingShape = useRef(false)
@@ -711,10 +721,23 @@ export function Board({
       .forEach(ta => ta.remove())
   }, [currentPageId])
 
-  // Clear selection on tool switch
+  // ── Drag-selected guard ──
+  const isDraggingSelectedRef = useRef(false)
+
+  // Cancel all in-progress gestures on tool switch
   useEffect(() => {
-    if (activeTool !== 'select') setSelectedId(null)
+    if (activeTool !== 'select') {
+      setSelectedId(null)
+      isSelecting.current = false
+      setSelBox(null)
+    }
     if (activeTool !== 'eraser') setEraserPos(null)
+    // Abort mid-stroke / mid-shape without committing
+    isDrawing.current = false
+    penPoints.current = []
+    isDrawingShape.current = false
+    isErasing.current = false
+    isDraggingSelectedRef.current = false
   }, [activeTool])
 
   // ── Grid renderer (viewport-culled) ──
@@ -916,33 +939,43 @@ export function Board({
     [boardState, currentPageId, bump, scale],
   )
 
-  // ── Erase stroke at position ──
+  // ── Erase in radius (multi-point hit test matching eraserSize) ──
   const eraseAtPos = useCallback(
     (e: Konva.KonvaEventObject<PointerEvent>) => {
-      const raw = e.target.getStage()?.getPointerPosition()
-      if (!raw) return
-      setEraserPos({ x: raw.x / scale, y: raw.y / scale })
       const stage = e.target.getStage()
       if (!stage) return
-      const hit = stage.getIntersection(raw)
-      if (hit) {
-        const name = hit.name()
-        if (name?.startsWith('stroke-')) {
-          boardState.removeStroke(currentPageId, name.slice(7))
-          bump()
-        } else if (name?.startsWith('text-')) {
-          boardState.removeText(currentPageId, name.slice(5))
-          bump()
-        } else if (name?.startsWith('ann-')) {
-          boardState.removeAnnotation(currentPageId, name.slice(4))
-          bump()
-        } else if (name?.startsWith('stk-')) {
-          boardState.removeSticker(currentPageId, name.slice(4))
-          bump()
+      const rel = getRelPos(e)
+      if (!rel) return
+      setEraserPos({ x: rel.x, y: rel.y })
+      const r = eraserSize / 2
+      const screenPoints = [
+        { x: rel.x * scale, y: rel.y * scale },
+        { x: (rel.x - r) * scale, y: rel.y * scale },
+        { x: (rel.x + r) * scale, y: rel.y * scale },
+        { x: rel.x * scale, y: (rel.y - r) * scale },
+        { x: rel.x * scale, y: (rel.y + r) * scale },
+      ]
+      const toRemove = new Set<string>()
+      for (const p of screenPoints) {
+        const hit = stage.getIntersection(p)
+        if (hit) {
+          const name = hit.name()
+          if (name?.startsWith('stroke-') || name?.startsWith('text-') || name?.startsWith('ann-') || name?.startsWith('stk-')) {
+            toRemove.add(name)
+          }
         }
       }
+      if (toRemove.size > 0) {
+        for (const name of toRemove) {
+          if (name.startsWith('stroke-')) boardState.removeStroke(currentPageId, name.slice(7))
+          else if (name.startsWith('text-')) boardState.removeText(currentPageId, name.slice(5))
+          else if (name.startsWith('ann-')) boardState.removeAnnotation(currentPageId, name.slice(4))
+          else if (name.startsWith('stk-')) boardState.removeSticker(currentPageId, name.slice(4))
+        }
+        bump()
+      }
     },
-    [boardState, currentPageId, bump],
+    [getRelPos, boardState, currentPageId, bump, scale, eraserSize],
   )
 
   // ── Finish pen stroke ──
@@ -958,7 +991,7 @@ export function Board({
         points: simplified,
         color: penColor.current,
         width: penWidth.current,
-        isHighlighter: activeTool === 'highlighter' || undefined,
+        isHighlighter: penIsHighlighter.current || undefined,
       }
       boardState.addStroke(currentPageId, stroke)
       onBoardEvent?.('add_stroke', stroke)
@@ -1034,8 +1067,48 @@ export function Board({
     return () => window.removeEventListener('pointerup', handleUp)
   }, [finishPenStroke, finishShape])
 
-  // ── Clipboard for copy/paste ──
-  const clipboard = useRef<{ strokes: typeof strokes; texts: typeof texts; latexObjects: typeof latexObjects; annotations: typeof annotations } | null>(null)
+  // ── Clipboard for copy/paste (universal: all object types, deep-cloned) ──
+  type ClipboardItem = { type: string; data: Record<string, unknown> }
+  const clipboardRef = useRef<ClipboardItem[]>([])
+
+  const collectSelectedObjects = useCallback((ids: string[]): ClipboardItem[] => {
+    const page = boardState.getPage(currentPageId)
+    if (!page) return []
+    return ids.map(id => {
+      for (const s of page.strokes) if (s.id === id) return { type: 'stroke', data: JSON.parse(JSON.stringify(s)) }
+      for (const t of page.texts) if (t.id === id) return { type: 'text', data: JSON.parse(JSON.stringify(t)) }
+      for (const l of page.latexObjects) if (l.id === id) return { type: 'latex', data: JSON.parse(JSON.stringify(l)) }
+      for (const sh of page.shapes) if (sh.id === id) return { type: 'shape', data: JSON.parse(JSON.stringify(sh)) }
+      for (const img of page.images ?? []) if (img.id === id) return { type: 'image', data: JSON.parse(JSON.stringify(img)) }
+      for (const g of page.gifs ?? []) if (g.id === id) return { type: 'gif', data: JSON.parse(JSON.stringify(g)) }
+      for (const st of page.stickers ?? []) if (st.id === id) return { type: 'sticker', data: JSON.parse(JSON.stringify(st)) }
+      for (const a of page.annotations ?? []) if (a.id === id) return { type: 'annotation', data: JSON.parse(JSON.stringify(a)) }
+      for (const sn of page.stickyNotes ?? []) if (sn.id === id) return { type: 'stickyNote', data: JSON.parse(JSON.stringify(sn)) }
+      return null
+    }).filter((x): x is ClipboardItem => x !== null)
+  }, [boardState, currentPageId])
+
+  const pasteClipboardItems = useCallback((items: ClipboardItem[]) => {
+    for (const item of items) {
+      const newId = crypto.randomUUID()
+      const data: Record<string, unknown> = { ...item.data, id: newId }
+      if (data.x != null) data.x = (data.x as number) + 20
+      if (data.y != null) data.y = (data.y as number) + 20
+      if (Array.isArray(data.points)) data.points = (data.points as number[]).map(p => (p as number) + 20)
+      switch (item.type) {
+        case 'stroke': boardState.addStroke(currentPageId, data as never); break
+        case 'text': boardState.addText(currentPageId, data as never); break
+        case 'latex': boardState.addLatex(currentPageId, data as never); break
+        case 'shape': boardState.addShape(currentPageId, data as never); break
+        case 'image': boardState.addImage(currentPageId, data as never); break
+        case 'gif': boardState.addGif(currentPageId, data as never); break
+        case 'sticker': boardState.addSticker(currentPageId, data as never); break
+        case 'annotation': boardState.addAnnotation(currentPageId, data as never); break
+        case 'stickyNote': boardState.addStickyNote(currentPageId, data as never); break
+      }
+    }
+    bump()
+  }, [boardState, currentPageId, bump])
 
   // ── Delete / Escape for selected objects ──
   useEffect(() => {
@@ -1057,44 +1130,22 @@ export function Board({
       // Copy
       if ((e.ctrlKey || e.metaKey) && e.key === 'c' && (selectedId || selectedIds.length > 0)) {
         e.preventDefault()
-        const page = boardState.getPage(currentPageId)
-        if (!page) return
         const ids = selectedIds.length > 0 ? selectedIds : [selectedId!]
-        clipboard.current = {
-          strokes: page.strokes.filter(s => ids.includes(s.id)),
-          texts: page.texts.filter(t => ids.includes(t.id)),
-          latexObjects: page.latexObjects.filter(o => ids.includes(o.id)),
-          annotations: page.annotations.filter(a => ids.includes(a.id)),
-        }
+        clipboardRef.current = collectSelectedObjects(ids)
         return
       }
       // Paste
-      if ((e.ctrlKey || e.metaKey) && e.key === 'v' && clipboard.current) {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'v' && clipboardRef.current.length > 0) {
         e.preventDefault()
-        const page = boardState.getPage(currentPageId)
-        if (!page) return
-        const cb = clipboard.current
-        for (const s of cb.strokes) {
-          boardState.addStroke(currentPageId, { ...s, id: crypto.randomUUID(), points: s.points.map((p, i) => p + (i % 2 === 0 ? 20 : 20)) })
-        }
-        for (const t of cb.texts) boardState.addText(currentPageId, { ...t, id: crypto.randomUUID(), x: t.x + 20, y: t.y + 20 })
-        for (const o of cb.latexObjects) boardState.addLatex(currentPageId, { ...o, id: crypto.randomUUID(), x: o.x + 20, y: o.y + 20 })
-        for (const a of cb.annotations) boardState.addAnnotation(currentPageId, { ...a, id: crypto.randomUUID(), x: a.x + 20, y: a.y + 20 })
-        bump()
+        pasteClipboardItems(clipboardRef.current)
         return
       }
       // Duplicate
       if ((e.ctrlKey || e.metaKey) && e.key === 'd' && (selectedId || selectedIds.length > 0)) {
         e.preventDefault()
-        const page = boardState.getPage(currentPageId)
-        if (!page) return
         const ids = selectedIds.length > 0 ? selectedIds : [selectedId!]
-        for (const s of page.strokes.filter(s => ids.includes(s.id))) {
-          boardState.addStroke(currentPageId, { ...s, id: crypto.randomUUID(), points: s.points.map((p, i) => p + (i % 2 === 0 ? 20 : 20)) })
-        }
-        for (const t of page.texts.filter(t => ids.includes(t.id))) boardState.addText(currentPageId, { ...t, id: crypto.randomUUID(), x: t.x + 20, y: t.y + 20 })
-        for (const o of page.latexObjects.filter(o => ids.includes(o.id))) boardState.addLatex(currentPageId, { ...o, id: crypto.randomUUID(), x: o.x + 20, y: o.y + 20 })
-        bump()
+        const items = collectSelectedObjects(ids)
+        pasteClipboardItems(items)
         return
       }
       // Multi-delete
@@ -1139,7 +1190,7 @@ export function Board({
     }
     window.addEventListener('keydown', handleKey)
     return () => window.removeEventListener('keydown', handleKey)
-  }, [selectedId, selectedIds, boardState, currentPageId, bump])
+  }, [selectedId, selectedIds, boardState, currentPageId, bump, collectSelectedObjects, pasteClipboardItems])
 
   // ── Stage pointer handlers (pen, eraser, shapes — NOT text/latex) ──
   const handlePointerDown = useCallback(
@@ -1148,10 +1199,30 @@ export function Board({
       const pos = getPos(e)
       if (!pos) return
 
+      // Non-select tools: skip selection logic entirely
+      if (activeTool !== 'select') {
+        isDraggingSelectedRef.current = false
+      }
+
       switch (activeTool) {
         case 'select': {
-          const targetName = e.target?.name?.() ?? ''
-          if (targetName === 'background' || targetName === '') {
+          // Walk up from the clicked target to check if it's an interactive object
+          let node: Konva.Node | null = e.target
+          let hitObject = false
+          while (node && node !== e.target.getStage()) {
+            const n = node.name?.() ?? ''
+            if (n && n !== 'background') {
+              hitObject = true
+              break
+            }
+            // Check if parent Group is draggable (shapes, images, etc.)
+            if (node.draggable?.()) {
+              hitObject = true
+              break
+            }
+            node = node.parent
+          }
+          if (!hitObject) {
             setSelectedId(null)
             setSelectedIds([])
             // Start selection box
@@ -1166,6 +1237,7 @@ export function Board({
           isDrawing.current = true
           penColor.current = activeColor
           penWidth.current = activeTool === 'highlighter' ? activeWidth * 4 : activeWidth
+          penIsHighlighter.current = activeTool === 'highlighter'
           penPoints.current = [pos.x, pos.y]
           bump()
           break
@@ -1195,8 +1267,8 @@ export function Board({
     (e: Konva.KonvaEventObject<PointerEvent>) => {
       // Update eraser cursor position
       if (activeTool === 'eraser') {
-        const raw = e.target.getStage()?.getPointerPosition()
-        if (raw) setEraserPos({ x: raw.x / scale, y: raw.y / scale })
+        const rel = getRelPos(e)
+        if (rel) setEraserPos({ x: rel.x, y: rel.y })
       }
       if (isErasing.current) {
         eraseAtPos(e)
@@ -1245,7 +1317,7 @@ export function Board({
         bump()
       }
     },
-    [bump, getPos, eraseAtPos],
+    [activeTool, bump, getPos, getRelPos, eraseAtPos],
   )
 
   const handlePointerUp = useCallback(() => {
@@ -1375,6 +1447,12 @@ export function Board({
           scaleX={scale}
           scaleY={scale}
           style={{ cursor }}
+          onMouseMove={(e) => {
+            if (activeTool === 'eraser') {
+              const rel = getRelPos(e as Konva.KonvaEventObject<PointerEvent | MouseEvent>)
+              if (rel) setEraserPos({ x: rel.x, y: rel.y })
+            }
+          }}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
@@ -1841,6 +1919,42 @@ export function Board({
                 fill="rgba(59,130,246,0.05)" listening={false}
               />
             )}
+
+            {/* Selected objects bounding box + corner handles */}
+            {selectedIds.length > 0 && currentPage && (() => {
+              let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity
+              const expand = (x: number, y: number, w = 0, h = 0) => {
+                minX = Math.min(minX, x); minY = Math.min(minY, y)
+                maxX = Math.max(maxX, x + w); maxY = Math.max(maxY, y + h)
+              }
+              for (const id of selectedIds) {
+                for (const s of currentPage.strokes) if (s.id === id) { for (let i = 0; i < s.points.length; i += 2) expand(s.points[i], s.points[i + 1]) }
+                for (const t of currentPage.texts) if (t.id === id) expand(t.x, t.y, 100, 30)
+                for (const l of currentPage.latexObjects) if (l.id === id) expand(l.x, l.y, 80, 30)
+                for (const a of currentPage.annotations) if (a.id === id) expand(a.x, a.y, 30, 30)
+                for (const sh of currentPage.shapes) if (sh.id === id) {
+                  const p = sh.params as unknown as Record<string, number>
+                  if ('x1' in p && 'y1' in p && 'x2' in p && 'y2' in p) {
+                    expand(Math.min(p.x1, p.x2), Math.min(p.y1, p.y2), Math.abs(p.x2 - p.x1), Math.abs(p.y2 - p.y1))
+                  } else if ('cx' in p && 'cy' in p && 'radius' in p) {
+                    expand(p.cx - p.radius, p.cy - p.radius, p.radius * 2, p.radius * 2)
+                  }
+                }
+                for (const img of currentPage.images) if (img.id === id) expand(img.x, img.y, img.width, img.height)
+                for (const sn of currentPage.stickyNotes ?? []) if (sn.id === id) expand(sn.x, sn.y, 180, 120)
+              }
+              if (minX === Infinity) return null
+              const pad = 4
+              const bx = minX - pad, by = minY - pad, bw = maxX - minX + pad * 2, bh = maxY - minY + pad * 2
+              return (
+                <Group listening={false}>
+                  <Rect x={bx} y={by} width={bw} height={bh} stroke="#3b82f6" strokeWidth={1.5} dash={[6, 3]} fill="transparent" />
+                  {([[0, 0], [1, 0], [0, 1], [1, 1]] as const).map(([cx, cy], i) => (
+                    <Circle key={i} x={bx + cx * bw} y={by + cy * bh} radius={5} fill="white" stroke="#3b82f6" strokeWidth={1.5} />
+                  ))}
+                </Group>
+              )
+            })()}
 
             {/* Eraser cursor */}
             {activeTool === 'eraser' && eraserPos && (

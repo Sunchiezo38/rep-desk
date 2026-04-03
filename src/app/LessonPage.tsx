@@ -113,7 +113,8 @@ export function LessonPage({
   const [dueCards, setDueCards] = useState(() => getDueCardCount())
   const [homeworkSubmissions, setHomeworkSubmissions] = useState<HomeworkSubmission[]>([])
   const [wsStatus, setWsStatus] = useState<WSStatus>('disconnected')
-  // ── Lesson timer (persists across refresh) ──
+  // ── Lesson timer (starts on Play or first stroke, persists across refresh) ──
+  const [timerStarted, setTimerStarted] = useState(() => !!localStorage.getItem(`timer_${lessonId}`))
   const [recSeconds, setRecSeconds] = useState(() => {
     const saved = localStorage.getItem(`timer_${lessonId}`)
     if (saved) return Math.floor((Date.now() - Number(saved)) / 1000)
@@ -121,14 +122,16 @@ export function LessonPage({
   })
   const [timerPaused, setTimerPaused] = useState(false)
   const [countdown, setCountdown] = useState<number | null>(null)
+  const startLessonTimer = useCallback(() => {
+    if (localStorage.getItem(`timer_${lessonId}`)) return
+    localStorage.setItem(`timer_${lessonId}`, String(Date.now()))
+    setTimerStarted(true)
+  }, [lessonId])
   useEffect(() => {
-    if (readOnly || timerPaused) return
-    if (!localStorage.getItem(`timer_${lessonId}`)) {
-      localStorage.setItem(`timer_${lessonId}`, String(Date.now()))
-    }
+    if (readOnly || timerPaused || !timerStarted) return
     const id = setInterval(() => setRecSeconds(s => s + 1), 1000)
     return () => clearInterval(id)
-  }, [readOnly, lessonId, timerPaused])
+  }, [readOnly, lessonId, timerPaused, timerStarted])
 
   // Countdown timer
   useEffect(() => {
@@ -342,6 +345,9 @@ export function LessonPage({
   currentPageIdRef.current = currentPageId
 
   const handleBoardEvent = useCallback((eventType: string, payload: unknown) => {
+    // Auto-start lesson timer on first board action (stroke, text, shape, etc.)
+    startLessonTimer()
+
     const ws = wsRef.current
     if (!ws) return
     const pages = boardState.getPages()
@@ -361,7 +367,7 @@ export function LessonPage({
       return [...prev, entry]
     })
     setHistoryIndex(prev => prev + 1)
-  }, [boardState])
+  }, [boardState, startLessonTimer])
 
   // ── Cursor move (throttled 50ms) ──
   const lastCursorSent = useRef(0)
@@ -463,7 +469,7 @@ export function LessonPage({
     }
   }, [])
 
-  // ── Pan ──
+  // ── Pan (only for hand tool, space+drag, or middle-click — NEVER for select) ──
   const handleContainerPointerDown = useCallback(
     (e: React.PointerEvent) => {
       if (e.button === 1 || (e.button === 0 && isSpaceHeld) || (e.button === 0 && activeTool === 'hand')) {
@@ -478,7 +484,7 @@ export function LessonPage({
         scrollContainerRef.current?.setPointerCapture(e.pointerId)
       }
     },
-    [isSpaceHeld],
+    [isSpaceHeld, activeTool],
   )
   const handleContainerPointerMove = useCallback((e: React.PointerEvent) => {
     if (!isPanning.current) return
@@ -706,8 +712,18 @@ export function LessonPage({
                 </button>
               )}
               <div className="flex items-center gap-1">
-                <span className={`text-xs tabular-nums ${timerPaused ? 'animate-pulse text-amber-500' : ''}`} style={{ color: timerPaused ? undefined : 'var(--text-muted)' }}>{timerStr}</span>
-                <button className="text-[10px] px-1 rounded hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-muted)' }} onClick={() => setTimerPaused(p => !p)} title={timerPaused ? 'Продолжить' : 'Пауза'}>{timerPaused ? '▶' : '⏸'}</button>
+                {!timerStarted ? (
+                  <>
+                    <span className="text-xs" style={{ color: 'var(--text-muted)' }}>🕐</span>
+                    <span className="text-xs tabular-nums" style={{ color: 'var(--text-muted)' }}>00:00</span>
+                    <button className="text-[10px] px-1 rounded hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-muted)' }} onClick={startLessonTimer} title="Старт таймера">▶</button>
+                  </>
+                ) : (
+                  <>
+                    <span className={`text-xs tabular-nums ${timerPaused ? 'animate-pulse text-amber-500' : ''}`} style={{ color: timerPaused ? undefined : 'var(--text-muted)' }}>{timerStr}</span>
+                    <button className="text-[10px] px-1 rounded hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-muted)' }} onClick={() => setTimerPaused(p => !p)} title={timerPaused ? 'Продолжить' : 'Пауза'}>{timerPaused ? '▶' : '⏸'}</button>
+                  </>
+                )}
                 <button className="text-[10px] px-1 rounded hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-muted)' }} onClick={() => {
                   const min = prompt('Минут на задачу:', '5')
                   if (min) setCountdown(parseInt(min) * 60)
@@ -860,7 +876,8 @@ export function LessonPage({
         />
       </div>
 
-      <div className="fixed bottom-0 left-14 right-0 z-50">
+      {/* PagePanel hidden — pages will move inside NotebookObject */}
+      {false && <div className="fixed bottom-0 left-14 right-0 z-50">
         <PagePanel
           pages={pages}
           currentPageId={currentPageId}
@@ -891,11 +908,11 @@ export function LessonPage({
             bump()
           }}
         />
-      </div>
+      </div>}
 
       <div
         ref={scrollContainerRef}
-        className={`absolute bottom-[72px] left-14 right-0 ${readOnly ? 'top-[72px]' : 'top-10'} overflow-auto`}
+        className={`absolute bottom-0 left-14 right-0 ${readOnly ? 'top-[72px]' : 'top-10'} overflow-auto`}
         style={{ background: 'var(--bg-secondary)', cursor: 'default' }}
         onScroll={e => {
           const c = e.currentTarget
