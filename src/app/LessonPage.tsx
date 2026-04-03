@@ -112,6 +112,7 @@ export function LessonPage({
   const [dueCards, setDueCards] = useState(() => getDueCardCount())
   const [homeworkSubmissions, setHomeworkSubmissions] = useState<HomeworkSubmission[]>([])
   const [wsStatus, setWsStatus] = useState<WSStatus>('disconnected')
+  const prevWsStatus = useRef<WSStatus>('disconnected')
   // ── Lesson timer (starts on Play or first stroke, persists across refresh) ──
   const [timerStarted, setTimerStarted] = useState(() => !!localStorage.getItem(`timer_${lessonId}`))
   const [recSeconds, setRecSeconds] = useState(() => {
@@ -331,11 +332,11 @@ export function LessonPage({
         }
       },
       (status) => {
-        const prev = wsRef.current ? wsStatus : 'disconnected'
         setWsStatus(status)
-        if (status === 'connected' && prev !== 'connected') {
+        if (status === 'connected' && prevWsStatus.current !== 'connected') {
           showToast('Подключено', 'success')
         }
+        prevWsStatus.current = status
       },
     )
     ws.connect()
