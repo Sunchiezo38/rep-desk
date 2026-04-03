@@ -209,13 +209,13 @@ function LessonCard({
 
       {/* Parent Report Modal */}
       {showReport && (
-        <ParentReportModal lesson={lesson} onClose={() => setShowReport(false)} />
+        <ParentReportModal lesson={lesson} studentName={studentName} onClose={() => setShowReport(false)} />
       )}
     </>
   )
 }
 
-function ParentReportModal({ lesson, onClose }: { lesson: Lesson; onClose: () => void }) {
+function ParentReportModal({ lesson, studentName, onClose }: { lesson: Lesson; studentName?: string; onClose: () => void }) {
   const [copied, setCopied] = useState(false)
   useEffect(() => {
     const h = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
@@ -228,7 +228,7 @@ function ParentReportModal({ lesson, onClose }: { lesson: Lesson; onClose: () =>
   const duration = metrics?.duration_minutes ?? ''
   const formulaCount = metrics?.total_formulas ?? 0
 
-  const reportText = `📚 Отчёт о занятии\n\n📅 Дата: ${date}\n📝 Тема: ${topic}\n⏱ Длительность: ${duration} мин\n📐 Формул изучено: ${formulaCount}\n\nС уважением, преподаватель`
+  const reportText = `📚 Отчёт о занятии\n\n${studentName ? `👤 Ученик: ${studentName}\n` : ''}📅 Дата: ${date}\n📝 Тема: ${topic}\n⏱ Длительность: ${duration} мин\n📐 Формул изучено: ${formulaCount}\n\nС уважением, преподаватель`
 
   const handleCopy = () => {
     navigator.clipboard.writeText(reportText)
