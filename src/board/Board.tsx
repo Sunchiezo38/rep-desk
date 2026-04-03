@@ -1924,7 +1924,7 @@ export function Board({
                           const input = document.createElement('input')
                           input.type = 'text'
                           input.value = c.label || ''
-                          input.placeholder = 'Label...'
+                          input.placeholder = 'Подпись...'
                           input.style.cssText = `position:absolute;left:${midX * scale - 40}px;top:${midY * scale - 14}px;width:80px;font-size:12px;padding:2px 4px;border:2px solid #3b82f6;border-radius:4px;z-index:20;background:var(--bg-input,#fff);text-align:center;`
                           container.appendChild(input)
                           requestAnimationFrame(() => { input.focus(); input.select() })
@@ -1942,7 +1942,7 @@ export function Board({
                           const input = document.createElement('input')
                           input.type = 'text'
                           input.value = c.label || ''
-                          input.placeholder = 'Label...'
+                          input.placeholder = 'Подпись...'
                           input.style.cssText = `position:absolute;left:${midX * scale - 40}px;top:${midY * scale - 14}px;width:80px;font-size:12px;padding:2px 4px;border:2px solid #3b82f6;border-radius:4px;z-index:20;background:var(--bg-input,#fff);text-align:center;`
                           container.appendChild(input)
                           requestAnimationFrame(() => { input.focus(); input.select() })

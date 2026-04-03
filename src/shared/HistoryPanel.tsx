@@ -19,6 +19,15 @@ const TYPE_COLORS: Record<string, string> = {
   other: '#94a3b8',
 }
 
+const TYPE_LABELS: Record<string, string> = {
+  stroke: 'штрих',
+  text: 'текст',
+  latex: 'формула',
+  shape: 'фигура',
+  image: 'изобр.',
+  annotation: 'пометка',
+}
+
 function getTypeColor(type: string): string {
   for (const [key, color] of Object.entries(TYPE_COLORS)) {
     if (type.includes(key)) return color
@@ -42,7 +51,7 @@ export function HistoryPanel({
   if (entries.length === 0) {
     return (
       <div className="flex h-full items-center justify-center p-4" style={{ color: 'var(--text-muted)' }}>
-        <span className="text-sm">No history yet</span>
+        <span className="text-sm">Пока нет действий</span>
       </div>
     )
   }
@@ -52,7 +61,7 @@ export function HistoryPanel({
       {/* Header */}
       <div className="flex items-center justify-between px-3 py-1" style={{ borderBottom: '1px solid var(--border)' }}>
         <span className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
-          History ({entries.length} actions)
+          История ({entries.length} действий)
         </span>
         <button className="text-xs" style={{ color: 'var(--text-muted)' }} onClick={onClose}>✕</button>
       </div>
@@ -111,10 +120,10 @@ export function HistoryPanel({
 
       {/* Legend */}
       <div className="flex gap-3 px-3 pb-1">
-        {Object.entries(TYPE_COLORS).slice(0, 6).map(([type, color]) => (
+        {Object.entries(TYPE_LABELS).map(([type, label]) => (
           <span key={type} className="flex items-center gap-1 text-[10px]" style={{ color: 'var(--text-muted)' }}>
-            <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: color }} />
-            {type}
+            <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: TYPE_COLORS[type] }} />
+            {label}
           </span>
         ))}
       </div>

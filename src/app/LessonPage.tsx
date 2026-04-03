@@ -990,9 +990,9 @@ export function LessonPage({
 
       {/* Zoom controls */}
       <div className="fixed bottom-[80px] right-3 z-50 flex items-center gap-1 rounded-lg border px-1 py-0.5 shadow-sm" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
-        <button className="flex h-7 w-7 items-center justify-center rounded transition-colors" style={{ color: 'var(--text-muted)' }} onClick={() => setZoomLevel(z => Math.max(25, z - 10))} title="Zoom out">-</button>
-        <button className="px-1 text-xs transition-colors" style={{ color: 'var(--text-muted)' }} onClick={() => setZoomLevel(100)} title="Reset zoom">{zoomLevel}%</button>
-        <button className="flex h-7 w-7 items-center justify-center rounded transition-colors" style={{ color: 'var(--text-muted)' }} onClick={() => setZoomLevel(z => Math.min(200, z + 10))} title="Zoom in">+</button>
+        <button className="flex h-7 w-7 items-center justify-center rounded transition-colors" style={{ color: 'var(--text-muted)' }} onClick={() => setZoomLevel(z => Math.max(25, z - 10))} title="Уменьшить">-</button>
+        <button className="px-1 text-xs transition-colors" style={{ color: 'var(--text-muted)' }} onClick={() => setZoomLevel(100)} title="Сбросить масштаб">{zoomLevel}%</button>
+        <button className="flex h-7 w-7 items-center justify-center rounded transition-colors" style={{ color: 'var(--text-muted)' }} onClick={() => setZoomLevel(z => Math.min(200, z + 10))} title="Увеличить">+</button>
         <button className="px-1 text-xs transition-colors" style={{ color: 'var(--text-muted)' }} onClick={() => {
           const c = scrollContainerRef.current
           if (!c) return
@@ -1030,7 +1030,7 @@ export function LessonPage({
             c.scrollLeft = (minX - pad) * s
             c.scrollTop = (minY - pad) * s
           })
-        }} title="Вписать содержимое">Fit</button>
+        }} title="Вписать содержимое">Вписать</button>
         <button className={`px-1 text-xs ${showMinimap ? 'text-blue-500' : ''}`} style={{ color: showMinimap ? undefined : 'var(--text-muted)' }} onClick={() => setShowMinimap(m => !m)} title="Миникарта">▪</button>
       </div>
 
