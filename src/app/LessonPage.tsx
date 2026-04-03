@@ -136,6 +136,7 @@ export function LessonPage({
   const [showReferenceModal, setShowReferenceModal] = useState(false)
   const [showProblemsModal, setShowProblemsModal] = useState(false)
   const [showHomeworkModal, setShowHomeworkModal] = useState(false)
+  const [showAiMenu, setShowAiMenu] = useState(false)
   const [showMultTable, setShowMultTable] = useState(false)
   const [multHighlight, setMultHighlight] = useState<{r: number; c: number} | null>(null)
   const [showCoordAxes, setShowCoordAxes] = useState(false)
@@ -974,6 +975,19 @@ export function LessonPage({
               <button className={`rounded px-2 py-1 text-xs ${showVersions ? 'bg-blue-100 text-blue-700' : ''} hover:bg-[var(--bg-hover)]`} style={{ color: showVersions ? undefined : 'var(--text-secondary)' }} onClick={() => setShowVersions(v => !v)} title="Версии доски">📸</button>
               <button className="rounded px-2 py-1 text-xs hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-secondary)' }} onClick={() => setShowFractionModal(true)} title="Визуализация дроби">&#189;</button>
               <button className={`rounded px-2 py-1 text-xs ${showMultTable ? 'bg-blue-100 text-blue-700' : ''} hover:bg-[var(--bg-hover)]`} style={{ color: showMultTable ? undefined : 'var(--text-secondary)' }} onClick={() => setShowMultTable(m => !m)} title="Таблица умножения">&#215;&#8801;</button>
+              <div className="relative">
+                <button className={`rounded px-2 py-1 text-xs ${showAiMenu ? 'bg-purple-100 text-purple-700' : ''} hover:bg-[var(--bg-hover)]`} style={{ color: showAiMenu ? undefined : 'var(--text-secondary)' }} onClick={() => setShowAiMenu(m => !m)} title="AI инструменты">🧠</button>
+                {showAiMenu && (
+                  <div className="absolute right-0 top-full mt-1 z-[200] w-52 rounded-lg border shadow-lg py-1" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+                    <button className="flex w-full items-center gap-2 px-3 py-2 text-xs hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-primary)' }} onClick={() => { setShowSolverModal(true); setShowAiMenu(false) }}>🔢 Решить уравнение</button>
+                    <button className="flex w-full items-center gap-2 px-3 py-2 text-xs hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-primary)' }} onClick={() => { setShowGeometryModal(true); setShowAiMenu(false) }}>📐 Геометрия</button>
+                    <button className="flex w-full items-center gap-2 px-3 py-2 text-xs hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-primary)' }} onClick={() => { setShowConverterModal(true); setShowAiMenu(false) }}>🔄 Конвертер</button>
+                    <button className="flex w-full items-center gap-2 px-3 py-2 text-xs hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-primary)' }} onClick={() => { setShowReferenceModal(true); setShowAiMenu(false) }}>📖 Справочник</button>
+                    <button className="flex w-full items-center gap-2 px-3 py-2 text-xs hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-primary)' }} onClick={() => { setShowProblemsModal(true); setShowAiMenu(false) }}>🎲 Задачи</button>
+                    <button className="flex w-full items-center gap-2 px-3 py-2 text-xs hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-primary)' }} onClick={() => { setShowHomeworkModal(true); setShowAiMenu(false) }}>📝 ДЗ</button>
+                  </div>
+                )}
+              </div>
               <span className="mx-0.5 h-4 w-px" style={{ backgroundColor: 'var(--border)' }} />
             </>
           )}
