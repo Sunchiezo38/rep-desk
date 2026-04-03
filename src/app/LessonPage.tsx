@@ -835,9 +835,12 @@ export function LessonPage({
         </div>
       )}
       {/* Top bar */}
-      <div className={`fixed ${readOnly ? 'top-8' : 'top-0'} left-14 right-0 h-10 z-50 flex items-center justify-between px-4`} style={{ borderBottom: '1px solid var(--border)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }}>
-        <div className="flex items-center gap-3">
+      <div className={`fixed ${readOnly ? 'top-8' : 'top-0'} left-14 right-0 h-11 z-50 flex items-center justify-between gap-2 px-4`} style={{ borderBottom: '1px solid var(--border)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }}>
+        <div className="flex items-center gap-2">
+          <div className="flex h-6 w-6 items-center justify-center rounded-md text-[10px] font-bold text-white" style={{ backgroundColor: 'var(--accent)' }}>RD</div>
           <span className="text-sm font-semibold" style={{ color: 'var(--text-secondary)' }}>Rep Desk</span>
+          <span className="mx-1 text-xs" style={{ color: 'var(--border)' }}>|</span>
+          <span className="text-xs truncate max-w-[150px]" style={{ color: 'var(--text-muted)' }}>{lessonTitle || 'Без названия'}</span>
           {!readOnly && (
             <>
               {isRecording ? (
@@ -930,7 +933,6 @@ export function LessonPage({
             {theme === 'light' ? '\uD83C\uDF19' : theme === 'dark' ? '\uD83C\uDF13' : '\u2600\uFE0F'}
           </button>
         </div>
-        <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>{lessonTitle || 'Без названия'}</span>
         <div className="flex items-center gap-1.5">
           {!readOnly && (
             <>
@@ -941,9 +943,10 @@ export function LessonPage({
                 </span>
               </button>
               <span style={{ color: 'var(--border)' }}>|</span>
-              <button className="rounded px-2 py-1 text-xs text-blue-600 hover:bg-blue-50" onClick={() => setShowInvite(true)} title="Пригласить ученика">🔗</button>
+              <button className="rounded px-2 py-1 text-xs hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-secondary)' }} onClick={() => setShowInvite(true)} title="Пригласить ученика">🔗</button>
               <button className={`rounded px-2 py-1 text-xs ${showNotes ? 'bg-amber-100 text-amber-700' : ''} hover:bg-[var(--bg-hover)]`} style={{ color: showNotes ? undefined : 'var(--text-secondary)' }} onClick={() => setShowNotes(n => !n)} title="Заметки">📝</button>
-              <button className="rounded px-2 py-1 text-xs text-purple-600 hover:bg-purple-50" onClick={() => setShowManim(true)} title="Manim анимации">🎬</button>
+              <button className="rounded px-2 py-1 text-xs hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-secondary)' }} onClick={() => setShowManim(true)} title="Manim анимации">🎬</button>
+              <span className="mx-0.5 h-4 w-px" style={{ backgroundColor: 'var(--border)' }} />
               <button className={`rounded px-2 py-1 text-xs ${showCalculator ? 'bg-blue-100 text-blue-700' : ''} hover:bg-[var(--bg-hover)]`} style={{ color: showCalculator ? undefined : 'var(--text-secondary)' }} onClick={() => setShowCalculator(c => !c)} title="Калькулятор">🧮</button>
               <button className={`rounded px-2 py-1 text-xs ${showTimer ? 'bg-blue-100 text-blue-700' : ''} hover:bg-[var(--bg-hover)]`} style={{ color: showTimer ? undefined : 'var(--text-secondary)' }} onClick={() => setShowTimer(t => !t)} title="Таймер">⏱️</button>
               <button className="rounded px-2 py-1 text-xs hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-secondary)' }} onClick={() => setShowPractice(true)} title="Практика">🎯</button>
@@ -951,12 +954,13 @@ export function LessonPage({
                 🃏{dueCards > 0 && <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white">{dueCards}</span>}
               </button>
               <button className={`rounded px-2 py-1 text-xs ${showHistoryPanel ? 'bg-blue-100 text-blue-700' : ''} hover:bg-[var(--bg-hover)]`} style={{ color: showHistoryPanel ? undefined : 'var(--text-secondary)' }} onClick={() => setShowHistoryPanel(h => !h)} title="История">🕐</button>
+              <span className="mx-0.5 h-4 w-px" style={{ backgroundColor: 'var(--border)' }} />
               <button className={`rounded px-2 py-1 text-xs ${showCoordAxes ? 'bg-blue-100 text-blue-700' : ''} hover:bg-[var(--bg-hover)]`} style={{ color: showCoordAxes ? undefined : 'var(--text-secondary)' }} onClick={() => setShowCoordAxes(c => !c)} title="Координатные оси">📐 Оси</button>
               <button className={`rounded px-2 py-1 text-xs ${showNumberLine ? 'bg-blue-100 text-blue-700' : ''} hover:bg-[var(--bg-hover)]`} style={{ color: showNumberLine ? undefined : 'var(--text-secondary)' }} onClick={() => setShowNumberLine(n => !n)} title="Числовая прямая">↔</button>
               <button className={`rounded px-2 py-1 text-xs ${showVersions ? 'bg-blue-100 text-blue-700' : ''} hover:bg-[var(--bg-hover)]`} style={{ color: showVersions ? undefined : 'var(--text-secondary)' }} onClick={() => setShowVersions(v => !v)} title="Версии доски">📸</button>
               <button className="rounded px-2 py-1 text-xs hover:bg-[var(--bg-hover)]" style={{ color: 'var(--text-secondary)' }} onClick={() => setShowFractionModal(true)} title="Визуализация дроби">&#189;</button>
               <button className={`rounded px-2 py-1 text-xs ${showMultTable ? 'bg-blue-100 text-blue-700' : ''} hover:bg-[var(--bg-hover)]`} style={{ color: showMultTable ? undefined : 'var(--text-secondary)' }} onClick={() => setShowMultTable(m => !m)} title="Таблица умножения">&#215;&#8801;</button>
-              <span style={{ color: 'var(--border)' }}>|</span>
+              <span className="mx-0.5 h-4 w-px" style={{ backgroundColor: 'var(--border)' }} />
             </>
           )}
           <div className="relative">
