@@ -3,7 +3,6 @@ import type Konva from 'konva'
 import { Board } from '../board/Board'
 import { BoardState } from '../board/BoardState'
 import { Toolbar } from '../shared/Toolbar'
-import { PagePanel } from '../shared/PagePanel'
 import { ShortcutsModal } from '../shared/ShortcutsModal'
 import { WebSocketClient, type WSStatus } from '../board/sync/WebSocketClient'
 import { ReplayRecorder } from '../board/replay/ReplayRecorder'
@@ -904,39 +903,6 @@ export function LessonPage({
         />
       </div>
 
-      {/* PagePanel hidden — pages will move inside NotebookObject */}
-      {false && <div className="fixed bottom-0 left-14 right-0 z-50">
-        <PagePanel
-          pages={pages}
-          currentPageId={currentPageId}
-          onPageSelect={switchPage}
-          onAddPage={handleAddPage}
-          onDuplicate={id => { boardState.duplicatePage(id); bump() }}
-          onClear={id => { boardState.clearPage(id); bump() }}
-          onDelete={id => {
-            if (boardState.deletePage(id)) {
-              if (currentPageId === id) setCurrentPageId(boardState.getPages()[0].id)
-              bump()
-            }
-          }}
-          onToggleGrid={id => {
-            const p = boardState.getPage(id)
-            if (!p) return
-            const types: import('../board/types').GridType[] = ['dots', 'grid', 'grid-lg', 'lined', 'millimeter', 'isometric', 'blank']
-            const idx = types.indexOf(p.gridType)
-            boardState.setGridType(id, types[(idx + 1) % types.length])
-            bump()
-          }}
-          onReorder={(from, to) => {
-            boardState.reorderPages(from, to)
-            bump()
-          }}
-          onSetBackground={(id, color) => {
-            boardState.setPageBackgroundColor(id, color)
-            bump()
-          }}
-        />
-      </div>}
 
       <div
         ref={scrollContainerRef}
