@@ -150,15 +150,18 @@ export function LessonPage({
 
   // ── Auto-save to localStorage (debounced 2s) ──
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const lastSavedJson = useRef<string | null>(null)
   const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'unsaved'>('saved')
   const saveBoard = useCallback(() => {
     setSaveStatus('saving')
     try {
       const data = JSON.stringify(boardState.serialize())
-      // Backup previous version
+      // Only write if actually changed
+      if (data === lastSavedJson.current) { setSaveStatus('saved'); return }
       const prev = localStorage.getItem(`board_${lessonId}`)
       if (prev) localStorage.setItem(`board_backup_${lessonId}`, prev)
       localStorage.setItem(`board_${lessonId}`, data)
+      lastSavedJson.current = data
       setSaveStatus('saved')
     } catch {
       setSaveStatus('unsaved')
@@ -168,7 +171,8 @@ export function LessonPage({
     setSaveStatus('unsaved')
     if (saveTimer.current) clearTimeout(saveTimer.current)
     saveTimer.current = setTimeout(saveBoard, 2000)
-  })
+    return () => { if (saveTimer.current) clearTimeout(saveTimer.current) }
+  }, [saveBoard])
   const handleManualSave = useCallback(() => {
     saveBoard()
     showToast('Сохранено', 'success')
