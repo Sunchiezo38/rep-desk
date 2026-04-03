@@ -10,14 +10,39 @@ function formatTimestamp(ms: number): string {
   return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`
 }
 
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
 function renderMarkdownSimple(md: string): string {
-  let html = md
+  // Escape user text first to prevent XSS, then apply markdown transformations
+  // Preserve $...$ and $$...$$ blocks before escaping
+  const mathBlocks: string[] = []
+  let escaped = md.replace(/\$\$([^$]+)\$\$/g, (_, tex) => {
+    mathBlocks.push(`$$${tex}$$`)
+    return `\x00MATH${mathBlocks.length - 1}\x00`
+  }).replace(/\$([^$]+)\$/g, (_, tex) => {
+    mathBlocks.push(`$${tex}$`)
+    return `\x00MATH${mathBlocks.length - 1}\x00`
+  })
+
+  escaped = escapeHtml(escaped)
+
+  // Restore math blocks after escaping
+  escaped = escaped.replace(/\x00MATH(\d+)\x00/g, (_, i) => mathBlocks[Number(i)])
+
+  let html = escaped
     .replace(/^### (.+)$/gm, '<h3 class="text-lg font-semibold mt-6 mb-2">$1</h3>')
     .replace(/^## (.+)$/gm, '<h2 class="text-xl font-bold mt-8 mb-3 border-b pb-2">$1</h2>')
     .replace(/^# (.+)$/gm, '<h1 class="text-2xl font-bold mb-4">$1</h1>')
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/\*(.+?)\*/g, '<em>$1</em>')
-    .replace(/^> (.+)$/gm, '<blockquote class="border-l-4 border-gray-300 pl-4 text-gray-600 my-1">$1</blockquote>')
+    .replace(/^&gt; (.+)$/gm, '<blockquote class="border-l-4 border-gray-300 pl-4 text-gray-600 my-1">$1</blockquote>')
     .replace(/^- (.+)$/gm, '<li class="ml-4">$1</li>')
     .replace(/^(\d+)\. (.+)$/gm, '<li class="ml-4">$2</li>')
     .replace(/^---$/gm, '<hr class="my-6 border-gray-200">')
@@ -199,7 +224,7 @@ export function ConspectusPage({
                   <div key={i} className="text-center">
                     <img
                       src={snap.dataUrl}
-                      alt={`Page ${snap.pageNumber}`}
+                      alt={`Страница ${snap.pageNumber}`}
                       className="mx-auto rounded border shadow-sm"
                       style={{ maxWidth: '100%' }}
                     />
