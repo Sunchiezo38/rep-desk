@@ -7,6 +7,14 @@ import { ReplayRecorder, type ReplayEvent } from '../board/replay/ReplayRecorder
 import { ReplayPlayer } from '../board/replay/ReplayPlayer'
 import type { Stroke, TextObject, LatexObject, ShapeObject } from '../board/types'
 
+const REPLAY_EVENT_TYPE_LABELS: Record<string, string> = {
+  stroke_end: 'Рисование',
+  text_add: 'Текст',
+  latex_add: 'Формула',
+  shape_add: 'Фигура',
+  page_switch: 'Смена страницы',
+};
+
 const TOOLBAR_WIDTH = 56
 
 function computeWidth(vw: number): number {
@@ -180,7 +188,7 @@ export function ReplayPage({
           <span className="text-sm font-semibold" style={{ color: 'var(--text-secondary)' }}>Воспроизведение урока</span>
         </div>
         <button className="rounded border px-3 py-1 text-xs hover:bg-[var(--bg-hover)]" style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }} onClick={handleExport}>
-          Export JSON
+          Скачать JSON
         </button>
       </div>
 
@@ -211,7 +219,6 @@ export function ReplayPage({
           pages={pages}
           currentPageId={currentPageId}
           onPageSelect={setCurrentPageId}
-          onAddPage={() => {}}
         />
       </div>
 
@@ -249,7 +256,7 @@ export function ReplayPage({
                 backgroundColor: m.type === 'page_switch' ? '#f59e0b' : m.type === 'latex_add' ? '#ec4899' : '#3b82f6',
                 opacity: 0.6,
               }}
-              title={`${m.type} at ${formatTime(m.time)}`}
+              title={`${REPLAY_EVENT_TYPE_LABELS[m.type] || m.type} в ${formatTime(m.time)}`}
             />
           ))}
         </div>

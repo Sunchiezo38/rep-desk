@@ -5,7 +5,7 @@ interface PagePanelProps {
   pages: Page[]
   currentPageId: string
   onPageSelect: (id: string) => void
-  onAddPage: () => void
+  onAddPage?: () => void
   onDuplicate?: (id: string) => void
   onClear?: (id: string) => void
   onDelete?: (id: string) => void
@@ -88,7 +88,7 @@ export const PagePanel = React.memo(function PagePanel({
           </div>
         )
       })}
-      {pages.length < 50 && (
+      {onAddPage && pages.length < 50 && (
         <button
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded border border-dashed text-lg transition-colors hover:bg-[var(--bg-hover)]"
           style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}
