@@ -353,6 +353,19 @@ function StudentBoard({
             })
           }}
         />
+
+        <div className="my-1 w-8 border-t" style={{ borderColor: 'var(--border)' }} />
+
+        {['\uD83D\uDC4D', '\u2753', '\uD83E\uDD14', '\u2705', '\uD83C\uDF89'].map(emoji => (
+          <button
+            key={emoji}
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-sm transition-colors hover:bg-[var(--bg-hover)]"
+            onClick={() => {
+              localStorage.setItem(`reaction_${lessonId}`, JSON.stringify({ emoji, timestamp: Date.now() }))
+            }}
+            title="Реакция"
+          >{emoji}</button>
+        ))}
       </div>
 
       {/* Page panel */}

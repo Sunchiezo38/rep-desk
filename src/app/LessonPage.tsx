@@ -133,6 +133,7 @@ export function LessonPage({
   const [pomodoroPhase, setPomodoroPhase] = useState<'work' | 'break'>('work')
   const [pomodoroSeconds, setPomodoroSeconds] = useState(25 * 60)
   const [pomodoroCount, setPomodoroCount] = useState(0)
+  const [reactionEmoji, setReactionEmoji] = useState<string | null>(null)
   const [wsStatus, setWsStatus] = useState<WSStatus>('disconnected')
   const prevWsStatus = useRef<WSStatus>('disconnected')
   // ── Lesson timer (starts on Play or first stroke, persists across refresh) ──
@@ -191,7 +192,27 @@ export function LessonPage({
     return () => clearInterval(id)
   }, [pomodoroActive, pomodoroPhase])
 
-  const timerStr = `${String(Math.floor(recSeconds / 3600)).padStart(2, '0')}:${String(Math.floor((recSeconds % 3600) / 60)).padStart(2, '0')}:${String(recSeconds % 60).padStart(2, '0')}`
+  // Emoji reactions polling
+  useEffect(() => {
+    if (readOnly) return
+    const id = setInterval(() => {
+      const raw = localStorage.getItem(`reaction_${lessonId}`)
+      if (!raw) return
+      try {
+        const data = JSON.parse(raw) as { emoji: string; timestamp: number }
+        if (Date.now() - data.timestamp < 5000) {
+          setReactionEmoji(data.emoji)
+          localStorage.removeItem(`reaction_${lessonId}`)
+          setTimeout(() => setReactionEmoji(null), 2000)
+        } else {
+          localStorage.removeItem(`reaction_${lessonId}`)
+        }
+      } catch { /* ignore */ }
+    }, 2000)
+    return () => clearInterval(id)
+  }, [readOnly, lessonId])
+
+  const timerStr =`${String(Math.floor(recSeconds / 3600)).padStart(2, '0')}:${String(Math.floor((recSeconds % 3600) / 60)).padStart(2, '0')}:${String(recSeconds % 60).padStart(2, '0')}`
 
   // ── Auto-save to localStorage (debounced 2s) ──
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -1430,6 +1451,95 @@ export function LessonPage({
               }}
             />
           </div>
+        </div>
+      )}
+      {showNumberLine && (
+        <div
+          className="fixed z-[100]"
+          style={{ left: numberLinePos.x, top: numberLinePos.y, cursor: 'move' }}
+          onPointerDown={e => {
+            if ((e.target as HTMLElement).tagName === 'CANVAS') return
+            e.preventDefault()
+            const startX = e.clientX - numberLinePos.x
+            const startY = e.clientY - numberLinePos.y
+            const onMove = (ev: PointerEvent) => setNumberLinePos({ x: ev.clientX - startX, y: ev.clientY - startY })
+            const onUp = () => { window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp) }
+            window.addEventListener('pointermove', onMove)
+            window.addEventListener('pointerup', onUp)
+          }}
+        >
+          <div className="rounded-lg border shadow-lg" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+            <div className="flex items-center justify-between px-2 py-1 text-xs" style={{ borderBottom: '1px solid var(--border)', color: 'var(--text-secondary)' }}>
+              <span>↔ Числовая прямая</span>
+              <div className="flex items-center gap-1">
+                <button onClick={() => setNumberLinePoints([])} className="hover:opacity-70 text-[10px]" title="Очистить точки">🗑</button>
+                <button onClick={() => setShowNumberLine(false)} className="hover:opacity-70">✕</button>
+              </div>
+            </div>
+            <canvas
+              width={500}
+              height={80}
+              style={{ cursor: 'crosshair' }}
+              onClick={e => {
+                const rect = e.currentTarget.getBoundingClientRect()
+                const cx = e.clientX - rect.left
+                const nlPad = 30, nlLineW = 500 - nlPad * 2
+                const nlMin = -10, nlMax = 10, nlRange = nlMax - nlMin
+                const val = Math.round(nlMin + (cx - nlPad) / nlLineW * nlRange)
+                if (val >= nlMin && val <= nlMax) {
+                  setNumberLinePoints(prev => prev.includes(val) ? prev.filter(p => p !== val) : [...prev, val])
+                }
+              }}
+              ref={el => {
+                if (!el) return
+                const nCtx = el.getContext('2d')
+                if (!nCtx) return
+                const nw = 500, nh = 80, nPad = 30
+                const nMin = -10, nMax = 10, nRange = nMax - nMin
+                const nLineW = nw - nPad * 2
+                const nLineY = 35
+                nCtx.clearRect(0, 0, nw, nh)
+                nCtx.fillStyle = '#ffffff'
+                nCtx.fillRect(0, 0, nw, nh)
+                nCtx.strokeStyle = '#333333'
+                nCtx.lineWidth = 2
+                nCtx.beginPath(); nCtx.moveTo(nPad, nLineY); nCtx.lineTo(nw - nPad, nLineY); nCtx.stroke()
+                nCtx.beginPath(); nCtx.moveTo(nPad + 5, nLineY - 5); nCtx.lineTo(nPad, nLineY); nCtx.lineTo(nPad + 5, nLineY + 5); nCtx.stroke()
+                nCtx.beginPath(); nCtx.moveTo(nw - nPad - 5, nLineY - 5); nCtx.lineTo(nw - nPad, nLineY); nCtx.lineTo(nw - nPad - 5, nLineY + 5); nCtx.stroke()
+                nCtx.fillStyle = '#333333'
+                nCtx.font = '10px sans-serif'
+                nCtx.textAlign = 'center'
+                for (let ni = nMin; ni <= nMax; ni++) {
+                  const npx = nPad + ((ni - nMin) / nRange) * nLineW
+                  const nTickH = ni === 0 ? 10 : 6
+                  nCtx.lineWidth = ni === 0 ? 2 : 1
+                  nCtx.beginPath(); nCtx.moveTo(npx, nLineY - nTickH); nCtx.lineTo(npx, nLineY + nTickH); nCtx.stroke()
+                  nCtx.fillText(String(ni), npx, nLineY + nTickH + 12)
+                }
+                for (const nVal of numberLinePoints) {
+                  const npx = nPad + ((nVal - nMin) / nRange) * nLineW
+                  nCtx.beginPath()
+                  nCtx.arc(npx, nLineY, 6, 0, Math.PI * 2)
+                  nCtx.fillStyle = '#3b82f6'
+                  nCtx.fill()
+                  nCtx.fillStyle = '#333333'
+                }
+              }}
+            />
+          </div>
+        </div>
+      )}
+      {reactionEmoji && (
+        <div
+          className="fixed inset-0 z-[500] pointer-events-none flex items-center justify-center"
+        >
+          <span
+            style={{
+              fontSize: 80,
+              animation: 'reactionPop 2s ease-out forwards',
+            }}
+          >{reactionEmoji}</span>
+          <style>{`@keyframes reactionPop { 0% { transform: scale(0); opacity: 1; } 30% { transform: scale(1.2); opacity: 1; } 100% { transform: scale(0); opacity: 0; } }`}</style>
         </div>
       )}
     </div>
