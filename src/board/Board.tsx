@@ -660,7 +660,7 @@ export function Board({
     bump,
     getRelativePosition: getRelPos,
   })
-  const { eraserPos, eraseAtPos } = eraser
+  const { eraserPos } = eraser
   const selection = useSelectionManager({
     activeTool,
     boardState,
@@ -1309,12 +1309,7 @@ export function Board({
           scaleX={scale}
           scaleY={scale}
           style={{ cursor }}
-          onMouseMove={(e) => {
-            if (activeTool === 'eraser') {
-              const rel = getRelPos(e as Konva.KonvaEventObject<PointerEvent | MouseEvent>)
-              if (rel) setEraserPos({ x: rel.x, y: rel.y })
-            }
-          }}
+          onMouseMove={eraser.onMouseMove}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}

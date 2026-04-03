@@ -28,7 +28,7 @@ describe('selection and drag logic', () => {
   })
 
   it('deselectAll clears selectedIds', () => {
-    const { boardState, currentPageId, currentPage } = setup()
+    const { boardState, currentPageId } = setup()
     const { result } = renderHook(() =>
       useSelectionManager({ activeTool: 'select', boardState, currentPage, currentPageId }),
     )

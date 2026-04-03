@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { buildConspectusFromBoard, escapeHtml } from '../services/ConspectusService'
 
-const transcript = { text: '', segments: [], durationSeconds: 120 }
+const transcript = { fullText: '', segments: [], language: 'ru', durationSeconds: 120, wordCount: 0 }
 
 function setBoardData(lessonId: string, pages: unknown[]) {
   localStorage.setItem(`board_${lessonId}`, JSON.stringify({ pages }))

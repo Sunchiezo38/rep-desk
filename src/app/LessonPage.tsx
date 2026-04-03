@@ -825,6 +825,12 @@ export function LessonPage({
     notes: () => setShowNotes(n => !n), presentation: () => { setPresentationMode(true); document.documentElement.requestFullscreen?.() },
     dark_theme: () => { if (theme === 'light') toggleTheme() }, light_theme: () => { if (theme === 'dark') toggleTheme() },
     dashboard: onBack, notebook: () => setShowNotebookModal(true),
+    solver: () => setShowSolverModal(true),
+    geometry_calc: () => setShowGeometryModal(true),
+    converter: () => setShowConverterModal(true),
+    reference: () => setShowReferenceModal(true),
+    problems: () => setShowProblemsModal(true),
+    homework: () => setShowHomeworkModal(true),
   }), [handleImageImport, handleUndo, handleRedo, handleManualSave, handleExport, handleAddPage, theme, toggleTheme, onBack])
 
   const effectiveTool = readOnly ? 'select' as Tool : activeTool
