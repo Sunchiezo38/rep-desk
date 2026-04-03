@@ -309,11 +309,11 @@ export const Toolbar = React.memo(function Toolbar({
               ))}
               {onShapeFillChange && (
                 <button
-                  className={`flex h-7 w-10 items-center justify-center rounded text-[10px] transition-colors ${shapeFill ? 'bg-blue-100 text-blue-700' : 'hover:opacity-80'}`}
+                  className={`flex h-7 w-full items-center justify-center gap-1 rounded text-[10px] transition-colors ${shapeFill ? 'bg-blue-100 text-blue-700' : 'hover:opacity-80'}`}
                   style={shapeFill ? undefined : { color: 'var(--text-secondary)' }}
                   onClick={() => onShapeFillChange(!shapeFill)}
                   title="Заливка"
-                >■</button>
+                >■ {shapeFill ? 'ВКЛ' : 'ВЫКЛ'}</button>
               )}
             </div>
           )}
