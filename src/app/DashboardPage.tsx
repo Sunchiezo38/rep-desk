@@ -69,6 +69,18 @@ export function DashboardPage({
           </div>
         </div>
 
+        <div className="mb-6 flex flex-wrap gap-2">
+          {[
+            { icon: '\uD83D\uDCCA', label: '\u0410\u043D\u0430\u043B\u0438\u0442\u0438\u043A\u0430', onClick: () => onProfile?.() },
+            { icon: '\u2699\uFE0F', label: '\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438', onClick: () => onProfile?.() },
+            { icon: '\uD83D\uDCD6', label: '\u0421\u043F\u0440\u0430\u0432\u043E\u0447\u043D\u0438\u043A', onClick: () => {} },
+          ].map(a => (
+            <button key={a.label} className="flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium transition-colors hover:bg-[var(--bg-hover)]" style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }} onClick={a.onClick}>
+              <span>{a.icon}</span>{a.label}
+            </button>
+          ))}
+        </div>
+
         {lessons.length > 0 && (
           <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {[
