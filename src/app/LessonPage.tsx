@@ -123,8 +123,12 @@ export function LessonPage({
   const [historyIndex, setHistoryIndex] = useState(-1)
   const [showCoordAxes, setShowCoordAxes] = useState(false)
   const [coordAxesPos, setCoordAxesPos] = useState({ x: 200, y: 100 })
+  const [showNumberLine, setShowNumberLine] = useState(false)
+  const [numberLinePos, setNumberLinePos] = useState({ x: 200, y: 300 })
+  const [numberLinePoints, setNumberLinePoints] = useState<number[]>([])
   const [dueCards, setDueCards] = useState(() => getDueCardCount())
   const [homeworkSubmissions, setHomeworkSubmissions] = useState<HomeworkSubmission[]>([])
+  const [desmosEmbeds, setDesmosEmbeds] = useState<Array<{id: string; x: number; y: number; w: number; h: number}>>([])
   const [wsStatus, setWsStatus] = useState<WSStatus>('disconnected')
   const prevWsStatus = useRef<WSStatus>('disconnected')
   // ── Lesson timer (starts on Play or first stroke, persists across refresh) ──
@@ -847,6 +851,7 @@ export function LessonPage({
               </button>
               <button className={`rounded px-2 py-1 text-xs ${showHistoryPanel ? 'bg-blue-100 text-blue-700' : ''} hover:bg-[var(--bg-hover)]`} style={{ color: showHistoryPanel ? undefined : 'var(--text-secondary)' }} onClick={() => setShowHistoryPanel(h => !h)} title="История">🕐</button>
               <button className={`rounded px-2 py-1 text-xs ${showCoordAxes ? 'bg-blue-100 text-blue-700' : ''} hover:bg-[var(--bg-hover)]`} style={{ color: showCoordAxes ? undefined : 'var(--text-secondary)' }} onClick={() => setShowCoordAxes(c => !c)} title="Координатные оси">📐 Оси</button>
+              <button className={`rounded px-2 py-1 text-xs ${showNumberLine ? 'bg-blue-100 text-blue-700' : ''} hover:bg-[var(--bg-hover)]`} style={{ color: showNumberLine ? undefined : 'var(--text-secondary)' }} onClick={() => setShowNumberLine(n => !n)} title="Числовая прямая">↔</button>
               <span style={{ color: 'var(--border)' }}>|</span>
             </>
           )}
@@ -932,6 +937,12 @@ export function LessonPage({
             boardState.addStickyNote(currentPageId, { id: crypto.randomUUID(), x, y, width: 200, height: 150, text: 'Заметка...', color: colors[Math.floor(Math.random() * colors.length)] })
             bump()
           }}
+          onAddDesmos={() => {
+            const c = scrollContainerRef.current; const scale = zoomLevel / 100
+            const x = c ? (c.scrollLeft + c.clientWidth / 2) / scale - 250 : 1250
+            const y = c ? (c.scrollTop + c.clientHeight / 2) / scale - 200 : 1300
+            setDesmosEmbeds(prev => [...prev, { id: crypto.randomUUID(), x, y, w: 500, h: 400 }])
+          }}
           shapeFill={shapeFill}
           onShapeFillChange={setShapeFill}
           annotationType={annotationType}
@@ -1012,6 +1023,38 @@ export function LessonPage({
           />
         </div>
       </div>
+
+      {/* Desmos embeds */}
+      {desmosEmbeds.map(emb => (
+        <div
+          key={emb.id}
+          className="fixed z-[100] rounded-lg border shadow-xl overflow-hidden"
+          style={{ left: 80, top: 50, width: emb.w, height: emb.h, backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
+        >
+          <div
+            className="flex h-7 items-center justify-between px-2 cursor-move select-none"
+            style={{ backgroundColor: 'var(--bg-toolbar)', borderBottom: '1px solid var(--border)' }}
+            onPointerDown={e => {
+              e.preventDefault()
+              const el = e.currentTarget.parentElement!
+              const startX = e.clientX - el.offsetLeft
+              const startY = e.clientY - el.offsetTop
+              const onMove = (ev: PointerEvent) => { el.style.left = (ev.clientX - startX) + 'px'; el.style.top = (ev.clientY - startY) + 'px' }
+              const onUp = () => { document.removeEventListener('pointermove', onMove); document.removeEventListener('pointerup', onUp) }
+              document.addEventListener('pointermove', onMove)
+              document.addEventListener('pointerup', onUp)
+            }}
+          >
+            <span className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>Desmos</span>
+            <button className="text-xs px-1 hover:text-red-500" style={{ color: 'var(--text-muted)' }} onClick={() => setDesmosEmbeds(prev => prev.filter(d => d.id !== emb.id))}>✕</button>
+          </div>
+          <iframe
+            src="https://www.desmos.com/calculator"
+            style={{ width: '100%', height: 'calc(100% - 28px)', border: 'none' }}
+            title="Desmos Calculator"
+          />
+        </div>
+      ))}
 
       {/* Empty board hint */}
       {!readOnly && (() => { const p = boardState.getPage(currentPageId); if (!p) return null; const empty = p.strokes.length === 0 && p.texts.length === 0 && p.latexObjects.length === 0 && p.shapes.length === 0 && p.images.length === 0 && p.notebooks.length === 0 && p.graphs.length === 0; if (!empty) return null; return (<div className='fixed z-30 pointer-events-none' style={{ left: 'calc(56px + 50%)', top: '50%', transform: 'translate(-50%, -50%)' }}><div className='text-center opacity-30'><div className='text-4xl mb-2'>✏️</div><p className='text-sm font-medium' style={{ color: 'var(--text-primary)' }}>Начните рисовать или нажмите T для текста</p><p className='text-xs mt-1' style={{ color: 'var(--text-muted)' }}>F — формула · N — новая страница · ? — подсказки</p></div></div>) })()}

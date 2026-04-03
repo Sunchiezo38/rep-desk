@@ -105,6 +105,7 @@ interface ToolbarProps {
   onAddRuler?: () => void
   onAddProtractor?: () => void
   onAddStickyNote?: () => void
+  onAddDesmos?: () => void
   shapeFill?: boolean
   onShapeFillChange?: (fill: boolean) => void
   annotationType?: string
@@ -146,6 +147,7 @@ export const Toolbar = React.memo(function Toolbar({
   onAddRuler,
   onAddProtractor,
   onAddStickyNote,
+  onAddDesmos,
   shapeFill,
   onShapeFillChange,
   annotationType,
@@ -211,6 +213,9 @@ export const Toolbar = React.memo(function Toolbar({
       )}
       {onAddStickyNote && (
         <button className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors hover:opacity-80" style={{ color: 'var(--text-secondary)' }} onClick={onAddStickyNote} title="Стикер-заметка">📌</button>
+      )}
+      {onAddDesmos && (
+        <button className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors hover:opacity-80" style={{ color: 'var(--text-secondary)' }} onClick={onAddDesmos} title="Desmos">📊</button>
       )}
 
       <Divider />
